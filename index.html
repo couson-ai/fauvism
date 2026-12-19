@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>闭馆之后 · 野兽派的调色盘</title>
+<meta name="claude:search" content="一个原创的 3D 点击解谜游戏：闭馆后的现代美术馆里，墙上挂着四幅野兽派风格的原创油画，点击画作镜头会推进画里，进入用油画笔触渲染的 3D 世界。在画中世界之间传递红花、钥匙和望远镜，读出帆上的编号，打开出口。类似 Rusty Lake 一类的密室逃脱，画面受 Matisse 早期野兽派色彩启发。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#666,#a5a5a5);--line:light-dark(#e4e1da,#2c2c2c);--red:#e2412b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","Archivo",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1180px;margin:0 auto;padding:18px 16px 10px;display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font:800 clamp(26px,4.4vw,44px)/1.05 "Archivo","Noto Sans SC",sans-serif;margin:0}
+h1 span{color:var(--red)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tools{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:15px}
+.btn:hover{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:0 16px 24px}
+#wrap{position:relative;background:#1a1a1a;aspect-ratio:16/10;overflow:hidden;user-select:none;touch-action:manipulation}
+#gl{display:block;width:100%;height:100%}
+#room{position:absolute;left:12px;top:10px;background:#141414;color:#fff;font:500 13px/1 "Archivo","Noto Sans SC",sans-serif;padding:7px 10px;pointer-events:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:72px;border:0;background:rgba(20,20,20,.7);color:#fff;font-size:28px;display:grid;place-items:center}
+.nav:hover{background:var(--red)}
+#left{left:0}#right{right:0}
+#back{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:44px;padding:0 22px;border:0;background:#141414;color:#fff;font-weight:700}
+#back:hover{background:var(--red)}
+#fade{position:absolute;inset:0;background:#f4ead2;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+#scope{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 34%,#000 35%)}
+#scope::before,#scope::after{content:'';position:absolute;left:50%;top:50%;background:rgba(255,255,255,.55)}
+#scope::before{width:44px;height:2px;margin:-1px 0 0 -22px}#scope::after{width:2px;height:44px;margin:-22px 0 0 -1px}
+#cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 120px));margin:0;padding:10px 16px;background:rgba(18,18,22,.84);color:#fff;border-left:5px solid var(--red);font-size:15px;line-height:1.5;transition:opacity .6s;pointer-events:none}
+#cap.up{bottom:66px}#cap.dim{opacity:0}#cap:empty{display:none}
+#jump{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+#jump button{width:52px;height:52px;border:2px solid #fff;padding:0;background:#222 center/cover no-repeat;opacity:.8}
+#jump button:hover,#jump button.on{opacity:1;border-color:var(--red)}
+#jump .home{background:#141414;color:#fff;font-size:12px;font-weight:700;opacity:1}
+.ov.dim{background:rgba(10,10,20,.55)}
+.card .x{min-height:44px;padding:0 22px;border:2px solid #141414;background:#fff;color:#141414;font-weight:700}
+.card ul{text-align:left;margin:0 0 16px;padding-left:20px;font-size:15px}
+.card li{margin:4px 0}
+.sails{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.sails span{width:52px;height:52px;display:grid;place-items:center;font:800 18px Archivo,sans-serif;color:#1d1f4a;border:2px dashed #bbb}
+.knobs,.sw{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px}
+.kn{width:62px;height:62px;border-radius:50%;border:3px solid #ccc;font:800 18px Archivo,sans-serif;color:#1d1f4a}
+.kn.on{border-color:var(--red);box-shadow:0 0 0 4px rgba(226,65,43,.3)}
+.sw button{width:46px;height:46px;border-radius:50%;border:2px solid #ddd}
+.sw button:hover{transform:scale(1.1)}
+#inv{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#inv h2{font:800 15px/1 "Archivo","Noto Sans SC",sans-serif;margin:0 6px 0 0}
+#slots{display:flex;gap:10px;flex-wrap:wrap}
+.slot{width:64px;height:64px;border:2px solid var(--line);background:light-dark(#fff,#1a1a1a);padding:6px;display:grid;place-items:center}
+.slot.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,65,43,.25)}
+.slot svg{width:100%;height:100%}
+.empty{color:var(--mute);font-size:14px}
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+.card{max-width:560px;background:#fff;color:#141414;padding:26px 26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card h2{font:800 clamp(22px,3.6vw,34px)/1.08 "Archivo","Noto Sans SC",sans-serif;margin:0 0 10px}
+.card p{margin:0 0 16px;font-size:15px}
+.go{min-height:46px;padding:0 26px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.go:disabled{background:#999;cursor:wait}
+#intro{background:rgba(20,16,40,.45)}
+#end{background:#2554b8;overflow:hidden}
+#end .card{position:relative;z-index:2}
+.conf{position:absolute;top:-60px;z-index:1;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(900px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}#fade{transition:none}}
+@media(max-width:600px){#wrap{aspect-ratio:4/5}#cap{width:calc(100% - 24px);font-size:14px}#jump button{width:42px;height:42px}.nav{width:38px;height:56px;font-size:22px}.slot{width:54px;height:54px}}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>闭馆之后 <span>·</span> 野兽派的调色盘</h1>
+    <p>四幅画，四个能走进去的世界。找到出口的颜色密码。</p>
+  </div>
+  <div class="tools">
+    <button class="btn" id="notesBtn">笔记 <span id="ncount"></span></button>
+    <button class="btn" id="hint">提示</button>
+    <button class="btn" id="reset">重来</button>
+  </div>
+</header>
+<main>
+  <div id="wrap">
+    <canvas id="gl"></canvas>
+    <div id="scope" hidden></div>
+    <div id="fade"></div>
+    <div id="room"></div>
+    <button class="nav" id="left" aria-label="向左转">‹</button>
+    <button class="nav" id="right" aria-label="向右转">›</button>
+    <button id="back" hidden>离开画作</button>
+    <div id="jump" hidden></div>
+    <div id="cap"></div>
+    <div class="ov dim" id="sheet" hidden><div class="card"><h2 id="sheetT"></h2><div id="sheetB"></div><button class="x" id="sheetX">知道了</button></div></div>
+    <div class="ov dim" id="lock" hidden><div class="card"><h2>出口密码</h2><p>先点一个旋钮，再选颜色。</p><div class="knobs" id="knobs"></div><div class="sw" id="sw"></div><button class="x" id="lockX">关闭</button></div></div>
+    <div class="ov" id="intro">
+      <div class="card">
+        <h2>闭馆之后</h2>
+        <p>晚上 9:40，美术馆四楼的野兽派特展。你在展厅里睡着了，出口已经上锁。<br>这里的画好像不太一样：点击画作，你可以走进去。选中道具再点场景就能使用它。</p>
+        <button class="go" id="start" disabled>正在布展…</button>
+      </div>
+    </div>
+    <div class="ov" id="end" hidden>
+      <div class="card">
+        <h2>你走出了展厅</h2>
+        <p id="endtxt"></p>
+        <button class="go" id="again">再玩一次</button>
+      </div>
+    </div>
+  </div>
+  <div id="inv"><h2>道具</h2><div id="slots"></div></div>
+</main>
+<footer>原创游戏原型。画作与说明牌均为虚构，画面受早期野兽派色彩启发，用实时 3D 加油画笔触滤镜渲染。</footer>
+
+<script type="module">
+import * as THREE from 'three';
+{
+const $ = id => document.getElementById(id);
+
+/* ============ palette & state ============ */
+const P = {red:'#e2412b',orange:'#f08a24',yellow:'#f2d235',green:'#1f8a5b',blue:'#2554b8',violet:'#7b4bb0',pink:'#f08fb0',teal:'#3bb3a8',cream:'#f4ead2',ink:'#1d1f4a',white:'#f7f3ea'};
+const CYCLE = ['white','red','orange','yellow','green','blue','violet','pink'];
+const CN = {white:'白色',red:'红色',orange:'橙色',yellow:'黄色',green:'绿色',blue:'蓝色',violet:'紫色',pink:'粉色'};
+const ANSWER = ['green','blue','yellow','red'];
+const SAILS = [['pink',0],['green',1],['orange',0],['blue',2],['yellow',3],['red',4]];
+const VIEWS = [
+  {yaw:0, name:'展厅 · 北墙'},
+  {yaw:-Math.PI/2, name:'展厅 · 东墙 · 出口'},
+  {yaw:Math.PI, name:'展厅 · 南墙'},
+  {yaw:Math.PI/2, name:'展厅 · 西墙'}
+];
+const WNAME = {hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
+const ITEMS = {
+  flower:{n:'红色天竺葵',d:'从窗外阳台摘下的花，颜色红得发烫。'},
+  key:{n:'小钥匙',d:'黄铜小钥匙，上面刻着一只木盒。'},
+  spy:{n:'望远镜',d:'黄铜单筒望远镜，适合看远处。'}
+};
+const LABELS = {
+  hat:'《戴大帽的女人》，1905（虚构展品）。油画。画家把脸画成了绿色和粉色，评论家骂他是「野兽」。说明牌上有人用铅笔写：「她的帽子上少了一朵最红的花。」',
+  window:'《敞开的窗》，1905（虚构展品）。从房间里望向港口，阳台上的天竺葵开得正艳。',
+  still:'《静物与木盒》，1906（虚构展品）。修复记录：「木盒钥匙由模特保管，她总把它藏在帽子里。」',
+  harbor:'《港口的帆》，1905（虚构展品）。渔夫用数字给帆编号，在岸上用肉眼几乎看不清。',
+  exit:'出口。旋钮旁贴着一张便条：「按帆上的编号 1 到 4，依次转出四种颜色。」'
+};
+const NOTES = {
+  'label:hat':'《戴大帽的女人》：她的帽子上少了一朵最红的花。',
+  'label:window':'《敞开的窗》：阳台上的天竺葵开得正艳。',
+  'label:still':'《静物与木盒》：木盒钥匙由模特保管，她总把它藏在帽子里。',
+  'label:harbor':'《港口的帆》：渔夫给帆编了号，肉眼看不清。',
+  'label:exit':'出口：按帆上的编号 1 到 4，依次转出四种颜色。'
+};
+const fresh = () => ({notes:[],started:false,view:0,world:null,inv:[],sel:null,f:{},seen:[],code:[0,0,0,0],t0:0,done:false,msg:'点击画作走进去，用左右箭头转身。'});
+let S = fresh();
+const save = () => { try{localStorage.setItem('fauve-escape',JSON.stringify(S))}catch(e){} };
+window.claude?.hot?.snapshot?.(() => S);
+const say = m => S.msg = m;
+const has = i => S.inv.includes(i);
+const add = i => { if(!has(i)) S.inv.push(i); };
+const drop = i => { S.inv = S.inv.filter(x=>x!==i); if(S.sel===i) S.sel=null; };
+
+/* ============ painterly textures ============ */
+function rng(seed){ return () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let R = rng(7);
+const pick = a => a[Math.floor(R()*a.length)];
+function strokes(g, clip, cols, o={}){
+  const {n=500,len=40,w=12,ang=0,jit=.6,box=[0,0,g.canvas.width,g.canvas.height],alpha=.85} = o;
+  g.save();
+  if(clip){ g.beginPath(); clip(g); g.clip(); }
+  g.lineCap='round';
+  for(let i=0;i<n;i++){
+    const x=box[0]+R()*box[2], y=box[1]+R()*box[3], a=ang+(R()-.5)*jit*2, l=len*(.5+R()), c=Math.cos(a)*l/2, s=Math.sin(a)*l/2;
+    g.strokeStyle=pick(cols.map(k=>P[k]||k)); g.globalAlpha=alpha*(.75+R()*.25); g.lineWidth=w*(.6+R()*.8);
+    const qx=(R()-.5)*w, qy=(R()-.5)*w, offs=o.wrap?[-1,0,1]:[0];
+    for(const ox of offs) for(const oy of offs){ const X=x+ox*g.canvas.width, Y=y+oy*g.canvas.height; g.beginPath(); g.moveTo(X-c,Y-s); g.quadraticCurveTo(X+qx,Y+qy,X+c,Y+s); g.stroke(); }
+  }
+  g.restore();
+}
+const fillBase = (g,c) => { g.fillStyle=P[c]||c; g.fillRect(0,0,g.canvas.width,g.canvas.height); };
+function canvasTex(w,h,draw,repeat){
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const g=cv.getContext('2d'); draw(g,w,h);
+  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  if(repeat){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(repeat[0],repeat[1]); }
+  return t;
+}
+const texCache={};
+function stroke(cols,o={}){
+  const key=cols.join()+JSON.stringify(o);
+  if(!texCache[key]) texCache[key]=canvasTex(256,256,g=>{fillBase(g,cols[0]); strokes(g,null,cols,{n:o.n||260,len:o.len||46,w:o.w||14,ang:o.ang||0,jit:o.jit??.7,wrap:true});},o.rep||[1,1]);
+  return texCache[key];
+}
+const mat = (cols,o={}) => new THREE.MeshLambertMaterial({map:stroke(cols,o),side:o.side||THREE.FrontSide});
+const basic = (cols,o={}) => new THREE.MeshBasicMaterial({map:stroke(cols,o),side:o.side||THREE.FrontSide});
+const ell = (x,y,rx,ry,r=0) => g => g.ellipse(x,y,rx,ry,r,0,Math.PI*2);
+const rect = (x,y,w,h) => g => g.rect(x,y,w,h);
+const poly = pts => g => { g.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) g.lineTo(pts[i],pts[i+1]); g.closePath(); };
+function line(g,pts,c,w){ g.save(); g.strokeStyle=P[c]||c; g.lineWidth=w; g.lineCap=g.lineJoin='round'; g.globalAlpha=.9; g.beginPath(); g.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) g.lineTo(pts[i]+(R()-.5)*3,pts[i+1]+(R()-.5)*3); g.stroke(); g.restore(); }
+
+/* ---- the four paintings (2D canvases) ---- */
+const PAINT = {
+hat(g,W,H){
+  R=rng(11); fillBase(g,'green');
+  strokes(g,rect(0,0,W/2,H),['green','teal','yellow'],{n:900,len:60,w:22,ang:1.2});
+  strokes(g,rect(W/2,0,W/2,H),['violet','orange','pink'],{n:900,len:60,w:22,ang:-1.1});
+  strokes(g,ell(W/2,H+80,330,420),['blue','violet','ink'],{n:900,len:50,w:20,ang:.4});
+  strokes(g,rect(W/2-55,470,110,170),['orange','yellow','pink'],{n:200,len:30,w:14,ang:1.5});
+  strokes(g,ell(W/2,450,125,160),['green','yellow','pink','orange'],{n:900,len:34,w:16,ang:1.4});
+  strokes(g,ell(W/2-55,450,35,90),['green','teal'],{n:150,len:24,w:10,ang:1.6});
+  strokes(g,ell(W/2,250,340,105,-.08),['blue','pink','yellow','green','violet'],{n:1300,len:44,w:18,ang:.1});
+  strokes(g,ell(W/2+10,190,170,110),['blue','violet','pink'],{n:600,len:40,w:16});
+  [['red',W/2-200,240],['pink',W/2-90,280],['yellow',W/2+40,285],['blue',W/2+170,250]].forEach(([c,x,y],i)=>{ if(i===0) return; strokes(g,ell(x,y,40,32),[c,'white'],{n:120,len:18,w:12,jit:3}); });
+  line(g,[W/2-120,400,W/2-130,470,W/2-110,560,W/2-60,605,W/2,615,W/2+60,600,W/2+115,550,W/2+125,460,W/2+115,400],'ink',7);
+  line(g,[W/2-75,430,W/2-35,425],'ink',8); line(g,[W/2+30,425,W/2+75,430],'ink',8);
+  line(g,[W/2,440,W/2-12,505,W/2+8,512],'ink',6); line(g,[W/2-30,550,W/2,560,W/2+30,550],'red',10);
+  line(g,[W/2-340,255,W/2-170,330,W/2+170,325,W/2+330,250],'ink',6);
+},
+window(g,W,H){
+  R=rng(21); fillBase(g,'pink');
+  strokes(g,rect(0,0,190,H),['pink','violet','red'],{n:700,len:60,w:22,ang:1.5});
+  strokes(g,rect(W-190,0,190,H),['violet','blue','pink'],{n:700,len:60,w:22,ang:1.5});
+  strokes(g,rect(0,0,W,140),['orange','red','pink'],{n:400,len:60,w:20});
+  strokes(g,rect(0,H-150,W,150),['orange','yellow','red'],{n:400,len:60,w:20});
+  strokes(g,rect(190,140,W-380,250),['teal','yellow','pink','white'],{n:600,len:40,w:16});
+  strokes(g,rect(190,390,W-380,320),['pink','blue','violet','teal'],{n:900,len:50,w:12,ang:0,jit:.15});
+  [[300,420,'white'],[470,460,'yellow'],[560,410,'pink']].forEach(([x,y,c])=>{strokes(g,poly([x,y,x+30,y-80,x+34,y]),[c],{n:40,len:20,w:10}); line(g,[x-20,y+6,x+50,y+6],'ink',6);});
+  strokes(g,poly([190,140,110,170,110,800,190,850]),['green','teal'],{n:300,len:40,w:16,ang:1.5});
+  strokes(g,poly([W-190,140,W-110,170,W-110,800,W-190,850]),['red','orange'],{n:300,len:40,w:16,ang:1.5});
+  for(let x=210;x<W-190;x+=34) line(g,[x,710,x,830],'ink',5); line(g,[190,710,W-190,710],'ink',8);
+  [[290,'violet'],[W/2,'pink'],[W-290,'red']].forEach(([x,c])=>{ strokes(g,rect(x-40,780,80,70),['orange','red'],{n:60,len:20,w:10}); strokes(g,ell(x,745,60,45),[c,c,'green'],{n:160,len:18,w:12,jit:3}); });
+  line(g,[190,140,W-190,140,W-190,850,190,850,190,140],'ink',8);
+},
+still(g,W,H){
+  R=rng(31); fillBase(g,'red');
+  strokes(g,null,['red','red','orange'],{n:1300,len:60,w:22});
+  for(let i=0;i<7;i++){ const x=70+i*130; line(g,[x,40,x+30,120,x-10,200,x+40,280,x,360],'blue',9); strokes(g,ell(x+30,120,22,14),['blue'],{n:20,len:10,w:8}); }
+  strokes(g,poly([60,420,W-60,420,W,H,0,H]),['blue','teal','white'],{n:900,len:44,w:16,ang:.2});
+  strokes(g,ell(220,360,70,120),['yellow','white','orange'],{n:300,len:30,w:14,ang:1.4});
+  [[390,440,'orange'],[460,450,'yellow'],[420,470,'green'],[500,470,'orange']].forEach(([x,y,c])=>strokes(g,ell(x,y,38,34),[c,'yellow'],{n:120,len:18,w:12,jit:3}));
+  strokes(g,rect(600,360,200,110),['orange','#8a4a1c','#b4652a'],{n:300,len:30,w:14});
+  strokes(g,rect(590,330,220,36),['#8a4a1c','orange'],{n:120,len:30,w:12});
+  line(g,[600,360,800,360,800,470,600,470,600,360],'ink',6); line(g,[160,250,150,480,290,480,280,250],'ink',6);
+},
+harbor(g,W,H){
+  R=rng(41); fillBase(g,'orange');
+  strokes(g,rect(0,0,W,300),['orange','yellow','pink','red'],{n:1100,len:70,w:22,ang:0,jit:.3});
+  strokes(g,poly([0,330,140,210,300,260,430,300,0,300]),['violet','green','blue'],{n:300,len:40,w:16});
+  strokes(g,poly([W,320,W-180,200,W-360,250,W-520,300,W,300]),['green','violet','teal'],{n:300,len:40,w:16});
+  strokes(g,rect(0,300,W,H-300),['pink','blue','teal','violet','white'],{n:2200,len:60,w:12,ang:0,jit:.12});
+  SAILS.forEach(([c],i)=>{ const x=120+i*180+(i%2)*40, y=440+(i%3)*70, s=.8+(i%2)*.4; strokes(g,poly([x,y,x+20*s,y-130*s,x+90*s,y]),[c,c,'white'],{n:90,len:24,w:12}); strokes(g,poly([x-30*s,y+8,x+110*s,y+8,x+90*s,y+34*s,x-10*s,y+34*s]),['ink','blue'],{n:60,len:20,w:10}); line(g,[x+20*s,y+6,x+20*s,y-150*s],'ink',4); strokes(g,rect(x-20,y+40*s,120*s,60),[c,'pink'],{n:30,len:20,w:6,jit:.1,alpha:.5}); });
+}
+};
+const PSIZE={hat:[800,1000],window:[800,1000],still:[900,700],harbor:[1200,780]};
+
+/* ============ renderer & post (oil-paint filter) ============ */
+const canvas=$('gl');
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:false}); }
+catch(e){ $('start').textContent='你的浏览器不支持 WebGL'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const camera=new THREE.PerspectiveCamera(55,16/10,.05,200);
+const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType});
+const postMat=new THREE.ShaderMaterial({
+  uniforms:{t:{value:rt.texture},res:{value:new THREE.Vector2(4,4)},rad:{value:3},time:{value:0}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`uniform sampler2D t;uniform vec2 res;uniform int rad;uniform float time;varying vec2 vUv;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  void main(){
+    vec2 px=1./res;
+    vec2 uv=vUv+px*1.6*vec2(sin(vUv.y*90.+time*.6),cos(vUv.x*80.-time*.5));
+    vec3 m0=vec3(0),m1=vec3(0),m2=vec3(0),m3=vec3(0),s0=vec3(0),s1=vec3(0),s2=vec3(0),s3=vec3(0);float n=0.;
+    for(int j=0;j<=6;j++){ if(j>rad) break;
+      for(int i=0;i<=6;i++){ if(i>rad) break;
+        vec3 c;
+        c=texture2D(t,uv+vec2(-i,-j)*px).rgb;m0+=c;s0+=c*c;
+        c=texture2D(t,uv+vec2(i,-j)*px).rgb;m1+=c;s1+=c*c;
+        c=texture2D(t,uv+vec2(-i,j)*px).rgb;m2+=c;s2+=c*c;
+        c=texture2D(t,uv+vec2(i,j)*px).rgb;m3+=c;s3+=c*c;
+        n+=1.;
+    }}
+    m0/=n;m1/=n;m2/=n;m3/=n;
+    vec3 v0=abs(s0/n-m0*m0),v1=abs(s1/n-m1*m1),v2=abs(s2/n-m2*m2),v3=abs(s3/n-m3*m3);
+    float a0=v0.r+v0.g+v0.b,a1=v1.r+v1.g+v1.b,a2=v2.r+v2.g+v2.b,a3=v3.r+v3.g+v3.b;
+    vec3 col=m0;float mn=a0;
+    if(a1<mn){mn=a1;col=m1;} if(a2<mn){mn=a2;col=m2;} if(a3<mn){mn=a3;col=m3;}
+    col=pow(max(col,0.),vec3(1./2.2));
+    float l=dot(col,vec3(.299,.587,.114)); col=mix(vec3(l),col,1.18);
+    vec2 f=gl_FragCoord.xy; float weave=(sin(f.x*1.7)*sin(f.y*1.7))*.018+(h(floor(f/2.))-.5)*.035;
+    col+=weave;
+    vec2 d=vUv-.5; col*=1.-dot(d,d)*.35;
+    gl_FragColor=vec4(col,1.);
+  }`,
+  depthTest:false,depthWrite:false
+});
+const postScene=new THREE.Scene(); const postCam=new THREE.Camera();
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat));
+function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  const pr=renderer.getPixelRatio(); rt.setSize(Math.round(w*pr),Math.round(h*pr)); postMat.uniforms.res.value.set(w*pr,h*pr);
+}
+const ro=new ResizeObserver(resize); ro.observe(canvas);
+
+/* ============ helpers ============ */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mk(geo,m,p=[0,0,0],r=[0,0,0],s=[1,1,1],parent){ const o=new THREE.Mesh(geo,m); o.position.set(...p); o.rotation.set(...r); o.scale.set(...s); parent&&parent.add(o); return o; }
+function tag(o,h){ o.traverse(c=>c.userData.h=h); return o; }
+function lights(sc,sky='#fff4dc',gnd='#6a4a8a',dir='#fff1c9',k=1.2){
+  sc.add(new THREE.HemisphereLight(sky,gnd,1.4));
+  const d=new THREE.DirectionalLight(dir,k*1.6); d.position.set(3,6,5); sc.add(d);
+}
+function dome(sc,cols,o={}){ const m=basic(cols,{...o,side:THREE.BackSide}); mk(new THREE.SphereGeometry(o.r||60,32,16),m,[0,0,0],[0,0,0],[1,1,1],sc); }
+
+/* ============ gallery ============ */
+const worlds={};
+const gallery=new THREE.Scene(); gallery.background=new THREE.Color('#ece7dc');
+const gClick=[];
+function buildGallery(){
+  const sc=gallery;
+  sc.add(new THREE.HemisphereLight('#fffaf0','#d8ccb8',2.9));
+  const d=new THREE.DirectionalLight('#fff3d6',.8); d.position.set(2,8,3); sc.add(d);
+  const wallM=mat(['#f7f4ee','#fbf9f4','#eeeae2'],{n:120,len:60,w:20,rep:[6,2]});
+  const S2=7,Hh=5.2;
+  mk(new THREE.PlaneGeometry(14,14),mat(['#b88a5a','#a2764a','#c99a68'],{n:300,len:90,w:10,ang:0,jit:.05,rep:[4,4]}),[0,0,0],[-Math.PI/2,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(14,14),new THREE.MeshLambertMaterial({color:'#f4f2ee'}),[0,Hh,0],[Math.PI/2,0,0],[1,1,1],sc);
+  VIEWS.forEach(v=>{ const w=mk(new THREE.PlaneGeometry(14,Hh),wallM,[0,Hh/2,0],[0,v.yaw,0],[1,1,1],sc); place(w,v.yaw,0,Hh/2,0); });
+  // paintings
+  const hang=(key,yaw,u,y,w,h)=>{
+    const [pw,ph]=PSIZE[key];
+    const tex=canvasTex(pw,ph,PAINT[key]);
+    { const c=document.createElement('canvas'); c.width=96; c.height=96; const g=c.getContext('2d'); const sc2=Math.max(96/pw,96/ph); g.drawImage(tex.image,(96-pw*sc2)/2,(96-ph*sc2)/2,pw*sc2,ph*sc2); THUMB[key]=c.toDataURL('image/jpeg',.7); }
+    const grp=new THREE.Group();
+    mk(new THREE.BoxGeometry(w+.16,h+.16,.08),new THREE.MeshLambertMaterial({color:'#2b2420'}),[0,0,-.02],[0,0,0],[1,1,1],grp);
+    mk(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}),[0,0,.025],[0,0,0],[1,1,1],grp);
+    place(grp,yaw,u,y,.05); sc.add(grp); tag(grp,'enter:'+key); gClick.push(grp);
+    const lab=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({map:canvasTex(210,140,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,210,140);g.fillStyle='#222';g.fillRect(16,20,120,12);g.fillStyle='#888';for(let i=0;i<4;i++)g.fillRect(16,48+i*18,150-i*22,7);})}));
+    place(lab,yaw,u+w/2+.5,1.45,.01); sc.add(lab); tag(lab,'label:'+key); gClick.push(lab);
+    return grp;
+  };
+  hang('hat',VIEWS[0].yaw,0,2.35,2.3,2.9);
+  hang('still',VIEWS[1].yaw,-3.2,2.2,2.1,1.65);
+  hang('window',VIEWS[2].yaw,0,2.35,2.3,2.9);
+  hang('harbor',VIEWS[3].yaw,0,2.3,4.2,2.75);
+  // bench
+  const bench=new THREE.Group(); const bm=new THREE.MeshLambertMaterial({color:'#222'});
+  mk(new THREE.BoxGeometry(2.6,.12,.6),bm,[0,.48,0],[0,0,0],[1,1,1],bench);
+  for(const x of[-1.1,1.1]) mk(new THREE.BoxGeometry(.1,.45,.5),bm,[x,.22,0],[0,0,0],[1,1,1],bench);
+  place(bench,VIEWS[2].yaw,0,0,3.2); sc.add(bench); tag(bench,'bench'); gClick.push(bench);
+  // exit door + knobs
+  const ex=new THREE.Group(); place(ex,VIEWS[1].yaw,1.4,0,0); sc.add(ex);
+  mk(new THREE.BoxGeometry(1.9,3.2,.1),new THREE.MeshLambertMaterial({color:'#5b5f66'}),[0,1.6,.04],[0,0,0],[1,1,1],ex);
+  mk(new THREE.BoxGeometry(1.5,2.9,.05),new THREE.MeshBasicMaterial({color:'#0c0c10'}),[0,1.45,.08],[0,0,0],[1,1,1],ex);
+  const hinge=new THREE.Group(); hinge.position.set(-.75,0,.12); ex.add(hinge);
+  const door=mk(new THREE.BoxGeometry(1.5,2.9,.08),mat(['#8d939b','#9aa0a8','#7f858d'],{n:120,len:50,w:12,ang:1.57,jit:.1}),[.75,1.45,0],[0,0,0],[1,1,1],hinge);
+  mk(new THREE.BoxGeometry(.06,.35,.08),new THREE.MeshLambertMaterial({color:'#333'}),[1.35,1.45,.07],[0,0,0],[1,1,1],hinge);
+  tag(hinge,'door'); gClick.push(hinge);
+  const sign=mk(new THREE.PlaneGeometry(.9,.3),new THREE.MeshBasicMaterial({map:canvasTex(300,100,g=>{g.fillStyle='#15803d';g.fillRect(0,0,300,100);g.fillStyle='#fff';g.font='800 46px Archivo, sans-serif';g.textAlign='center';g.fillText('EXIT 出口',150,66);})}),[0,3.45,.06],[0,0,0],[1,1,1],ex);
+  const pad=new THREE.Group(); pad.position.set(1.35,1.5,.1); ex.add(pad);
+  mk(new THREE.BoxGeometry(.42,.6,.05),new THREE.MeshLambertMaterial({color:'#222'}),[0,0,0],[0,0,0],[1,1,1],pad);
+  const knobs=[0,1,2,3].map(i=>{ const k=mk(new THREE.SphereGeometry(.075,20,12),new THREE.MeshLambertMaterial({color:'#fff'}),[(i%2?.09:-.09),(i<2?.12:-.12),.06],[0,0,0],[1,1,1],pad); tag(k,'knob:'+i); gClick.push(k); return k; });
+  const elab=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({color:'#fff'})); elab.position.set(1.35,1.05,.1); ex.add(elab); tag(elab,'label:exit'); gClick.push(elab);
+  gallery.userData={door:hinge,knobs};
+}
+function place(o,yaw,u,y,off){
+  const f=V(-Math.sin(yaw),0,-Math.cos(yaw)), r=V(Math.cos(yaw),0,-Math.sin(yaw));
+  o.position.copy(f.multiplyScalar(7-off)).add(r.multiplyScalar(u)); o.position.y=y; o.rotation.y=yaw;
+}
+
+/* ============ worlds ============ */
+function buildHat(){
+  const sc=new THREE.Scene(); const click=[]; lights(sc,'#fff0d8','#d9a8c8','#ffe6b0');
+  dome(sc,['green','teal','violet','orange'],{r:30,rep:[6,3],len:60,w:20,ang:1.2});
+  const fig=new THREE.Group(); sc.add(fig);
+  const dress=mk(new THREE.LatheGeometry([V(0,0,0),V(1.35,0,0),V(1.25,.6,0),V(.95,1.2,0),V(.5,1.62,0),V(0,1.68,0)].map(v=>new THREE.Vector2(v.x,v.y)),40),mat(['blue','violet','ink'],{rep:[4,2]}),[0,-1.05,0],[0,0,0],[1,1,1],fig);
+  mk(new THREE.CylinderGeometry(.17,.2,.45,16),mat(['orange','yellow','pink']),[0,.75,0],[0,0,0],[1,1,1],fig);
+  const head=new THREE.Group(); head.position.set(0,1.3,0); fig.add(head);
+  mk(new THREE.SphereGeometry(.42,32,24),mat(['green','yellow','pink','orange'],{len:30,w:12,ang:1.4}),[0,0,0],[0,0,0],[.86,1.1,.92],head);
+  const dark=new THREE.MeshLambertMaterial({color:P.ink});
+  for(const x of[-.14,.14]) mk(new THREE.SphereGeometry(.05,12,8),dark,[x,.08,.34],[0,0,0],[1.4,.6,.6],head);
+  mk(new THREE.ConeGeometry(.045,.16,8),mat(['green','teal']),[0,-.02,.4],[1.3,0,0],[1,1,1],head);
+  mk(new THREE.SphereGeometry(.07,16,8),new THREE.MeshLambertMaterial({color:P.red}),[0,-.2,.34],[0,0,0],[1.5,.55,.6],head);
+  const hat=new THREE.Group(); hat.position.set(0,.42,0); hat.rotation.z=.1; head.add(hat);
+  mk(new THREE.CylinderGeometry(1.25,1.2,.07,48),mat(['blue','pink','yellow','green'],{rep:[3,1]}),[0,0,0],[0,0,0],[1,1,1],hat);
+  mk(new THREE.SphereGeometry(.55,32,16,0,Math.PI*2,0,Math.PI/2),mat(['blue','violet','pink']),[0,.02,0],[0,0,0],[1,.8,1],hat);
+  const flower=(c,ang,par)=>{ const g=new THREE.Group(); const m=mat([c,'white',c],{len:20,w:10,jit:3}); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; mk(new THREE.SphereGeometry(.1,10,8),m,[Math.cos(a)*.09,.05,Math.sin(a)*.09],[0,0,0],[1,.6,1],g);} mk(new THREE.SphereGeometry(.06,10,8),new THREE.MeshLambertMaterial({color:P.yellow}),[0,.08,0],[0,0,0],[1,1,1],g); g.position.set(Math.sin(ang)*.85,.06,Math.cos(ang)*.85); g.scale.setScalar(1.5); par.add(g); return g; };
+  flower('pink',-1.0,hat); flower('yellow',-.4,hat); flower('blue',.9,hat);
+  const slot=mk(new THREE.TorusGeometry(.17,.04,8,24),new THREE.MeshBasicMaterial({color:'#ffe9a8'}),[Math.sin(.25)*.85,.07,Math.cos(.25)*.85],[Math.PI/2,0,0],[1,1,1],hat);
+  tag(slot,'hatSlot'); click.push(slot);
+  const red=flower('red',.25,hat); red.visible=false;
+  // side table + key
+  const tbl=new THREE.Group(); tbl.position.set(1.3,-.6,1.1); sc.add(tbl);
+  mk(new THREE.CylinderGeometry(.45,.45,.06,32),mat(['orange','red','yellow']),[0,.9,0],[0,0,0],[1,1,1],tbl);
+  mk(new THREE.CylinderGeometry(.05,.08,.9,10),new THREE.MeshLambertMaterial({color:P.ink}),[0,.45,0],[0,0,0],[1,1,1],tbl);
+  const key=makeKey(); key.position.set(1.3,.37,1.1); key.visible=false; sc.add(key); tag(key,'key'); click.push(key);
+  tag(dress,'figure'); tag(head.children[0],'figure'); click.push(dress,head.children[0]);
+  return {sc,click,start:{p:V(0,1.6,7.5),l:V(0,1.2,0)},end:{p:V(.35,1.55,3.4),l:V(.3,1.15,0)},
+    o:{head,hat,red,slot,key,fig},
+    update(t){ fig.scale.y=1+Math.sin(t*1.3)*.006; hat.rotation.x=Math.sin(t*.7)*.03; }};
+}
+function makeKey(){ const g=new THREE.Group(); const m=new THREE.MeshLambertMaterial({color:'#d4a52a',emissive:'#5a3a00'}); mk(new THREE.TorusGeometry(.08,.025,8,20),m,[0,.03,0],[Math.PI/2,0,0],[1,1,1],g); mk(new THREE.BoxGeometry(.24,.03,.035),m,[.2,.03,0],[0,0,0],[1,1,1],g); mk(new THREE.BoxGeometry(.03,.03,.08),m,[.29,.03,.04],[0,0,0],[1,1,1],g); g.scale.setScalar(1.8); return g; }
+function boat(color,num,scale=1){
+  const g=new THREE.Group();
+  const sh=new THREE.Shape(); sh.moveTo(-1,.3); sh.lineTo(1.1,.3); sh.lineTo(.75,-.12); sh.lineTo(-.75,-.12); sh.closePath();
+  const hull=mk(new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false}),mat(['ink','blue','teal'],{len:30,w:10}),[0,0,-.25],[0,0,0],[1,1,1],g);
+  mk(new THREE.CylinderGeometry(.03,.03,2.2,8),new THREE.MeshLambertMaterial({color:P.ink}),[0,1.35,0],[0,0,0],[1,1,1],g);
+  const tex=canvasTex(256,256,(c)=>{ R=rng(num*7+color.length); c.beginPath(); c.moveTo(20,240); c.lineTo(30,10); c.lineTo(240,240); c.closePath(); c.save(); c.clip(); fillBase(c,color); strokes(c,null,[color,color,'white'],{n:160,len:30,w:12}); c.restore(); if(num){ c.fillStyle='rgba(29,31,74,.75)'; c.font='800 40px Archivo, sans-serif'; c.fillText(String(num),62,206);} });
+  const sail=mk(new THREE.PlaneGeometry(1.6,2),new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),[.78,1.35,.02],[0,0,0],[1,1,1],g);
+  g.scale.setScalar(scale); g.userData.sail=sail; return g;
+}
+function sea(sc,cols,size=120,y=-.4){
+  const geo=new THREE.PlaneGeometry(size,size,60,60); geo.rotateX(-Math.PI/2);
+  const m=mk(geo,mat(cols,{rep:[16,16],len:60,w:10,ang:0,jit:.12}),[0,y,-size/2+6],[0,0,0],[1,1,1],sc);
+  const base=geo.attributes.position.array.slice();
+  const fn=t=>{ const a=geo.attributes.position.array; for(let i=0;i<a.length;i+=3){ a[i+1]=Math.sin(base[i]*.5+t*1.2)*.08+Math.cos(base[i+2]*.4+t*.9)*.08; } geo.attributes.position.needsUpdate=true; geo.computeVertexNormals(); };
+  fn.mesh=m; return fn;
+}
+function buildWindow(){
+  const sc=new THREE.Scene(); const click=[]; lights(sc,'#fff1dc','#7a4a8a','#ffe0b0');
+  dome(sc,['teal','yellow','pink','white'],{r:80,rep:[8,4],len:60,w:22});
+  const wm=mat(['pink','violet','red'],{rep:[2,2],ang:1.5});
+  const z=-2;
+  mk(new THREE.BoxGeometry(2.2,4.5,.3),wm,[-2.5,1.4,z],[0,0,0],[1,1,1],sc);
+  mk(new THREE.BoxGeometry(2.2,4.5,.3),mat(['violet','blue','pink'],{rep:[2,2],ang:1.5}),[2.5,1.4,z],[0,0,0],[1,1,1],sc);
+  mk(new THREE.BoxGeometry(7,1.2,.3),mat(['orange','red','pink'],{rep:[3,1]}),[0,3.2,z],[0,0,0],[1,1,1],sc);
+  mk(new THREE.BoxGeometry(7,.9,.3),mat(['orange','yellow','red'],{rep:[3,1]}),[0,-.85,z],[0,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(7,6),mat(['orange','yellow','red'],{rep:[3,3]}),[0,-.4,1],[-Math.PI/2,0,0],[1,1,1],sc);
+  const shL=new THREE.Group(); shL.position.set(-1.4,1.25,z-.15); sc.add(shL);
+  mk(new THREE.BoxGeometry(1.3,2.6,.06),mat(['green','teal'],{ang:1.57,jit:.2}),[-.65,0,0],[0,0,0],[1,1,1],shL);
+  const shR=new THREE.Group(); shR.position.set(1.4,1.25,z-.15); sc.add(shR);
+  mk(new THREE.BoxGeometry(1.3,2.6,.06),mat(['red','orange'],{ang:1.57,jit:.2}),[.65,0,0],[0,0,0],[1,1,1],shR);
+  shL.rotation.y=-1.9; shR.rotation.y=1.9;
+  mk(new THREE.BoxGeometry(3.2,.08,1.2),mat(['orange','red']),[0,-.08,z-.75],[0,0,0],[1,1,1],sc);
+  const rm=new THREE.MeshLambertMaterial({color:P.ink});
+  mk(new THREE.BoxGeometry(3.0,.06,.06),rm,[0,.85,z-1.3],[0,0,0],[1,1,1],sc);
+  for(let x=-1.4;x<=1.41;x+=.2) mk(new THREE.CylinderGeometry(.018,.018,.9,6),rm,[x,.4,z-1.3],[0,0,0],[1,1,1],sc);
+  const pots={};
+  [[-.9,'violet'],[0,'pink'],[.9,'red']].forEach(([x,c])=>{
+    mk(new THREE.CylinderGeometry(.22,.16,.35,16),mat(['orange','red','#b4652a']),[x,.15,z-.7],[0,0,0],[1,1,1],sc);
+    const bush=new THREE.Group(); bush.position.set(x,.48,z-.7); sc.add(bush);
+    mk(new THREE.SphereGeometry(.26,14,10),mat(['green','teal']),[0,0,0],[0,0,0],[1.2,.8,1.2],bush);
+    const bl=new THREE.Group(); bush.add(bl);
+    for(let i=0;i<7;i++){ const a=i*2.4; mk(new THREE.SphereGeometry(.08,10,8),mat([c,'white',c],{jit:3,len:20,w:10}),[Math.cos(a)*.18,.15+(i%3)*.05,Math.sin(a)*.18],[0,0,0],[1,1,1],bl); }
+    pots[c]=bl; tag(bush,'pot:'+c); click.push(bush);
+  });
+  const wave=sea(sc,['pink','blue','teal','violet'],120,-2.2); tag(wave.mesh,'go:harbor'); click.push(wave.mesh);
+  const boats=[]; [['white',-6,-20],['yellow',4,-28],['pink',10,-18]].forEach(([c,x,zz])=>{ const b=boat(c,0,1.2); b.position.set(x,-2,zz); sc.add(b); boats.push(b); });
+  return {sc,click,start:{p:V(0,1.8,6),l:V(0,1.2,-3)},end:{p:V(0,1.3,2.2),l:V(0,.6,-3)},o:{red:pots.red},
+    update(t){ wave(t); shL.rotation.y=-1.9+Math.sin(t*.8)*.05; shR.rotation.y=1.9-Math.sin(t*.7+1)*.05; boats.forEach((b,i)=>{b.position.y=-2+Math.sin(t+i)*.08; b.rotation.z=Math.sin(t*.9+i)*.05;}); }};
+}
+function buildStill(){
+  const sc=new THREE.Scene(); const click=[]; lights(sc,'#fff0d8','#7a2a2a','#ffe6c0');
+  const wallT=canvasTex(512,512,g=>{R=rng(5); fillBase(g,'red'); strokes(g,null,['red','red','orange'],{n:700,len:60,w:22}); for(let i=0;i<5;i++){const x=40+i*105; line(g,[x,10,x+30,120,x-10,240,x+40,370,x,500],'blue',10);}},[3,1.5]);
+  mk(new THREE.PlaneGeometry(14,7),new THREE.MeshLambertMaterial({map:wallT}),[0,2,-2],[0,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(14,10),mat(['red','orange','#8a2a1c'],{rep:[4,4]}),[0,-1.4,1],[-Math.PI/2,0,0],[1,1,1],sc);
+  const cloth=mat(['blue','teal','white'],{rep:[2,1],ang:.2});
+  mk(new THREE.BoxGeometry(3.4,.1,1.8),cloth,[0,.8,0],[0,0,0],[1,1,1],sc);
+  mk(new THREE.BoxGeometry(3.4,1.2,.02),cloth,[0,.2,.9],[0,0,0],[1,1,1],sc);
+  const pitcher=mk(new THREE.LatheGeometry([[0,0],[.26,0],[.3,.15],[.22,.45],[.16,.6],[.2,.72],[0,.72]].map(([x,y])=>new THREE.Vector2(x,y)),28),mat(['yellow','white','orange'],{ang:1.4}),[-1.05,.85,-.2],[0,0,0],[1,1,1],sc);
+  tag(pitcher,'pitcher'); click.push(pitcher);
+  const fr=new THREE.Group(); sc.add(fr);
+  [[-.35,.95,.1,'orange'],[-.1,.95,.25,'yellow'],[-.25,.95,-.2,'green'],[.05,.95,0,'orange']].forEach(([x,y,z,c])=>mk(new THREE.SphereGeometry(.13,16,12),mat([c,'yellow'],{len:20,w:10,jit:3}),[x,y,z],[0,0,0],[1,1,1],fr));
+  tag(fr,'fruit'); click.push(fr);
+  const box=new THREE.Group(); box.position.set(.9,.85,0); sc.add(box);
+  const wood=mat(['#8a4a1c','orange','#b4652a'],{ang:0,jit:.2});
+  mk(new THREE.BoxGeometry(.7,.3,.45),wood,[0,.15,0],[0,0,0],[1,1,1],box);
+  const lid=new THREE.Group(); lid.position.set(0,.3,-.225); box.add(lid);
+  mk(new THREE.BoxGeometry(.72,.07,.47),wood,[0,.035,.235],[0,0,0],[1,1,1],lid);
+  mk(new THREE.BoxGeometry(.08,.08,.02),new THREE.MeshLambertMaterial({color:'#d4a52a'}),[0,.2,.235],[0,0,0],[1,1,1],box);
+  tag(box,'box'); click.push(box);
+  const spy=new THREE.Group(); spy.position.set(.9,1.12,0); spy.rotation.z=Math.PI/2; spy.scale.setScalar(1.6); sc.add(spy);
+  const brass=new THREE.MeshLambertMaterial({color:'#d4a52a',emissive:'#4a3000'});
+  mk(new THREE.CylinderGeometry(.045,.06,.5,14),brass,[0,0,0],[0,0,0],[1,1,1],spy);
+  mk(new THREE.CylinderGeometry(.035,.04,.2,14),brass,[0,.33,0],[0,0,0],[1,1,1],spy);
+  spy.visible=false; tag(spy,'spy'); click.push(spy);
+  return {sc,click,start:{p:V(0,2.4,7),l:V(0,1,0)},end:{p:V(.1,1.75,3.1),l:V(.1,.9,0)},o:{lid,spy},
+    update(t){ fr.rotation.y=Math.sin(t*.5)*.03; }};
+}
+function buildHarbor(){
+  const sc=new THREE.Scene(); const click=[]; lights(sc,'#ffe0b0','#6a3a8a','#ffd090',1.3);
+  dome(sc,['orange','yellow','pink','red'],{r:90,rep:[8,3],len:70,w:22,jit:.3});
+  mk(new THREE.BoxGeometry(14,1,4),mat(['#c9a27a','orange','#9a7a5a'],{rep:[4,1]}),[0,-.5,5],[0,0,0],[1,1,1],sc);
+  const wave=sea(sc,['pink','blue','teal','violet','white'],140,-.6); tag(wave.mesh,'harborSea'); click.push(wave.mesh);
+  [[-30,-45,14,'violet'],[-14,-55,10,'green'],[26,-48,16,'green'],[42,-40,12,'violet']].forEach(([x,z,h,c])=>mk(new THREE.ConeGeometry(h*.9,h,10),mat([c,'blue','teal']),[x,h/2-1,z],[0,0,0],[1,1,1],sc));
+  const boats=[];
+  SAILS.forEach(([c,n],i)=>{ const b=boat(c,n,1.3); b.position.set(-9+i*3.6,-.6,-10-(i%3)*4); b.rotation.y=(i%2?.3:-.25); sc.add(b); tag(b,'boat:'+i); click.push(b); boats.push(b); });
+  return {sc,click,start:{p:V(0,2.4,9),l:V(0,1,-10)},end:{p:V(0,1.7,5),l:V(0,1.2,-12)},o:{boats},
+    update(t){ wave(t); boats.forEach((b,i)=>{ b.position.y=-.6+Math.sin(t*1.1+i)*.1; b.rotation.z=Math.sin(t*.8+i*1.7)*.06; }); }};
+}
+
+/* ============ camera & tweens ============ */
+const tweens=[]; let busy=false;
+const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
+function tween(dur,f,done){ const tw={t0:performance.now(),dur,f,done}; tweens.push(tw); return tw; }
+let yaw=0; const camPos=V(0,1.7,0), camLook=V(0,1.7,-5); const mouse={x:0,y:0};
+let zoomBoat=null;
+function lookFromYaw(){ camLook.set(camPos.x-Math.sin(yaw)*5,1.95,camPos.z-Math.cos(yaw)*5); }
+function scene(){ return S.world?worlds[S.world].sc:gallery; }
+
+function turn(d){
+  if(busy||S.world||!S.started||S.done) return;
+  const from=yaw; S.view=(S.view+d+4)%4; const to=from-d*Math.PI/2;
+  busy=true; tween(650,k=>{yaw=from+(to-from)*k;},()=>{ yaw=VIEWS[S.view].yaw; busy=false; });
+  say(VIEWS[S.view].name); ui();
+}
+let pushTw=null;
+function arrive(key){
+  const w=worlds[key];
+  S.world=key; camPos.copy(w.start.p); camLook.copy(w.start.l); camera.fov=55; camera.updateProjectionMatrix();
+  $('scope').hidden=true; zoomBoat=null;
+  $('fade').classList.remove('on'); ui();
+  pushTw=tween(1500,k=>{ camPos.lerpVectors(w.start.p,w.end.p,k); camLook.lerpVectors(w.start.l,w.end.l,k); },()=>pushTw=null);
+  busy=false;
+}
+function skipPush(){ if(!pushTw) return false; pushTw.f(1); tweens.splice(tweens.indexOf(pushTw),1); pushTw=null; return true; }
+function enter(key){
+  busy=true;
+  const grp=gClick.find(o=>o.userData.h==='enter:'+key);
+  const target=grp.position.clone(); const from=camPos.clone(); const look0=camLook.clone();
+  const stop=V(target.x*0.62,target.y,target.z*0.62);
+  tween(600,k=>{ camPos.lerpVectors(from,stop,k); camLook.lerpVectors(look0,target,k); });
+  setTimeout(()=>$('fade').classList.add('on'),300);
+  setTimeout(()=>{ say(intro[key]); arrive(key); },700);
+}
+function jumpTo(key,msg){
+  if(busy||key===S.world) return;
+  skipPush(); busy=true; $('fade').classList.add('on');
+  setTimeout(()=>{ say(msg||intro[key]); arrive(key); },380);
+}
+const intro={hat:'你走进了画里。颜料的味道很重，她的绿脸转向你。',window:'海风从窗外吹进来，百叶窗吱呀作响。',still:'红色的房间，桌上摆着水果、水罐和一只木盒。',harbor:'你站在港口的石岸上，帆船在粉色的海面上摇晃。'};
+function leave(){
+  if(zoomBoat){ unzoom(); return; }
+  skipPush(); busy=true; $('fade').classList.add('on');
+  setTimeout(()=>{ S.world=null; camPos.set(0,1.7,0); yaw=VIEWS[S.view].yaw; lookFromYaw(); camera.fov=55; camera.updateProjectionMatrix(); $('fade').classList.remove('on'); say('你回到了展厅。'); ui(); busy=false; },380);
+}
+let sYaw=0,sPitch=0; const dwell={}; const said={};
+function scopeDir(){ return V(-Math.sin(sYaw)*Math.cos(sPitch),Math.sin(sPitch),-Math.cos(sYaw)*Math.cos(sPitch)); }
+function zoomTo(pt){
+  zoomBoat=true; busy=true; $('scope').hidden=false;
+  const d=pt.clone().sub(camPos).normalize(); sYaw=Math.atan2(-d.x,-d.z); sPitch=Math.asin(d.y);
+  const l0=camLook.clone(), f0=camera.fov, tgt=camPos.clone().add(scopeDir().multiplyScalar(20));
+  tween(700,k=>{ camLook.lerpVectors(l0,tgt,k); camera.fov=f0+(11-f0)*k; camera.updateProjectionMatrix(); },()=>busy=false);
+  say('拖动画面（或按方向键）扫视海面，对准帆就能看清。'); ui();
+}
+function unzoom(){ const w=worlds.harbor; busy=true; const l0=camLook.clone(), f0=camera.fov; $('scope').hidden=true; zoomBoat=null;
+  tween(600,k=>{ camLook.lerpVectors(l0,w.end.l,k); camera.fov=f0+(55-f0)*k; camera.updateProjectionMatrix(); },()=>busy=false); say('你放下了望远镜。'); ui(); }
+function scopeScan(dt){
+  if(!zoomBoat||busy) return;
+  camLook.copy(camPos).add(scopeDir().multiplyScalar(20));
+  worlds.harbor.o.boats.forEach((b,i)=>{
+    const [c,n]=SAILS[i]; const q=b.userData.sail.localToWorld(V(-.35,-.45,0)).project(camera);
+    const on=q.z<1&&Math.hypot(q.x*camera.aspect,q.y)<.5;
+    dwell[i]=on?(dwell[i]||0)+dt:0;
+    if(dwell[i]>.4&&!said[i]){ said[i]=1;
+      if(n){ if(!S.seen.includes(c)) S.seen.push(c); addNote('sail:'+c); say(CN[c]+'的帆上写着数字 '+n+'。已记进笔记本'+(S.seen.length===4?'，四个编号都找到了。':'（'+S.seen.length+'/4）。')); }
+      else say(CN[c]+'的帆上什么也没写。');
+      ui(); }
+    if(!on&&dwell[i]===0&&said[i]&&!n) said[i]=0;
+  });
+}
+function scopePan(dx,dy){ const k=camera.fov/55; sYaw=Math.max(-.9,Math.min(.9,sYaw+dx*k)); sPitch=Math.max(-.25,Math.min(.25,sPitch+dy*k)); }
+
+/* ============ game logic ============ */
+function act(h){
+  const f=S.f, sel=S.sel;
+  const [kind,arg]=h.split(':');
+  switch(kind){
+    case 'enter': say(''); enter(arg); return;
+    case 'label': addNote(h); showSheet('说明牌',`<p>${LABELS[arg]}</p>`); say('线索已记进笔记本。'); break;
+    case 'go': say(''); jumpTo(arg,'你翻过阳台的栏杆，海风一吹，脚下变成了港口的石岸。'); return;
+    case 'bench': say('一张黑色长椅。你就是在这儿睡着的。'); break;
+    case 'knob': openLock(+arg); return;
+    case 'door':
+      if(f.door){ finish(); return; }
+      say('门锁着。右边有四个可以转动颜色的旋钮。'); openLock(0); return;
+    case 'figure': say(f.hatDone?'她好像在微笑。':'她一动不动地看着你，眼神落在自己的帽檐上。'); break;
+    case 'hatSlot':
+      if(f.hatDone) break;
+      if(sel==='flower'){ f.hatDone=1; drop('flower'); say('你把红花插进帽檐。她轻轻侧过头，有什么东西从帽子里滑落，掉在小圆桌上。'); animHat(); }
+      else say('帽檐上有一处空位，像是少了一朵花。'); break;
+    case 'key': f.key=1; add('key'); say('拿到一把黄铜小钥匙。'); break;
+    case 'pot':
+      if(arg==='red'&&!f.flower){ f.flower=1; add('flower'); say('你摘下了最红的那朵天竺葵。'); }
+      else if(arg==='red') say('这盆已经被你摘过了。');
+      else say(arg==='violet'?'紫色的花，开得有点蔫。':'粉色的花，香味很淡。'); break;
+    case 'pitcher': say('黄色的水罐，里面空空的。'); break;
+    case 'fruit': say('橙子和柠檬。颜料画的，闻起来却是真的。'); break;
+    case 'box':
+      if(f.box){ say(f.spy?'木盒空了。':'木盒开着，里面躺着一支望远镜。'); break; }
+      if(sel==='key'){ f.box=1; drop('key'); say('钥匙一拧，木盒盖子弹开了。里面是一支黄铜望远镜。'); animBox(); }
+      else say('一只上锁的木盒，锁孔很小。'); break;
+    case 'harborSea': if(sel==='spy'){ zoomTo(ray.ray.at(30,V(0,0,0))); return; } say('粉色的海面，远处的帆船摇摇晃晃。'); break;
+    case 'spy': f.spy=1; add('spy'); say('拿到望远镜。'); break;
+    case 'boat':{
+      const [c,n]=SAILS[+arg];
+      if(sel==='spy'){ zoomTo(worlds.harbor.o.boats[+arg].userData.sail.localToWorld(V(-.2,-.3,0))); return; }
+      say(CN[c]+'的帆，'+(n?'上面好像写着什么，太远了看不清。':'在风里鼓起来。')); break; }
+  }
+  ui();
+}
+function animHat(){
+  const o=worlds.hat.o; o.slot.visible=false; o.red.visible=true; busy=true;
+  tween(1200,k=>{ o.head.rotation.y=.35*k; o.hat.rotation.z=.1+.12*Math.sin(k*Math.PI); });
+  setTimeout(()=>{ o.key.visible=true; const a=V(.9,1.9,.6),b=V(1.3,.37,1.1); tween(700,k=>{ o.key.position.lerpVectors(a,b,k); o.key.position.y+=Math.sin(k*Math.PI)*.5; o.key.rotation.y=k*6; },()=>busy=false); },900);
+}
+function animBox(){ const o=worlds.still.o; busy=true; tween(900,k=>{ o.lid.rotation.x=-1.9*k; }); setTimeout(()=>{ o.spy.visible=true; tween(600,k=>{o.spy.position.y=.98+.14*k;},()=>busy=false); },600); }
+function sync(){
+  const f=S.f;
+  const h=worlds.hat.o; h.slot.visible=!f.hatDone; h.red.visible=!!f.hatDone; h.key.visible=!!f.hatDone&&!f.key; if(f.hatDone){ h.head.rotation.y=.35; h.key.position.set(1.3,.37,1.1); }
+  worlds.window.o.red.visible=!f.flower;
+  const s=worlds.still.o; s.lid.rotation.x=f.box?-1.9:0; s.spy.visible=!!f.box&&!f.spy; s.spy.position.y=1.12;
+  gallery.userData.knobs.forEach((k,i)=>k.material.color.set(P[CYCLE[S.code[i]]]));
+  gallery.userData.door.rotation.y=f.door?-1.25:0;
+}
+function hint(){
+  const f=S.f; let h;
+  if(!f.flower) h='走进南墙的《敞开的窗》，阳台上有一盆特别红的花。';
+  else if(!f.hatDone) h='把红花插到《戴大帽的女人》帽檐上的空位。';
+  else if(!f.key) h='她身边的小圆桌上掉了东西。';
+  else if(!f.box) h='用钥匙打开《静物与木盒》里的木盒。';
+  else if(!f.spy) h='木盒里有一支望远镜，拿走它。';
+  else if(S.seen.length<4) h='在《港口的帆》里选中望远镜，点击海面举起它，再拖动画面让十字线对准每一面帆。已看到 '+S.seen.length+'/4 个编号。';
+  else if(!f.door) h='回到出口，按 1 到 4 的顺序把旋钮转成：绿、蓝、黄、红。';
+  else h='门开了，点击门离开。';
+  say('提示：'+h);
+}
+function finish(){
+  const sec=Math.max(1,Math.round((Date.now()-S.t0)/1000));
+  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你推开门走下楼梯，身后展厅里的颜料好像还在流动。`;
+  const end=$('end'); end.querySelectorAll('.conf').forEach(e=>e.remove());
+  const cols=['red','orange','yellow','green','pink','teal','white'].map(k=>P[k]);
+  for(let i=0;i<36;i++){ const d=document.createElement('div'); d.className='conf'; const s=14+Math.random()*30;
+    d.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s*(.4+Math.random())}px;background:${cols[i%cols.length]};border-radius:${Math.random()<.4?'50%':'40% 10%'};animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*2}s`; end.appendChild(d); }
+  S.done=true; ui();
+}
+
+/* ============ UI ============ */
+const ICON={
+  flower:`<svg viewBox="0 0 40 40"><path d="M20 24 L20 38" stroke="${P.green}" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${20+Math.cos(i*1.05)*7}" cy="${16+Math.sin(i*1.05)*7}" r="6" fill="${P.red}"/>`).join('')}<circle cx="20" cy="16" r="4" fill="${P.yellow}"/></svg>`,
+  key:`<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="7" fill="none" stroke="#c99a1a" stroke-width="4"/><rect x="18" y="18" width="18" height="4" fill="#c99a1a"/><rect x="30" y="18" width="4" height="9" fill="#c99a1a"/></svg>`,
+  spy:`<svg viewBox="0 0 40 40"><rect x="4" y="16" width="20" height="9" rx="2" fill="#c99a1a" transform="rotate(-20 20 20)"/><rect x="22" y="11" width="14" height="11" rx="2" fill="#a87a10" transform="rotate(-20 20 20)"/></svg>`
+};
+function addNote(id){ if(!S.notes.includes(id)) S.notes.push(id); }
+function showSheet(t,html){ $('sheetT').textContent=t; $('sheetB').innerHTML=html; $('sheet').hidden=false; $('sheetX').focus(); }
+function showNotes(){
+  const lab=Object.keys(NOTES).filter(k=>S.notes.includes(k)).map(k=>`<li>${NOTES[k]}</li>`).join('');
+  const nums=[1,2,3,4].map(n=>{ const c=SAILS.find(x=>x[1]===n)[0]; const got=S.seen.includes(c); return `<span style="${got?`background:${P[c]};border:2px solid ${P[c]}`:''}">${n}</span>`; }).join('');
+  showSheet('笔记本',(lab?`<ul>${lab}</ul>`:'<p>还没有记下线索。点说明牌、看帆上的编号，都会自动记在这里。</p>')+`<p style="margin-bottom:6px">帆的编号</p><div class="sails">${nums}</div>`);
+}
+let lockSel=0;
+function openLock(i){ if(S.f.door){ say('门已经开了，点击门离开。'); ui(); return; } lockSel=i||0; drawLock(); $('lock').hidden=false; }
+function drawLock(){
+  $('knobs').innerHTML=S.code.map((c,i)=>`<button class="kn${i===lockSel?' on':''}" data-k="${i}" style="background:${P[CYCLE[c]]}" aria-label="旋钮 ${i+1}">${i+1}</button>`).join('');
+  $('sw').innerHTML=CYCLE.slice(1).map(c=>`<button data-c="${c}" style="background:${P[c]}" aria-label="${CN[c]}" title="${CN[c]}"></button>`).join('');
+}
+$('knobs').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b){ lockSel=+b.dataset.k; drawLock(); } });
+$('sw').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return;
+  S.code[lockSel]=CYCLE.indexOf(b.dataset.c);
+  if(S.code.every((c,j)=>CYCLE[c]===ANSWER[j])){ S.f.door=1; $('lock').hidden=true; say('咔哒！出口的门锁弹开了。点击门离开。'); }
+  else { say('旋钮 '+(lockSel+1)+' 转到了'+CN[b.dataset.c]+'。'); lockSel=(lockSel+1)%4; drawLock(); }
+  ui(); });
+$('lockX').addEventListener('click',()=>$('lock').hidden=true);
+$('sheetX').addEventListener('click',()=>$('sheet').hidden=true);
+$('notesBtn').addEventListener('click',()=>{ if(S.started) showNotes(); });
+const THUMB={};
+function drawJump(){
+  $('jump').innerHTML=['hat','window','still','harbor'].map(k=>`<button data-w="${k}" class="${S.world===k?'on':''}" style="background-image:url(${THUMB[k]})" aria-label="${WNAME[k]}" title="${WNAME[k]}"></button>`).join('');
+}
+$('jump').addEventListener('click',e=>{ const b=e.target.closest('[data-w]'); if(b) jumpTo(b.dataset.w); });
+let capMsg='',capT=0;
+function ui(){
+  $('room').textContent=S.world?WNAME[S.world]:VIEWS[S.view].name;
+  $('left').hidden=$('right').hidden=!!S.world;
+  $('back').hidden=!S.world; $('back').textContent=zoomBoat?'放下望远镜':'离开画作';
+  const cap=$('cap'); if(S.msg!==capMsg){ capMsg=S.msg; cap.textContent=S.msg||''; cap.classList.remove('dim'); clearTimeout(capT); capT=setTimeout(()=>cap.classList.add('dim'),8000); }
+  cap.classList.toggle('up',!!S.world);
+  $('jump').hidden=!S.world||!S.started; if(S.world) drawJump();
+  $('ncount').textContent=S.notes.length?'('+S.notes.length+')':'';
+  $('intro').hidden=S.started; $('end').hidden=!S.done;
+  $('slots').innerHTML=S.inv.length?S.inv.map(i=>`<button class="slot${S.sel===i?' on':''}" data-i="${i}" aria-label="${ITEMS[i].n}" title="${ITEMS[i].n}">${ICON[i]}</button>`).join(''):'<span class="empty">还没有道具</span>';
+  sync(); save();
+}
+$('slots').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const i=b.dataset.i;
+  if(S.sel===i){ S.sel=null; say('放下了'+ITEMS[i].n+'。'); } else { S.sel=i; say(ITEMS[i].n+'：'+ITEMS[i].d+(i==='spy'&&S.world==='harbor'?' 点击海面或帆船，举起望远镜。':' 现在点击场景来使用它。')); } ui(); });
+
+const ray=new THREE.Raycaster(); const ndc=new THREE.Vector2();
+function hit(e){
+  const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const list=S.world?worlds[S.world].click:gClick;
+  const hs=ray.intersectObjects(list.filter(o=>o.visible),true).filter(x=>{ let o=x.object; while(o){ if(!o.visible) return false; o=o.parent; } return true; });
+  return hs[0]?.object.userData.h;
+}
+canvas.addEventListener('click',e=>{
+  if(!S.started||S.done||busy) return;
+  if(skipPush()) return;
+  if(zoomBoat) return;
+  const h=hit(e); if(h) act(h);
+});
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{ if(zoomBoat){ drag={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointerup',()=>drag=null);
+canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('pointermove',e=>{
+  if(zoomBoat){ if(drag){ const r=canvas.getBoundingClientRect(); scopePan((e.clientX-drag.x)/r.width*1.6,(e.clientY-drag.y)/r.height*1.0); drag={x:e.clientX,y:e.clientY}; } canvas.style.cursor=drag?'grabbing':'grab'; return; }
+  const r=canvas.getBoundingClientRect(); mouse.x=(e.clientX-r.left)/r.width-.5; mouse.y=(e.clientY-r.top)/r.height-.5;
+  if(e.pointerType==='mouse') canvas.style.cursor=(S.started&&!busy&&hit(e))?'pointer':'default';
+});
+$('left').addEventListener('click',()=>turn(-1));
+$('right').addEventListener('click',()=>turn(1));
+$('back').addEventListener('click',()=>{ if(!busy) leave(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('sheet').hidden=$('lock').hidden=true; return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
+$('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
+function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; ui(); }
+$('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
+$('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('四周很安静。墙上的画好像在呼吸。点击画作试试。'); ui(); });
+
+/* ============ boot ============ */
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(now){
+  requestAnimationFrame(loop);
+  for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const k=Math.min(1,(now-tw.t0)/tw.dur); tw.f(ease(k)); if(k>=1){ tweens.splice(i,1); tw.done&&tw.done(); } }
+  const t=now/1000;
+  if(!S.world&&!busy) lookFromYaw(); else if(!S.world&&busy&&tweens.length&&camPos.lengthSq()<.01) lookFromYaw();
+  const drift=reduce?0:1;
+  camera.position.copy(camPos); if(S.world&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
+  const L=camLook.clone(); if(!zoomBoat){ L.x+=mouse.x*.5*drift; L.y-=mouse.y*.35*drift; }
+  camera.lookAt(L);
+  if(S.world&&!reduce) worlds[S.world].update(t);
+  scopeScan(Math.min(.1,t-(loop.last||t))); loop.last=t;
+  postMat.uniforms.time.value=t; postMat.uniforms.rad.value=zoomBoat?2:(S.world?4:2);
+  renderer.setRenderTarget(rt); renderer.render(scene(),camera);
+  renderer.setRenderTarget(null); renderer.render(postScene,postCam);
+}
+function start(d){
+  let saved=null; try{saved=JSON.parse(localStorage.getItem('fauve-escape'))}catch(e){}
+  S=Object.assign(fresh(),(d&&d.f)?d:(saved||{}));
+  if(S.world&&!worlds[S.world]) S.world=null;
+  if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
+  $('start').disabled=false; $('start').textContent='开始';
+  resize(); ui(); requestAnimationFrame(loop);
+}
+buildGallery();
+worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+window.__game={scopePan,act,S:()=>S,enter,leave,turn,worlds};
+}
+</script>
+</body>
+</html>
