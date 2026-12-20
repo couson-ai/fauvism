@@ -926,7 +926,7 @@ function buildSunset(){
   const shL=new THREE.Group(); shL.position.set(-2,0,.05); bw.add(shL); mk(new THREE.BoxGeometry(2,5,.08),shM,[1,0,0],[0,0,0],[1,1,1],shL);
   const shR=new THREE.Group(); shR.position.set(2,0,.05); bw.add(shR); mk(new THREE.BoxGeometry(2,5,.08),shM,[-1,0,0],[0,0,0],[1,1,1],shR);
   tag(bw,'blueWindow'); click.push(bw);
-  const farG=new THREE.Group(); const keep=new Set([me,lh,buoy,wave.mesh,...dolphins]);
+  const farG=new THREE.Group(); const keep=new Set([me,lh,buoy,wave.mesh,bw,...dolphins]); bw.userData.p0=bw.position.clone();
   sc.children.slice().forEach(c=>{ if(!keep.has(c)) farG.add(c); }); sc.add(farG);
   return {sc,click,start:{p:V(0,2.2,5),l:V(0,6,-80)},end:{p:V(0,1.25,1.9),l:V(0,9,-80)},
     o:{farG,spray,buoy,bGlow,rays,raysM,halo,haloM,glints,wakeM,bowM,skyD,dolphins,puddles,bottle,lh,coreM,doorPaint,beamPivot,stars,bw,shL,shR,wheatT,sun,sunMat,sunU,sunR,domeA,domeB,skyU,skyF,pathM,bare,bareM,glassM,flame,sailG,me,wave:wave.mesh.material},moving:0,
@@ -983,12 +983,24 @@ function bottleFly(w){
 }
 const SAIL={on:false,dock:false,x:0,z:0,h:0,thr:1,v:1,st:0,keys:new Set(),hold:{l:0,r:0}};
 const LH_SEA={x:-10,z:-46}, LH_ROT=-LH_NEAR.a, DOCK={x:-17,z:-31}, BUOY={x:-15.2,z:-35.5};
-function sailReset(){ Object.assign(SAIL,{on:false,dock:false,x:0,z:0,h:0,thr:1,v:1,st:0}); SAIL.keys.clear(); SAIL.hold.l=SAIL.hold.r=0; }
+const WIN_SEA={x:-23.1,z:-74.5};
+function sailReset(){ Object.assign(SAIL,{on:false,dock:false,x:0,z:0,h:0,thr:1,v:1,st:0,goal:''}); if(worlds.sunset){ const b=worlds.sunset.o.bw; b.position.copy(b.userData.p0); b.lookAt(0,1.2,2); } SAIL.keys.clear(); SAIL.hold.l=SAIL.hold.r=0; }
 function sailApply(){ const o=worlds.sunset.o, c=Math.cos(SAIL.h), s=Math.sin(SAIL.h);
   o.farG.rotation.y=-SAIL.h;
   const rel=(px,pz)=>{ const dx=px-SAIL.x, dz=pz-SAIL.z; return [dx*c-dz*s, dx*s+dz*c, Math.hypot(dx,dz)]; };
   const [lx,lz,d]=rel(LH_SEA.x,LH_SEA.z); o.lh.position.set(lx,-.6,lz); o.lh.rotation.y=LH_ROT-SAIL.h; o.lh.scale.setScalar(.72+.28*Math.max(0,Math.min(1,(47.07-d)/(47.07-16.55))));
-  const [bx,bz]=rel(BUOY.x,BUOY.z); o.buoy.position.x=bx; o.buoy.position.z=bz; }
+  const [bx,bz]=rel(BUOY.x,BUOY.z); o.buoy.position.x=bx; o.buoy.position.z=bz;
+  if(SAIL.goal==='win'){ const [wx,wz,wd]=rel(WIN_SEA.x,WIN_SEA.z); o.bw.position.set(wx,3.4+.87*Math.min(1,wd/43.5),wz); o.bw.lookAt(0,o.bw.position.y,1.9); o.lh.updateMatrixWorld(true); o.beamPivot.lookAt(o.bw.position); } }
+function startWinSail(instant){
+  const w=worlds.sunset, o=w.o; Object.assign(SAIL,{on:true,dock:false,goal:'win',x:DOCK.x,z:DOCK.z,h:0,thr:.5,v:instant?.5:0,st:0}); w.moving=SAIL.thr; o.buoy.visible=false; sailApply();
+  if(instant) o.sailG.scale.y=1; else tween(1800,k=>{ o.sailG.scale.y=.15+.85*k; },null,ease);
+  const l0=camLook.clone(), l1=V(0,2.6,-30); if(instant){ camLook.copy(l1); w.end={p:V(0,1.25,1.9),l:l1}; } else tween(1600,k=>camLook.lerpVectors(l0,l1,k));
+  say(L('红帆重新升了起来，小船离开了礁石。窗户还在海平线那头：掌舵把船开到它跟前（←/→ 或 A/D 转向，↑/↓ 调帆）。','The red sail rises again and the boat pulls away from the rocks. The window is still out on the horizon: take the helm and sail right up to it (←/→ or A/D to steer, ↑/↓ to trim the sail).')); ui(); }
+function reachWindow(){
+  const w=worlds.sunset, o=w.o; SAIL.dock=true; busy=true; ui();
+  say(L('蓝色的窗户就在船头前面，浮在水面上，窗缝里透出金色的光。','The blue window floats just off the bow, golden light leaking through the gap in its shutters.'));
+  const x0=SAIL.x, z0=SAIL.z, h0=SAIL.h, v0=SAIL.v, dx=WIN_SEA.x-x0, dz=WIN_SEA.z-z0; let dh=Math.atan2(-dx,-dz)-h0; dh=Math.atan2(Math.sin(dh),Math.cos(dh)); const l0=camLook.clone();
+  tween(2200,k=>{ SAIL.h=h0+dh*k; SAIL.v=v0*(1-k); SAIL.x=x0+dx*.25*k; SAIL.z=z0+dz*.25*k; w.moving=SAIL.v; w.turn=Math.sin(k*Math.PI)*.4*Math.sign(-dh||1); sailApply(); camLook.lerpVectors(l0,o.bw.position,k); },()=>{ w.turn=0; w.moving=0; SAIL.on=false; busy=false; openWindow(); },ease); }
 function startSail(instant){
   const w=worlds.sunset, o=w.o; SAIL.on=true; SAIL.dock=false; w.moving=SAIL.thr; o.buoy.visible=true; sailApply();
   const l0=camLook.clone(), l1=V(0,2.6,-30); if(instant){ camLook.copy(l1); w.end={p:V(0,1.25,1.9),l:l1}; } else tween(1400,k=>camLook.lerpVectors(l0,l1,k));
@@ -1001,10 +1013,11 @@ function sailTick(dt){
   SAIL.h+=SAIL.st*dt*.42*(.35+SAIL.v); SAIL.h=Math.atan2(Math.sin(SAIL.h),Math.cos(SAIL.h));
   SAIL.x-=Math.sin(SAIL.h)*SAIL.v*dt*4.2; SAIL.z-=Math.cos(SAIL.h)*SAIL.v*dt*4.2;
   { const dx=SAIL.x-LH_SEA.x, dz=SAIL.z-LH_SEA.z, d=Math.hypot(dx,dz); if(d<8){ SAIL.x=LH_SEA.x+dx/d*8; SAIL.z=LH_SEA.z+dz/d*8; if(!SAIL.warn){ SAIL.warn=1; say(T('小心礁石！灯塔的门在朝向浮标的那一边。')); setTimeout(()=>SAIL.warn=0,4000); } }
-    if(d>85){ SAIL.x=LH_SEA.x+dx/d*85; SAIL.z=LH_SEA.z+dz/d*85; if(!SAIL.warn){ SAIL.warn=1; say(T('再往外就出画框了。掉头朝灯塔开吧。')); setTimeout(()=>SAIL.warn=0,4000); } } }
+    if(d>85){ SAIL.x=LH_SEA.x+dx/d*85; SAIL.z=LH_SEA.z+dz/d*85; if(!SAIL.warn){ SAIL.warn=1; say(SAIL.goal==='win'?L('再往外就出画框了。掉头朝蓝色的窗户开吧。','Any further and you\'ll sail out of the frame. Turn back toward the blue window.'):T('再往外就出画框了。掉头朝灯塔开吧。')); setTimeout(()=>SAIL.warn=0,4000); } } }
   w.moving=SAIL.thr; w.turn=SAIL.st*.8; w.sailX=1+.06*(SAIL.v-.5);
   camLook.set(-SAIL.st*5,2.6,-30); sailApply();
-  if(Math.hypot(SAIL.x-DOCK.x,SAIL.z-DOCK.z)<7.5) dockBoat();
+  if(SAIL.goal==='win'){ if(Math.hypot(SAIL.x-WIN_SEA.x,SAIL.z-WIN_SEA.z)<9) reachWindow(); }
+  else if(Math.hypot(SAIL.x-DOCK.x,SAIL.z-DOCK.z)<7.5) dockBoat();
 }
 function setThr(d){ if(!SAIL.on||SAIL.dock) return; const v=Math.max(0,Math.min(1,Math.round((SAIL.thr+d*.5)*2)/2)); if(v===SAIL.thr) return; SAIL.thr=v; say(v===0?T('你把帆收了起来，小船慢慢停住。'):v===.5?T('帆收起一半，船慢了下来。'):T('红帆鼓满了风，小船加速向前。')); ui(); }
 function dockBoat(){
@@ -1194,7 +1207,7 @@ function lightOn(){
       const q0=o.beamPivot.quaternion.clone(); const tmp=o.beamPivot.clone(false); o.lh.add(tmp); tmp.lookAt(wp); const q1=tmp.quaternion.clone(); o.lh.remove(tmp);
       const l2=camLook.clone();
       tween(2600,k=>{ o.beamPivot.quaternion.slerpQuaternions(q0,q1,k); o.bw.scale.setScalar(.01+.99*k); camLook.lerpVectors(l2,wp,k); },()=>{ S.f.beam=1; w.end={p:V(0,1.25,1.9),l:wp.clone()}; busy=false;
-        say(T('海平线上浮着一扇蓝色的窗户，和修复室里那扇一模一样。')); ui(); },easeOut);
+        say(T('海平线上浮着一扇蓝色的窗户，和修复室里那扇一模一样。')); ui(); setTimeout(()=>{ if(S.world==='sunset'&&!S.f.windowOpen&&!SAIL.on&&!busy) startWinSail(); },3200); },easeOut);
     },(k=>k));
   },2000);
 }
@@ -1227,7 +1240,7 @@ function enterTower(){ busy=true; const o=worlds.sunset.o, d=V(0,1.75,1.6).apply
   setTimeout(()=>nightFade(true,450),1050);
   setTimeout(()=>{ say(T('门里是守塔人的房间，炉火烧得正旺。拖动画面可以看四周，点地面就能走过去。')); arrive('tower'); S.f.floor='room'; worlds.tower.end=worlds.tower.FLOORS.room; },1550); }
 function backToBoat(msg,look){ busy=true; nightFade(true,400); setTimeout(()=>{ const r=V(0,1.25,1.9); S.world='sunset'; camPos.copy(r).add(V(.8,.5,-2.2)); camLook.copy(look||V(5.6,3.6,-15)); snap=true; applyL3(); nightFade(false,600); ui(); if(msg) say(msg);
-  const p0=camPos.clone(); tween(1300,k=>{ camPos.lerpVectors(p0,r,k); },()=>{ busy=false; },easeOut); },430); }
+  const p0=camPos.clone(); tween(1300,k=>{ camPos.lerpVectors(p0,r,k); },()=>{ busy=false; if(S.f.beam&&!S.f.windowOpen&&!SAIL.on) startWinSail(); },easeOut); },430); }
 let STAR_T=null;
 function glowTex(rings){
   return canvasTex(128,128,(g,W,H)=>{ const c=W/2; const gr=g.createRadialGradient(c,c,0,c,c,c); gr.addColorStop(0,'rgba(255,250,220,1)'); gr.addColorStop(.18,'rgba(255,236,160,.95)'); gr.addColorStop(.45,'rgba(255,200,90,.25)'); gr.addColorStop(1,'rgba(255,180,80,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H);
@@ -1686,11 +1699,11 @@ function act(h){
     case 'doorPaint': if(!f.arrived){ say(T('左边小岛上立着一座灯塔，太远了，看不清。')); break; }
       if(sel==='brush'){ f.doorClean=1; S.brush='blue'; say(T('海水颜料还没干。你用画笔一点点把蓝色蘸走，底下露出一扇木门。笔尖现在是蓝色的。')); }
       else say(T('灯塔的门被溅上来的海水颜料糊住了，蓝汪汪的一大片，还是湿的。')); break;
-    case 'lhDoor': if(!f.arrived){ say(T('左边小岛上立着一座灯塔，太远了，看不清。')); break; }
+    case 'lhDoor': if(SAIL.goal==='win'){ say(L('灯塔已经在身后了，它的光正指着那扇蓝色的窗户。','The lighthouse is behind you now, its beam pointing the way to the blue window.')); break; } if(!f.arrived){ say(T('左边小岛上立着一座灯塔，太远了，看不清。')); break; }
       if(!f.doorClean){ say(T('门被颜料糊住了，推不开。')); break; }
       say(''); enterTower(); return;
     case 'lighthouse': say(f.lightOn?T('灯塔亮着，光束停在海平线上。'):f.arrived?T('红白条纹的灯塔，顶上的灯黑着。'):T('左边小岛上有一座小小的灯塔，灯黑着。')); break;
-    case 'blueWindow': if(f.beam&&!f.windowOpen){ openWindow(); return; } break;
+    case 'blueWindow': if(f.beam&&!f.windowOpen){ if(SAIL.goal==='win'&&!SAIL.dock){ say(L('窗户还在远处的海面上。掌舵把船开到它跟前。','The window is still far out on the water. Take the helm and sail up to it.')); break; } if(!SAIL.on&&!busy){ startWinSail(); return; } } break;
     case 'rflower': say(T('窗台上的玻璃瓶里插着一朵小红花，颜色鲜得像刚画上去。')); break;
     case 'khat': say(T('墙上的钩子挂着一顶宽檐大草帽，红缎带上别着一朵小红花。和展厅里那幅画里的帽子一模一样。')); break;
     case 'stove': say(T('铁炉子烧得正旺，屋里暖烘烘的。炉门里的火光是橙色的，可惜蘸不起来。')); break;
@@ -1793,7 +1806,7 @@ function l3hint(){
   if(!f.arrived) return SAIL.dock?T('小船正在靠岸。'):T('你在掌舵：←/→ 或 A/D（或左下角的舵）转向，绕到灯塔门前，把船开到那盏亮着的小浮标旁边。');
   if(!f.doorClean) return T('灯塔的门被湿颜料糊住了。选中画笔点门上那片蓝色，把颜料蘸走。');
   if(f.lightOn&&!f.beam) return T('看光束扫过夜空。');
-  if(f.beam) return S.world==='tower'?T('离开灯塔回到船上，点海平线上那扇蓝色的窗户。'):T('点海平线上那扇蓝色的窗户。');
+  if(f.beam) return S.world==='tower'?L('离开灯塔回到船上，把船开到海平线上那扇蓝色的窗户跟前。','Leave the lighthouse, return to the boat, and sail up to the blue window on the horizon.'):L('掌舵把船开到那扇蓝色的窗户跟前：←/→ 或 A/D（或左下角的舵）转向，光束一直指着它。','Steer the boat up to the blue window: ←/→ or A/D (or the helm at the bottom left). The lighthouse beam always points to it.');
   if(!f.wick){
     if(f.gotCandle) return S.world==='tower'?(f.floor==='lamp'?T('选中蜡烛，点透镜中间的灯芯。'):T('带着蜡烛沿楼梯上灯室，用它点灯芯。')):T('带着蜡烛进灯塔，上灯室点灯芯。');
     if(S.brush==='yellow') return S.world==='tower'?(f.floor==='lamp'?T('楼下守塔人房间的架子上有五支白蜡烛，用黄色把它们点亮。'):T('选中画笔，把架子上的五支白蜡烛一支支点上黄色。')):T('笔尖是黄色了。进灯塔，用它点亮守塔人房间架子上的白蜡烛。');
@@ -2064,7 +2077,7 @@ function start(d){
   if(!S.panes) S.panes=[0,0,0,0];
   { const f=S.f; if(f.finished&&!f.evening){ f.evening=1; S.level=3; } if(f.lightOn&&!f.beam) f.beam=1; if(f.windowOpen&&S.world!=='cottage') S.world='wheat'; }
   sailReset(); applyPaint(true); applyL3(true); if(S.world==='tower') setFloor(S.f.floor||'room',true);
-  if(S.f.bottle&&!S.f.arrived) startSail(true);
+  if(S.f.bottle&&!S.f.arrived) startSail(true); else if(S.f.beam&&!S.f.windowOpen&&S.world==='sunset') startWinSail(true);
   if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
   $('start').disabled=false; $('start').textContent=T('开始');
   if(S.world==='wheat') wheatWalkStart();
