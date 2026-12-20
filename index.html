@@ -566,7 +566,7 @@ function buildSunset(){
   mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[-34,-.7,-72],[0,.3,0],[30,11,14],sc);
   mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[30,-.7,-76],[0,-.2,0],[24,5,10],sc);
   mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[16,-.7,-80],[0,0,0],[12,3,6],sc);
-  const far=boat('#2a2a6a',0,1.6); far.position.set(-14,-.6,-46); far.rotation.y=.6; sc.add(far); tag(far,'farBoat'); click.push(far);
+  const far=boat('#2a2a6a',0,1.6); far.position.set(15,-.6,-52); far.rotation.y=-.5; sc.add(far); tag(far,'farBoat'); click.push(far);
   const birds=[]; const bm=new THREE.MeshBasicMaterial({color:'#2a1a4a',side:THREE.DoubleSide});
   for(let i=0;i<2;i++){ const b=new THREE.Group(); const wL=new THREE.Group(), wR=new THREE.Group();
     mk(new THREE.PlaneGeometry(1.1,.18),bm,[-.55,0,0],[0,0,0],[1,1,1],wL); mk(new THREE.PlaneGeometry(1.1,.18),bm,[.55,0,0],[0,0,0],[1,1,1],wR);
@@ -605,7 +605,7 @@ function buildSunset(){
   mk(new THREE.CylinderGeometry(.04,.04,.2,8),new THREE.MeshLambertMaterial({color:'#fffbe8'}),[0,0,0],[0,0,0],[1,1,1],bottle);
   bottle.visible=false; tag(bottle,'bottle'); click.push(bottle);
   // lighthouse on a reef
-  const lh=new THREE.Group(); lh.position.set(5,-.6,-15); lh.rotation.y=-.3; lh.visible=false; sc.add(lh);
+  const lh=new THREE.Group(); lhPlace(lh,0); sc.add(lh);
   const rockM=mat(['#3a2a6a','#2a1a4a','#5a3aa0'],{len:30,w:12});
   [[0,0,0,3.2,1.3,2.6],[2.3,0,1.2,1.6,.9,1.4],[-2.4,0,.8,1.8,1,1.5],[.4,0,2.3,1.5,.55,1.2]].forEach(([x,y,z,a,b,c])=>mk(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2),rockM,[x,y,z],[0,0,0],[a,b,c],lh));
   const stripeT=canvasTex(256,256,(g,W,H)=>{ R=rng(66); for(let i=0;i<4;i++){ const y=i*H/4; strokes(g,rect(0,y,W,H/8),['#f7efe0','#ffffff','#efe6d2'],{n:120,len:40,w:14,ang:0,jit:.2,wrap:false}); strokes(g,rect(0,y+H/8,W,H/8),['#e2412b','#c8321e','#ff5a3a'],{n:120,len:40,w:14,ang:0,jit:.2,wrap:false}); } });
@@ -675,12 +675,15 @@ function dolphTick(w,t){
     else { d.visible=false; } });
   if(!S.f.splash&&(cycleN>0||tt>slotT+jump*.9)){ S.f.splash=1; say('一只粉色海豚落回水里，溅起一大片海水。蓝色的颜料哗地泼上甲板，还冲上来一只漂流瓶。'); ui(); }
 }
+const LH_FAR={a:Math.atan2(-10,46),d:Math.hypot(10,46)}, LH_NEAR={a:Math.atan2(5,15),d:Math.hypot(5,15)};
+function lhPlace(lh,k){ const a=LH_FAR.a+(LH_NEAR.a-LH_FAR.a)*k, d=LH_FAR.d+(LH_NEAR.d-LH_FAR.d)*k;
+  lh.position.set(Math.sin(a)*d,-.6,-Math.cos(a)*d); lh.rotation.y=-a; lh.scale.setScalar(.72+.28*k); }
 function approachReef(){
-  const w=worlds.sunset, o=w.o; busy=true; o.lh.visible=true; w.moving=1;
-  const p0=V(16,-.6,-70), p1=V(5,-.6,-15), l0=camLook.clone(), l1=V(3.6,3.6,-15);
-  say('小船朝着海平线上一个小小的影子开过去。天色越来越紫……');
-  tween(6500,k=>{ o.lh.position.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,l1,k); },()=>{ w.moving=0; S.f.arrived=1; w.end={p:V(0,1.25,1.9),l:l1}; busy=false;
-    say('船身一震，靠上了一片礁石。礁石上立着一座红白条纹的灯塔，灯是黑的。'); ui(); },easeOut);
+  const w=worlds.sunset, o=w.o; busy=true; w.moving=1;
+  const l0=camLook.clone(), l1=V(3.6,3.6,-15), tmp=V();
+  say('小船转向左边小岛上那座黑着灯的灯塔，绕过礁石慢慢靠过去。天色越来越紫……');
+  tween(9000,k=>{ lhPlace(o.lh,k); tmp.copy(o.lh.position).add(V(-1.4*k,4.2-1.6*(1-k),0)); camLook.lerpVectors(l0,tmp,Math.min(1,k*3)); o.me.rotation.y=Math.sin(k*Math.PI)*.12; },()=>{ w.moving=0; S.f.arrived=1; w.end={p:V(0,1.25,1.9),l:l1}; busy=false;
+    o.me.rotation.y=0; say('船身轻轻一震，靠上了礁石。礁石上立着一座红白条纹的灯塔，灯是黑的。'); ui(); },easeOut);
 }
 function buildTower(){
   const sc=new THREE.Scene(); const click=[];
@@ -743,14 +746,16 @@ const PANECN={white:'透明',teal:'青绿',pink:'粉色',yellow:'黄色'};
 function setFloor(fl,instant){
   const w=worlds.tower, F=w.FLOORS[fl]; S.f.floor=fl;
   if(instant){ camPos.copy(F.p); camLook.copy(F.l); snap=true; w.end=F; return; }
-  busy=true; const p0=camPos.clone(), l0=camLook.clone();
-  tween(1400,k=>{ camPos.lerpVectors(p0,F.p,k); camLook.lerpVectors(l0,F.l,k); },()=>{ busy=false; w.end=F; });
+  busy=true; const p0=camPos.clone(), l0=camLook.clone(), up=F.p.y>p0.y, c=V(0,0,0), tmp=V();
+  setTimeout(()=>nightFade(true,300),150); setTimeout(()=>nightFade(false,450),1550);
+  tween(2000,k=>{ const a=k*Math.PI*1.5*(up?1:-1), r=1.6+.8*Math.sin(k*Math.PI); camPos.lerpVectors(p0,F.p,k); camPos.x+=Math.sin(a)*Math.sin(k*Math.PI)*r; camPos.z+=(Math.cos(a)-1)*Math.sin(k*Math.PI)*r*.5;
+    tmp.lerpVectors(l0,F.l,k); tmp.y+=(up?1.2:-1.2)*Math.sin(k*Math.PI); camLook.copy(tmp); },()=>{ busy=false; w.end=F; },ease);
 }
 function checkLamp(){ if(S.f.wick&&S.panes.every((c,i)=>c===PANE_ANS[i])&&!S.f.lightOn) setTimeout(lightOn,700); }
 function lightOn(){
   S.f.lightOn=1; busy=true; say('灯芯燃了起来，彩色透镜把光推向四面八方。'); ui();
-  setTimeout(()=>{ $('fade').style.backgroundImage='none'; fadeTo(null,true,500); },1400);
-  setTimeout(()=>{ const w=worlds.sunset, o=w.o; S.world='sunset'; camPos.copy(V(0,1.25,1.9)); camLook.copy(V(3.6,3.6,-15)); snap=true; applyL3(); fadeTo(null,false,700); ui();
+  { const p0=camPos.clone(), l0=camLook.clone(); setTimeout(()=>tween(1600,k=>{ camPos.lerpVectors(p0,V(0,8.4,3.6),k); camLook.lerpVectors(l0,V(0,7.9,0),k); },null,easeIn),300); setTimeout(()=>nightFade(true,500),1400); }
+  setTimeout(()=>{ const w=worlds.sunset, o=w.o; S.world='sunset'; camPos.copy(V(0,1.25,1.9)); camLook.copy(V(4.2,8.6,-15)); snap=true; applyL3(); nightFade(false,800); ui();
     say('灯塔亮了。光束扫过夜空，被它照到的地方，星星一颗颗被画了出来。');
     o.beamPivot.visible=true; o.beamPivot.rotation.set(-.12,0,0);
     const l0=camLook.clone(), l1=V(0,24,-70);
@@ -778,7 +783,7 @@ function applyL3(instant){
   const w=worlds.sunset, o=w.o, f=S.f;
   w.dolph=!!f.evening&&!f.arrived;
   o.puddles.forEach(m=>m.visible=!!f.splash); o.bottle.visible=!!f.splash&&!f.bottle;
-  o.lh.visible=!!f.arrived||busy&&o.lh.visible; if(instant&&f.arrived){ o.lh.position.set(5,-.6,-15); w.end={p:V(0,1.25,1.9),l:f.beam?o.bw.position.clone():V(3.6,3.6,-15)}; }
+  if(instant) lhPlace(o.lh,f.arrived?1:0); if(instant&&f.arrived){ w.end={p:V(0,1.25,1.9),l:f.beam?o.bw.position.clone():V(3.6,3.6,-15)}; }
   o.doorPaint.visible=!f.doorClean;
   o.coreM.color.set(f.lightOn?'#fff2a0':'#8a8478');
   if(instant||!busy){ o.beamPivot.visible=!!f.beam; o.bw.visible=!!f.beam; if(f.beam){ o.bw.scale.setScalar(1); o.stars.forEach(g=>{ g.userData.sm.opacity=1; g.userData.lmM.opacity=.85; }); const tmp=o.beamPivot.clone(false); o.lh.add(tmp); tmp.lookAt(o.bw.position); o.beamPivot.quaternion.copy(tmp.quaternion); o.lh.remove(tmp); } }
@@ -786,7 +791,12 @@ function applyL3(instant){
   if(instant){ o.shL.rotation.y=f.windowOpen?-1.9:0; o.shR.rotation.y=f.windowOpen?1.9:0; }
   const t=worlds.tower.o; t.panes.forEach((g,i)=>g.userData.m.color.set(PANEC[PANE[S.panes[i]]])); t.wickM.color.set(f.wick?'#ffcc55':'#efe6d2'); t.flame.visible=!!f.wick; if(!f.wick) t.flameL.intensity=0;
 }
-function enterTower(){ busy=true; $('fade').style.backgroundImage='none'; fadeTo(null,true,400); setTimeout(()=>{ say('你推开木门，走进灯塔。这是守塔人的房间。'); arrive('tower'); S.f.floor='room'; worlds.tower.end=worlds.tower.FLOORS.room; },420); }
+function enterTower(){ busy=true; const o=worlds.sunset.o, d=V(0,1.75,1.6).applyMatrix4(o.lh.matrixWorld), p0=camPos.clone(), l0=camLook.clone(), p1=d.clone().add(V(0,0,1.2).applyAxisAngle(V(0,1,0),o.lh.rotation.y));
+  say('你跨上礁石，推开木门。'); tween(1500,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,d,k); },null,easeIn);
+  setTimeout(()=>nightFade(true,450),1050);
+  setTimeout(()=>{ say('门里是守塔人的房间。'); arrive('tower'); S.f.floor='room'; worlds.tower.end=worlds.tower.FLOORS.room; },1550); }
+function backToBoat(msg,look){ busy=true; nightFade(true,400); setTimeout(()=>{ const r=V(0,1.25,1.9); S.world='sunset'; camPos.copy(r).add(V(.8,.5,-2.2)); camLook.copy(look||V(3.6,3.6,-15)); snap=true; applyL3(); nightFade(false,600); ui(); if(msg) say(msg);
+  const p0=camPos.clone(); tween(1300,k=>{ camPos.lerpVectors(p0,r,k); },()=>{ busy=false; },easeOut); },430); }
 const MIX={'red+yellow':'orange','blue+yellow':'green','blue+red':'violet'};
 const CNC={red:'红色',yellow:'黄色',blue:'蓝色',orange:'橙色',green:'绿色',violet:'紫色',mud:'脏兮兮的灰褐色'};
 const PCOL={red:'#e2412b',yellow:'#f2d235',blue:'#2f54c8',orange:'#f08a24',green:'#1f8a5b',violet:'#7b4bb0',mud:'#7a6a5a'};
@@ -843,7 +853,8 @@ function turn(d){
   say(VIEWS[S.view].name); ui();
 }
 let pushTw=null, entering=false, snap=true;
-function fadeTo(key,on,ms){ const f=$('fade'); if(key) f.style.backgroundImage=`url(${PIMG[key]})`; f.style.transitionDuration=ms+'ms'; f.classList.toggle('on',on); }
+function nightFade(on,ms){ const f=$('fade'); f.style.backgroundImage='none'; f.style.backgroundColor='#140e2e'; fadeTo(null,on,ms); }
+function fadeTo(key,on,ms){ const f=$('fade'); if(key){ f.style.backgroundImage=`url(${PIMG[key]})`; f.style.backgroundColor=''; } f.style.transitionDuration=ms+'ms'; f.classList.toggle('on',on); }
 function arrive(key){
   const w=worlds[key];
   S.world=key; camPos.copy(w.start.p); camLook.copy(w.start.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true;
@@ -869,7 +880,7 @@ function jumpTo(key,msg){
 const intro={hat:'你走进了画里。颜料的味道很重，她的绿脸转向你。',window:'海风从窗外吹进来，百叶窗吱呀作响。',still:'红色的房间，桌上摆着水果、水罐和一只木盒。',harbor:'你站在港口的石岸上，帆船在粉色的海面上摇晃。'};
 function leave(){
   if(S.world==='restore') return;
-  if(S.world==='tower'){ busy=true; $('fade').style.backgroundImage='none'; fadeTo(null,true,350); setTimeout(()=>{ S.world='sunset'; camPos.copy(V(0,1.25,1.9)); camLook.copy(V(3.6,3.6,-15)); snap=true; fadeTo(null,false,450); say('你回到了船上。'); ui(); busy=false; },380); return; }
+  if(S.world==='tower'){ backToBoat('你走出灯塔，回到船上。'); return; }
   if(S.world==='sunset'){ if(S.f.finished) return; skipPush(); busy=true; fadeTo('sunsetU',true,300); setTimeout(()=>{ const r=worlds.restore; S.world='restore'; camPos.copy(r.end.p); camLook.copy(r.end.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true; fadeTo(null,false,450); say('你从画里退了出来，回到修复室。'); ui(); busy=false; },320); return; }
   if(zoomBoat){ unzoom(); return; }
   const key=S.world; skipPush(); busy=true; entering=true; fadeTo(key,true,300);
@@ -964,14 +975,14 @@ function act(h){
     case 'bottle':
       if(f.bottle||!f.splash) break; f.bottle=1;
       showSheet('漂流瓶里的便条','<p>「致下一个走进画里的人：礁石上那座灯塔，灯从来没有被画上颜色，所以一直是黑的。火要从船上的灯借。透镜该排成什么颜色，海豚们记得。」</p>');
-      say('你读完便条，小船自己转了个方向。'); ui(); setTimeout(approachReef,1200); return;
-    case 'doorPaint':
+      ui(); onSheetClose=()=>setTimeout(approachReef,250); return;
+    case 'doorPaint': if(!f.arrived){ say('左边小岛上立着一座灯塔，太远了，看不清。'); break; }
       if(sel==='brush'){ f.doorClean=1; S.brush='blue'; say('海水颜料还没干。你用画笔一点点把蓝色蘸走，底下露出一扇木门。笔尖现在是蓝色的。'); }
       else say('灯塔的门被溅上来的海水颜料糊住了，蓝汪汪的一大片，还是湿的。'); break;
-    case 'lhDoor':
+    case 'lhDoor': if(!f.arrived){ say('左边小岛上立着一座灯塔，太远了，看不清。'); break; }
       if(!f.doorClean){ say('门被颜料糊住了，推不开。'); break; }
       say(''); enterTower(); return;
-    case 'lighthouse': say(f.lightOn?'灯塔亮着，光束停在海平线上。':'红白条纹的灯塔，顶上的灯黑着。'); break;
+    case 'lighthouse': say(f.lightOn?'灯塔亮着，光束停在海平线上。':f.arrived?'红白条纹的灯塔，顶上的灯黑着。':'左边小岛上有一座小小的灯塔，灯黑着。'); break;
     case 'blueWindow': if(f.beam&&!f.windowOpen){ openWindow(); return; } break;
     case 'sketch': say({hat:'一张小草稿：戴大帽子的女人。',window:'一张小草稿：敞开的窗。',still:'一张小草稿：静物和木盒。',harbor:'一张小草稿：港口的帆。'}[arg]+' 这些草稿和展厅里那四幅画一模一样。'); break;
     case 'logbook': addNote('log'); showSheet('守塔人日志','<p>「画家每年夏天都来岛上写生。他说这座灯塔是他所有画的起点：帽子、窗、木盒和帆，第一笔都是在这里画的。他走后，灯再也没有亮过。」</p><p>「灯芯要用借来的火点：从船上那盏灯里取一点黄色。透镜按海的记忆排列。」</p>'); break;
@@ -1076,6 +1087,9 @@ function unfinishedSunset(g,W,H){
   // hills sketched, left one painted
   strokes(g,poly([0,hy,0,hy-H*.13,W*.12,hy-H*.16,W*.3,hy-H*.06,W*.42,hy]),['#5a3aa0','#3a2a8a'],{n:220,len:40,w:14});
   g.beginPath(); g.moveTo(W*.58,hy); g.quadraticCurveTo(W*.78,hy-H*.1,W,hy-H*.05); g.stroke();
+  // pencil lighthouse on the left islet
+  { const lx=W*.2, ly=hy-H*.005; g.strokeStyle='rgba(60,50,40,.7)'; g.lineWidth=2; g.beginPath(); g.moveTo(lx-9,ly); g.lineTo(lx-6,ly-50); g.lineTo(lx+6,ly-50); g.lineTo(lx+9,ly); g.stroke();
+    g.beginPath(); g.moveTo(lx-9,ly-50); g.lineTo(lx,ly-60); g.lineTo(lx+9,ly-50); g.stroke(); g.fillStyle='#c8321e'; [12,30].forEach(y=>g.fillRect(lx-8,ly-y-6,16,6)); g.strokeRect(lx-4,ly-48,8,6); }
   // sea: left half painted, right bare
   g.lineWidth=2; g.beginPath(); g.moveTo(0,hy); g.lineTo(W,hy); g.stroke();
   strokes(g,poly([0,hy,W*.55,hy,W*.4,H,0,H]),['#2f54c8','#1f3aa0','#4a70e0','#2a49b8'],{n:900,len:60,w:12,ang:0,jit:.1});
@@ -1154,7 +1168,8 @@ $('sw').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!
   else { say('旋钮 '+(lockSel+1)+' 转到了'+CN[b.dataset.c]+'。'); lockSel=(lockSel+1)%4; drawLock(); }
   ui(); });
 $('lockX').addEventListener('click',()=>$('lock').hidden=true);
-$('sheetX').addEventListener('click',()=>$('sheet').hidden=true);
+let onSheetClose=null; function closeSheet(){ $('sheet').hidden=true; const f=onSheetClose; onSheetClose=null; f&&f(); }
+$('sheetX').addEventListener('click',closeSheet);
 $('notesBtn').addEventListener('click',()=>{ if(S.started) showNotes(); });
 const THUMB={},PIMG={};
 function drawJump(){
@@ -1205,7 +1220,7 @@ canvas.addEventListener('pointermove',e=>{
 $('left').addEventListener('click',()=>turn(-1));
 $('right').addEventListener('click',()=>turn(1));
 $('back').addEventListener('click',()=>{ if(!busy) leave(); });
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('sheet').hidden=$('lock').hidden=true; return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('lock').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
 function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; applyPaint(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
