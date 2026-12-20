@@ -119,6 +119,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
     <button class="btn" id="notesBtn">笔记 <span id="ncount"></span></button>
     <button class="btn" id="hint">提示</button>
     <button class="btn" id="reset">重来</button>
+    <button class="btn" id="langBtn" lang="en">EN</button>
   </div>
 </header>
 <main>
@@ -158,49 +159,60 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 
 <script type="module">
 import * as THREE from 'three';
+
+const LANG=(()=>{ const m=location.search.match(/[?&]lang=(en|zh)/); if(m){ try{localStorage.setItem('fauve-lang',m[1]);}catch(e){} return m[1]; } try{ return localStorage.getItem('fauve-lang')||'zh'; }catch(e){ return 'zh'; } })();
+const EN={"白色": "white", "红色": "red", "橙色": "orange", "黄色": "yellow", "绿色": "green", "蓝色": "blue", "紫色": "violet", "粉色": "pink", "展厅 · 北墙": "Gallery · North Wall", "展厅 · 东墙 · 出口": "Gallery · East Wall · Exit", "展厅 · 南墙": "Gallery · South Wall", "展厅 · 西墙": "Gallery · West Wall", "农舍": "The Farmhouse", "窗外 · 麦田与星空": "Beyond the Window · Wheat and Stars", "灯塔": "The Lighthouse", "修复室": "The Restoration Room", "画中 · 没画完的日落": "In the Painting · The Unfinished Sunset", "画中 · 戴大帽的女人": "In the Painting · Woman in a Wide Hat", "画中 · 敞开的窗": "In the Painting · The Open Window", "画中 · 静物与木盒": "In the Painting · Still Life with Wooden Box", "画中 · 港口的帆": "In the Painting · Sails in the Harbor", "画笔": "Brush", "笔尖还是湿的。在画里，它能从任何东西上蘸起颜色。": "The tip is still wet. Inside a painting, it can lift colour from anything.", "调色盘": "Palette", "木头调色盘。两种颜色放上去就能调出新颜色。": "A wooden palette. Set two colours on it and they'll mix into a new one.", "火柴": "Matches", "一盒火柴，还剩几根。": "A box of matches. Only a few left.", "蜡烛": "Candle", "一支点着的白蜡烛，火苗是你画上去的。": "A lit white candle. You painted its flame yourself.", "红色天竺葵": "Red geranium", "从窗外阳台摘下的花，颜色红得发烫。": "Picked from the balcony outside the window. A red so hot it almost burns.", "小钥匙": "Small key", "黄铜小钥匙，上面刻着一只木盒。": "A little brass key, engraved with a wooden box.", "望远镜": "Spyglass", "黄铜单筒望远镜，适合看远处。": "A brass spyglass, made for looking far away.", "《戴大帽的女人》，1905（虚构展品）。油画。画家把脸画成了绿色和粉色，评论家骂他是「野兽」。说明牌上有人用铅笔写：「她的帽子上少了一朵最红的花。」": "<i>Woman in a Wide Hat</i>, 1905 (fictional work). Oil on canvas. The painter gave her a green and pink face, and the critics called him a \"wild beast\". Someone has pencilled on the label: \"Her hat is missing its reddest flower.\"", "《敞开的窗》，1905（虚构展品）。从房间里望向港口，阳台上的天竺葵开得正艳。": "<i>The Open Window</i>, 1905 (fictional work). A view from a room out to the harbor; the geraniums on the balcony are in full bloom.", "《静物与木盒》，1906（虚构展品）。修复记录：「木盒钥匙由模特保管，她总把它藏在帽子里。」": "<i>Still Life with Wooden Box</i>, 1906 (fictional work). Conservation note: \"The key to the box was kept by the model. She always hid it in her hat.\"", "《港口的帆》，1905（虚构展品）。渔夫用数字给帆编号，在岸上用肉眼几乎看不清。": "<i>Sails in the Harbor</i>, 1905 (fictional work). The fishermen numbered their sails, but from the shore the numbers are almost impossible to read.", "出口。旋钮旁贴着一张便条：「按帆上的编号 1 到 4，依次转出四种颜色。」": "Exit. A note is taped beside the knobs: \"Following the sail numbers 1 to 4, turn each knob to its colour.\"", "《戴大帽的女人》：她的帽子上少了一朵最红的花。": "Woman in a Wide Hat: her hat is missing its reddest flower.", "《敞开的窗》：阳台上的天竺葵开得正艳。": "The Open Window: the geraniums on the balcony are in full bloom.", "《静物与木盒》：木盒钥匙由模特保管，她总把它藏在帽子里。": "Still Life with Wooden Box: the model kept the key, always hidden in her hat.", "《港口的帆》：渔夫给帆编了号，肉眼看不清。": "Sails in the Harbor: the sails are numbered, too small to read by eye.", "出口：按帆上的编号 1 到 4，依次转出四种颜色。": "Exit: following the sail numbers 1 to 4, turn each knob to its colour.", "海豚跳出水面的顺序：青绿、粉、黄、粉。": "The order the dolphins leapt: teal, pink, yellow, pink.", "守塔人日志：灯芯用船上灯笼的黄色点；透镜按海豚记得的顺序排。": "Keeper's log: light the wick with the yellow of the boat's lantern; set the lenses in the order the dolphins remember.", "点击画作走进去，用左右箭头转身。": "Click a painting to step inside. Use the left and right arrows to turn.", "你的浏览器不支持 WebGL": "Your browser doesn't support WebGL", "EXIT 出口": "EXIT", "一只粉色海豚落回水里，溅起一大片海水。蓝色的颜料哗地泼上甲板，还冲上来一只漂流瓶。": "A pink dolphin crashes back into the sea and throws up a great wave. Blue paint sloshes across the deck, and with it, a message in a bottle.", "漂流瓶在甲板上弹了两下，滚到你脚边。瓶子里卷着一张纸条。": "The bottle bounces twice on the deck and rolls to your feet. There's a rolled-up note inside.", "便条指向左前方小岛上那座黑着灯的灯塔。现在由你掌舵：←/→ 或 A/D（也可以按左下角的舵）转向，↑/↓ 调帆，把船开到灯塔门前那盏小浮标旁边。": "The note points to the dark lighthouse on the islet ahead to your left. The helm is yours now: ←/→ or A/D (or the helm buttons at the bottom left) to steer, ↑/↓ to trim the sail. Bring the boat alongside the little buoy by the lighthouse door.", "小心礁石！灯塔的门在朝向浮标的那一边。": "Mind the rocks! The lighthouse door faces the buoy.", "再往外就出画框了。掉头朝灯塔开吧。": "Any further and you'll sail out of the frame. Turn back toward the lighthouse.", "你把帆收了起来，小船慢慢停住。": "You furl the sail and the boat slowly drifts to a stop.", "帆收起一半，船慢了下来。": "Sail half furled. The boat slows down.", "红帆鼓满了风，小船加速向前。": "The red sail fills with wind and the boat surges forward.", "浮标的灯一闪一闪。你把舵慢慢回正，小船贴着礁石滑了过去……": "The buoy's light blinks on and off. You ease the helm back to centre and glide in beside the rocks...", "船身轻轻一震，靠上了礁石。红帆慢慢落了下来。礁石上立着一座红白条纹的灯塔，灯是黑的。": "The hull bumps gently against the rocks. The red sail sinks down. On the reef stands a red-and-white striped lighthouse, its lamp dark.", "透明": "clear", "青绿": "teal", "灯芯燃了起来，彩色透镜把光推向四面八方。": "The wick catches, and the coloured lenses throw the light out in every direction.", "灯塔亮了。光束扫过夜空，被它照到的地方，星星一颗颗被画了出来。": "The lighthouse is lit. Its beam sweeps the night sky, and wherever it touches, stars are painted in one by one.", "四个星座连了起来：帽子、窗、木盒、帆。光最后停在了海平线上。": "Four constellations join up: a hat, a window, a box, a sail. At last the light comes to rest on the horizon.", "海平线上浮着一扇蓝色的窗户，和修复室里那扇一模一样。": "A blue window floats on the horizon, exactly like the one in the restoration room.", "你推开那扇蓝色的窗户。窗外是一片金色的麦田，头顶是旋转的星空。": "You push open the blue window. Beyond it lies a golden wheat field under a swirling, starry sky.", "你跨过窗台，脚下是软软的麦田。夜风吹过，麦穗沙沙地响。拖动画面看四周，用 WASD 或方向键走路，也可以直接点地面走过去。": "You climb over the sill and onto soft wheat. A night wind rustles through the ears. Drag to look around; walk with WASD or the arrow keys, or just click the ground.", "你跨上礁石，推开木门。": "You step onto the rocks and push open the wooden door.", "门里是守塔人的房间，炉火烧得正旺。拖动画面可以看四周，点地面就能走过去。": "Inside is the keeper's room, the stove burning bright. Drag to look around; click the floor to walk.", "点一圈铜环，它会转动一格。": "Click a brass ring to turn it one notch.", "咔哒。月亮、星星和麦穗拼回了一整幅画，门锁开了。": "Click. Moon, stars and wheat come together into one picture, and the lock opens.", "你沿着铅笔线一笔一笔地涂，": "You fill in the pencil lines stroke by stroke,", "从门槛往上爬满了门框。": "climbing from the threshold up the frame.", "最后一笔点上门把手。这扇门是你画的，它在你手底下轻轻动了一下。": "The last touch is the door handle. You painted this door, and it stirs a little under your hand.", "你推开农舍的门。": "You push open the farmhouse door.", "屋里点着一盏油灯，暖烘烘的，像有人刚刚离开。拖动画面看看四周，点地面走过去。": "An oil lamp is burning inside. It's warm, as if someone has only just left. Drag to look around; click the floor to walk.", "脏兮兮的灰褐色": "a muddy grey-brown", "最后一笔落下，整幅画像是吸了一口气。风从画外吹进来，红帆鼓了起来，小船开始往前开。": "The last stroke goes on, and the whole painting seems to draw a breath. Wind blows in from outside the frame, the red sail fills, and the boat begins to move.", "第二关完成。小船没有停下，太阳沉进了海里，天色慢慢转紫。船边忽然有什么东西跃出了水面。": "Level 2 complete. The boat doesn't stop. The sun sinks into the sea and the sky slowly turns violet. Then something leaps out of the water beside the boat.", "你把": "You add ", "也抹到调色盘上，两种颜色调成了": " to the palette, and the two colours mix into ", "。选中画笔再点调色盘，就能蘸起来。": ". Select the brush and click the palette to load it.", "抹在调色盘上。再放一种颜色就能调色。": " goes onto the palette. Add one more colour to mix.", "画笔蘸满了调色盘上的": "The brush is loaded with ", "调色盘是空的。先用画笔从画里蘸点颜色。": "The palette is empty. Use the brush to pick up a colour from the painting first.", "你走进了画里，站在她的画室中。拖动画面环顾，点地面走动。": "You've stepped into the painting, into her studio. Drag to look around; click the floor to walk.", "海风从窗外吹进来，百叶窗吱呀作响。拖动画面环顾，点地面走动。": "A sea breeze blows in through the window and the shutters creak. Drag to look around; click the floor to walk.", "红色的房间，桌上摆着水果、水罐和一只木盒。拖动画面环顾，点地面走动。": "A red room. On the table: fruit, a pitcher and a wooden box. Drag to look around; click the floor to walk.", "你站在港口的石岸上，帆船在粉色的海面上摇晃。": "You stand on the stone quay of the harbor. Sailboats rock on a pink sea.", "你走出灯塔，回到船上。": "You leave the lighthouse and return to the boat.", "你从画里退了出来，回到修复室。": "You step back out of the painting, into the restoration room.", "你回到了展厅。": "You're back in the gallery.", "拖动画面（或按方向键）扫视海面，对准帆就能看清。": "Drag (or use the arrow keys) to scan the sea. Line up a sail to read it.", "你放下了望远镜。": "You lower the spyglass.", "的帆上写着数字 ": " sail has a number on it: ", "。已记进笔记本": ". Noted in your notebook", "，四个编号都找到了。": ", and that's all four numbers.", "的帆上什么也没写。": " sail has nothing written on it.", "说明牌": "Label", "线索已记进笔记本。": "Clue noted in your notebook.", "你翻过阳台的栏杆，海风一吹，脚下变成了港口的石岸。": "You climb over the balcony rail. A gust of sea wind, and the floor beneath you becomes the stone quay of the harbor.", "一张黑色长椅。你就是在这儿睡着的。": "A black bench. This is where you fell asleep.", "门锁着。右边有四个可以转动颜色的旋钮。": "The door is locked. To the right are four knobs that turn through colours.", "她好像在微笑。": "She seems to be smiling.", "她一动不动地看着你，眼神落在自己的帽檐上。": "She watches you without moving, her eyes resting on the brim of her hat.", "你把红花插进帽檐。她轻轻侧过头，有什么东西从帽子里滑落，掉在小圆桌上。": "You tuck the red flower into the brim. She tilts her head slightly, and something slips out of the hat and drops onto the little round table.", "帽檐上有一处空位，像是少了一朵花。": "There's a gap on the brim, as if a flower is missing.", "拿到一把黄铜小钥匙。": "You take a small brass key.", "你摘下了最红的那朵天竺葵。": "You pick the reddest geranium.", "这盆已经被你摘过了。": "You've already picked from this pot.", "紫色的花，开得有点蔫。": "Violet flowers, wilting a little.", "粉色的花，香味很淡。": "Pink flowers with a faint scent.", "高高的窗外是一片蓝天和树梢，光从这里落到她的脸上。": "Through the tall window: blue sky and treetops. This is where the light on her face comes from.", "墙上挂着她的画。每一幅的角落都空着，没有签名。": "Her paintings hang on the walls. Every one has an empty corner where a signature should be.", "一张粉色的躺椅，靠垫上压着一本翻开的速写本。": "A pink chaise. An open sketchbook lies pressed under the cushion.", "画架上是她自己的肖像，只画了一半：脸是绿的，帽子还空着。": "On the easel is her own portrait, half finished: the face is green, the hat still blank.", "一把绿扶手椅，坐垫上留着一个浅浅的窝，好像刚有人起身。": "A green armchair with a shallow dent in the cushion, as if someone just got up.", "三条小金鱼绕着圈游。它们好像一直在看窗外。": "Three little goldfish swim in circles. They seem to be watching the window.", "镜子里的房间比真的还要亮一点。": "The room in the mirror is a little brighter than the real one.", "窗外是一片蓝海，有一张小红帆。": "Outside is a blue sea with one small red sail.", "柜子上一碗柠檬，墙上挂着一幅黄绿色的小画。": "A bowl of lemons on the sideboard, and a small yellow-green painting on the wall above.", "黄色的水罐，里面空空的。": "A yellow pitcher. Empty.", "橙子和柠檬。颜料画的，闻起来却是真的。": "Oranges and lemons. Made of paint, yet they smell real.", "木盒空了。": "The box is empty.", "木盒开着，里面躺着一支望远镜。": "The box is open. A spyglass lies inside.", "钥匙一拧，木盒盖子弹开了。里面是一支黄铜望远镜。": "One turn of the key and the lid springs open. Inside is a brass spyglass.", "一只上锁的木盒，锁孔很小。": "A locked wooden box with a very small keyhole.", "粉色的海面，远处的帆船摇摇晃晃。": "A pink sea. Distant sailboats bob and sway.", "你从笔罐里抽出一支画笔，笔尖还是湿的。": "You draw a brush from the jar. The tip is still wet.", "一罐画笔。你已经拿了一支。": "A jar of brushes. You've already taken one.", "你拿起调色盘。上面只剩几块干掉的蓝色和紫色，暖色一点都没有。": "You pick up the palette. Only a few dried blobs of blue and violet are left on it. Not a single warm colour.", "桌上有一盒火柴，你收了起来。": "There's a box of matches on the table. You pocket it.", "你把画笔伸进左边画好的海里，笔尖蘸满了钴蓝色。": "You dip the brush into the finished sea on the left. The tip comes up full of cobalt blue.", "整片海都是钴蓝色的了。": "The whole sea is cobalt blue now.", "左边的海已经画好了，右边那一半还露着画布。": "The sea on the left is finished; the right half is still bare canvas.", "你用画笔在红帆上一抹，笔尖染上了红色。帆上写着 4，正是港口里那条红帆船。": "One swipe of the brush across the red sail and the tip turns red. The sail is numbered 4: the very red boat from the harbor.", "红色的帆，上面写着 4。你坐的就是港口里那条红帆船。": "A red sail, numbered 4. You're sitting in the red boat from the harbor.", "你划着一根火柴点亮了灯笼，暖黄色的光照亮了船头。": "You strike a match and light the lantern. Warm yellow light fills the bow.", "灯笼还没点亮，玻璃灰扑扑的，蘸不出颜色。": "The lantern is unlit, its glass dusty. There's no colour to pick up from it.", "一盏没点亮的灯笼。": "An unlit lantern.", "你把笔尖凑近灯光，笔尖变成了暖黄色。": "You hold the tip to the light, and it turns a warm yellow.", "灯笼亮着，暖黄色的光。": "The lantern glows a warm yellow.", "露着画布的那半片海": "the bare half of the sea", "太阳": "the sun", "霞光": "the glow", "右边这半片海还是空白的画布。": "This right half of the sea is still blank canvas.", "太阳只是一块用铅笔勾了边的白圆。": "The sun is just a white circle outlined in pencil.", "霞光只画了几条铅笔线，天空大半还空着。": "The glow is only a few pencil lines; most of the sky is still empty.", "画笔是干的，先从画里蘸点颜色。": "The brush is dry. Pick up a colour from the painting first.", "这片海应该和左边一样。": "This sea should match the left side.", "太阳应该是红色的。": "The sun should be red.", "霞光是介于红和黄之间的颜色。": "The glow is a colour somewhere between red and yellow.", "钴蓝色在画布上化开，整片海连成了一片。": "Cobalt blue spreads across the canvas, and the sea becomes one.", "太阳被涂成了红色，海面上立刻映出一道倒影。": "The sun is painted red, and at once its reflection appears on the water.", "橙色顺着铅笔线铺开，霞光一道道亮了起来。": "Orange spreads along the pencil lines, and the glow lights up ray by ray.", "霞光铺满了天空。": "The glow fills the sky.", "你盯着海豚。它们又按同样的顺序跳了一遍：先是青绿，然后粉色、黄色，最后又是粉色。（已记进笔记本）": "You watch the dolphins. They leap again in the same order: teal first, then pink, yellow, and pink again. (Noted in your notebook.)", "漂流瓶里的便条": "The Note in the Bottle", "<p>「致下一个走进画里的人：礁石上那座灯塔，灯从来没有被画上颜色，所以一直是黑的。火要从船上的灯借，先借给守塔人的蜡烛。透镜该排成什么颜色，海豚们记得。」</p>": "<p>\"To whoever walks into the painting next: the lamp in the lighthouse on the reef was never painted in, so it has always been dark. Borrow the fire from the boat's lantern, and lend it first to the keeper's candles. The dolphins remember what colours the lenses should be.\"</p>", "一盏小浮标，标着灯塔门前能靠岸的水面。把船开过去。": "A small buoy marking the water where you can land by the lighthouse door. Sail over to it.", "浮标的灯一闪一闪。": "The buoy's light blinks on and off.", "左边小岛上立着一座灯塔，太远了，看不清。": "There's a lighthouse on the islet to the left, too far away to make out.", "海水颜料还没干。你用画笔一点点把蓝色蘸走，底下露出一扇木门。笔尖现在是蓝色的。": "The sea paint is still wet. Bit by bit you lift the blue away with the brush, and a wooden door appears underneath. The brush tip is blue now.", "灯塔的门被溅上来的海水颜料糊住了，蓝汪汪的一大片，还是湿的。": "The lighthouse door is plastered with sea paint thrown up by the waves: a great wet sheet of blue.", "门被颜料糊住了，推不开。": "The door is stuck shut with paint.", "灯塔亮着，光束停在海平线上。": "The lighthouse is lit. Its beam rests on the horizon.", "红白条纹的灯塔，顶上的灯黑着。": "A red-and-white striped lighthouse. The lamp at the top is dark.", "左边小岛上有一座小小的灯塔，灯黑着。": "A small lighthouse stands on the islet to the left, its lamp dark.", "窗台上的玻璃瓶里插着一朵小红花，颜色鲜得像刚画上去。": "A small red flower in a glass bottle on the windowsill, so bright it looks freshly painted.", "墙上的钩子挂着一顶宽檐大草帽，红缎带上别着一朵小红花。和展厅里那幅画里的帽子一模一样。": "A wide-brimmed straw hat hangs on a hook, a small red flower pinned to its red ribbon. It's the same hat as in the painting in the gallery.", "铁炉子烧得正旺，屋里暖烘烘的。炉门里的火光是橙色的，可惜蘸不起来。": "The iron stove is roaring and the room is warm. The firelight behind the stove door is orange, but you can't pick it up.", "一张小草稿：戴大帽子的女人。": "A little sketch: the woman in the wide hat.", "一张小草稿：敞开的窗。": "A little sketch: the open window.", "一张小草稿：静物和木盒。": "A little sketch: the still life and the box.", "一张小草稿：港口的帆。": "A little sketch: sails in the harbor.", " 这些草稿和展厅里那四幅画一模一样。": " These sketches are exactly like the four paintings in the gallery.", "守塔人日志": "The Keeper's Log", "<p>「画家每年夏天都来岛上写生。他说这座灯塔是他所有画的起点：帽子、窗、木盒和帆，第一笔都是在这里画的。他走后，灯再也没有亮过。」</p><p>「灯芯要用借来的火点：架上的白蜡烛都涂上黄色，就能取下一支带火的上楼。透镜按海的记忆排列。」</p>": "<p>\"Every summer the painter came to the island to paint. He said this lighthouse was where all his paintings began: the hat, the window, the box and the sails, every first stroke was made here. After he left, the lamp never shone again.\"</p><p>\"The wick must be lit with borrowed fire: paint every white candle on the rack yellow, then take one, burning, upstairs. Set the lenses as the sea remembers them.\"</p>", "架子上的蜡烛静静烧着。": "The candles on the rack burn quietly.", "这支已经点着了。": "This one is already lit.", "一支白蜡烛，烛芯从来没被画上过火。": "A white candle. No one has ever painted a flame on its wick.", "五支蜡烛全亮了，屋里暖了起来。你取下中间那支，带在身上。": "All five candles are lit and the room grows warm. You take the middle one with you.", "你沿着旋转楼梯爬上灯室。": "You climb the spiral stairs to the lamp room.", "你回到守塔人的房间。": "You go back down to the keeper's room.", "颜料涂在灯芯上就干了，点不着。灯芯要一团真的火。": "Paint just dries on the wick. It won't light. The wick needs a real flame.", "灯芯是白的，要用火把它点燃。": "The wick is white. It needs fire to light it.", "你把蜡烛凑近灯芯，火苗一跳，灯芯燃了起来。": "You hold the candle to the wick. The flame leaps, and the wick catches.", "小路尽头有一座白墙红顶的农舍，窗里亮着灯。走近些看看。": "At the end of the path stands a white farmhouse with a red roof, light in its window. Go closer.", "笔是干的。田野里到处是颜色：池塘的蓝、草垛的金、门边那朵花的红，挑一种你喜欢的。": "The brush is dry. There's colour everywhere in the field: the blue of the pond, the gold of the haystacks, the red of the flower by the door. Pick the one you like.", "农舍的墙上没有门，只有一个铅笔画的门框，像是有人画到一半就停下了。也许可以替它把门画出来。": "The farmhouse wall has no door, only a pencilled door frame, as if someone stopped halfway. Maybe you can paint the door in for it.", "你用笔尖碰了碰门边那朵小红花，笔尖染上了红色。": "You touch the brush to the little red flower by the door. The tip turns red.", "门边的小花盆里开着一朵红花。": "A small flowerpot by the door, with one red flower.", "桌上的信": "The Letter on the Table", "<p>「推开这扇门的人：</p><p>谢谢你一路走到这里。这间屋子里的画，我画了很多年，却从没在上面签过名字。</p><p>画架上那幅星空还差几颗星。明晚，你愿意来帮我画完吗？」</p><p style=\"text-align:right\">——M.</p>": "<p>\"To whoever opens this door:</p><p>Thank you for coming all this way. I painted the pictures in this house for many years, and never once signed my name on any of them.</p><p>The starry sky on the easel is still missing a few stars. Tomorrow night, would you come and help me finish it?\"</p><p style=\"text-align:right\">— M.</p>", "一张窄床，被子是她自己缝的，一块块颜色拼在一起，像一幅画。": "A narrow bed. She sewed the quilt herself, patch after patch of colour, like a painting.", "架子上排满了颜料罐，每一罐都快用完了。她一直在画。": "The shelf is lined with paint jars, every one nearly empty. She never stopped painting.", "一幅没签名的小画。右下角，还是那朵小红花。": "A small unsigned painting. In the lower right corner, that little red flower again.", "这是你刚刚画出来的那扇门，从里面看，颜色还没干透。": "This is the door you just painted. From the inside, the colour isn't quite dry.", "蓝色小花瓶里插着一朵小红花，花瓣还是湿的，像刚画上去。": "A small red flower in a little blue vase, its petals still wet, as if just painted.", "门边的挂钩上挂着一顶宽檐草帽，帽檐上系着红缎带。": "A wide-brimmed straw hat hangs on a hook by the door, a red ribbon tied around the brim.", "墙角靠着一摞画布，全都背面朝外。每一张的木框上，都用红颜料点了一朵小花。": "A stack of canvases leans in the corner, all turned to the wall. On every stretcher, a small flower dotted in red paint.", "画架上是一幅没画完的星空：下面是金色的麦田，天上用铅笔圈了几个空圈，星星还没画上去。": "An unfinished starry sky on the easel: golden wheat below, and up above a few empty circles drawn in pencil where the stars have yet to go.", "一扇蓝色的窗户，窗外是你刚走过的那片麦田和星空。": "A blue window. Outside is the wheat field and starry sky you just walked through.", "你在草垛向着月亮的一面蘸了蘸，笔尖变成了金黄色。": "You dip into the moonlit side of the haystack. The tip turns golden.", "一垛干草堆，向着月亮的一面是金黄的，背光的一面是紫色的。": "A haystack: golden on the side facing the moon, violet on the side in shadow.", "你把画笔伸进池塘，捞起一笔装满星光的蓝色。": "You dip the brush into the pond and lift out a stroke of blue full of starlight.", "小池塘把整片星空都装了进去，风一吹，星星就碎成一片金光。": "The little pond holds the whole starry sky. When the wind blows, the stars shatter into gold.", "一棵圆圆的树，叶子是深深的青绿色，像用一大笔颜料按上去的。": "A round tree with deep teal leaves, as if pressed on with one big stroke of paint.", "你来时的那扇蓝窗还开着，窗里是紫色的海和灯塔的光。": "The blue window you came through is still open. Through it: a violet sea and the lighthouse beam.", "窗户推不开。玻璃外是一片很深的蓝，像夜里某个很远的地方。": "The window won't open. Beyond the glass is a deep blue, like somewhere very far away at night.", "修复师的便条": "The Restorer's Note", "<p>「这幅日落是画家最后一件作品，没来得及画完：太阳、霞光和半边海都还空着。他常说，画里的东西都是颜料，颜色就藏在画里。要补完它，记得带上画笔和调色盘。」</p>": "<p>\"This sunset was the painter's last work, and he never finished it: the sun, the glow and half the sea are still empty. He used to say that everything in a painting is paint, and the colours are hidden in the painting itself. To complete it, take the brush and the palette with you.\"</p>", "远处一条深色的小船，船上好像坐着一个戴大帽子的人，正朝你挥手。": "A small dark boat in the distance. Someone in a wide hat seems to be sitting in it, waving at you.", "拿到望远镜。": "You take the spyglass.", "走进南墙的《敞开的窗》，阳台上有一盆特别红的花。": "Step into The Open Window on the south wall. There's an especially red flower on the balcony.", "把红花插到《戴大帽的女人》帽檐上的空位。": "Put the red flower in the empty spot on the brim in Woman in a Wide Hat.", "她身边的小圆桌上掉了东西。": "Something fell onto the little round table beside her.", "用钥匙打开《静物与木盒》里的木盒。": "Open the wooden box in Still Life with Wooden Box with the key.", "木盒里有一支望远镜，拿走它。": "There's a spyglass in the box. Take it.", "回到出口，按 1 到 4 的顺序把旋钮转成：绿、蓝、黄、红。": "Go back to the exit and turn the knobs, in order 1 to 4: green, blue, yellow, red.", "桌上的笔罐里有画笔，带上它。": "There are brushes in the jar on the table. Take one.", "桌上的调色盘也带上，调色要用。": "Take the palette on the table too. You'll need it for mixing.", "桌上还有一盒火柴。": "There's also a box of matches on the table.", "点画架上那幅没画完的日落，走进去。": "Click the unfinished sunset on the easel to step inside.", "桌上有一封信，读一读。": "There's a letter on the table. Read it.", "门画好了，点农舍进去。": "The door is painted. Click the farmhouse to go in.", "笔尖已经有颜色了。走到农舍跟前，选中画笔，点墙上那个铅笔门框。": "The brush already has colour on it. Walk up to the farmhouse, select the brush, and click the pencilled door frame on the wall.", "农舍没有门，只有铅笔画的门框。选中画笔，先去蘸一种颜色：池塘、草垛或者门边的红花，再回来把门画出来。": "The farmhouse has no door, only a pencilled frame. Select the brush and pick up a colour first: the pond, a haystack, or the red flower by the door. Then come back and paint the door.", "选中画笔，点左边画好的海蘸蓝色，再点右边露着画布的海面。": "Select the brush, click the finished sea on the left to pick up blue, then click the bare canvas of the sea on the right.", "太阳该是红色的。看看你身边的帆是什么颜色。": "The sun should be red. Look at the colour of the sail beside you.", "船头的灯笼没点亮。用火柴点亮它，就能从灯光里蘸到黄色。": "The lantern at the bow isn't lit. Light it with a match and you can pick up yellow from its glow.", "霞光要橙色：先用画笔分别蘸红色和黄色，各点一下道具栏里的调色盘放上去；调好后再选画笔点调色盘蘸起橙色，涂到天上。": "The glow needs orange: pick up red and yellow with the brush in turn, clicking the palette in your inventory after each; once mixed, select the brush, click the palette to load the orange, and paint the sky.", "画快完成了，看着太阳落下吧。": "The painting is almost finished. Watch the sun go down.", "门开了，点击门离开。": "The door is open. Click it to leave.", "提示：": "Hint: ", "看着海面，记住海豚跳出水面的颜色顺序。": "Watch the sea and remember the order of colours as the dolphins leap.", "海水冲上甲板一只漂流瓶，点它读便条。": "The waves washed a bottle onto the deck. Click it to read the note.", "小船正在靠岸。": "The boat is coming in to land.", "你在掌舵：←/→ 或 A/D（或左下角的舵）转向，绕到灯塔门前，把船开到那盏亮着的小浮标旁边。": "You're at the helm: ←/→ or A/D (or the helm at the bottom left) to steer. Come round to the lighthouse door and bring the boat alongside the little lit buoy.", "灯塔的门被湿颜料糊住了。选中画笔点门上那片蓝色，把颜料蘸走。": "The lighthouse door is plastered with wet paint. Select the brush and click the blue on the door to lift the paint away.", "看光束扫过夜空。": "Watch the beam sweep across the night sky.", "离开灯塔回到船上，点海平线上那扇蓝色的窗户。": "Leave the lighthouse, return to the boat, and click the blue window on the horizon.", "点海平线上那扇蓝色的窗户。": "Click the blue window on the horizon.", "选中蜡烛，点透镜中间的灯芯。": "Select the candle and click the wick at the centre of the lens.", "带着蜡烛沿楼梯上灯室，用它点灯芯。": "Take the candle up the stairs to the lamp room and light the wick with it.", "带着蜡烛进灯塔，上灯室点灯芯。": "Take the candle into the lighthouse and light the wick in the lamp room.", "楼下守塔人房间的架子上有五支白蜡烛，用黄色把它们点亮。": "There are five white candles on the rack in the keeper's room downstairs. Light them with yellow.", "选中画笔，把架子上的五支白蜡烛一支支点上黄色。": "Select the brush and dab yellow on each of the five white candles on the rack.", "笔尖是黄色了。进灯塔，用它点亮守塔人房间架子上的白蜡烛。": "The brush tip is yellow now. Go into the lighthouse and light the white candles on the rack in the keeper's room.", "屋里的白蜡烛需要火的颜色。离开灯塔，选中画笔点船头亮着的灯笼，蘸点黄色回来。": "The white candles need the colour of fire. Leave the lighthouse, select the brush, click the lit lantern at the bow, and bring back some yellow.", "选中画笔点船头亮着的灯笼蘸点黄色，再进灯塔点亮架子上的白蜡烛。": "Select the brush, click the lit lantern at the bow to pick up yellow, then go into the lighthouse and light the white candles on the rack.", "点透镜可以换颜色。按海豚跳出来的顺序排：青绿、粉、黄、粉（笔记本里也记着）。": "Click a lens to change its colour. Order them as the dolphins leapt: teal, pink, yellow, pink (it's in your notebook too).", "进灯塔上灯室，把四片透镜按海豚跳出来的颜色顺序排好。": "Go up to the lamp room and set the four lenses in the order the dolphins leapt.", "灯快亮了。": "The lamp is about to light.", "门后不是楼梯，而是一间亮着台灯的修复室。画架上放着一幅还没画完的日落。": "Behind the door there are no stairs, only a restoration room with a desk lamp on. An unfinished sunset rests on the easel.", "你走进了这幅没画完的日落，坐在一条红帆小船上。太阳是一块白圆，霞光只有铅笔线，右边半片海还露着画布。": "You've stepped into the unfinished sunset, and you're sitting in a red-sailed boat. The sun is a white circle, the glow just pencil lines, and the right half of the sea is bare canvas.", "笔记本": "Notebook", "<p>还没有记下线索。点说明牌、看帆上的编号，都会自动记在这里。</p>": "<p>No clues yet. Labels you read and sail numbers you spot are noted here automatically.</p>", "门已经开了，点击门离开。": "The door is already open. Click it to leave.", "咔哒！出口的门锁弹开了。点击门离开。": "Click! The exit door unlocks. Click the door to leave.", "放下望远镜": "Lower spyglass", "离开灯塔": "Leave lighthouse", "离开画作": "Leave painting", "<span class=\"empty\">还没有道具</span>": "<span class=\"empty\">No items yet</span>", " 点击海面或帆船，举起望远镜。": " Click the sea or a boat to raise the spyglass.", " 现在点击场景来使用它。": " Now click something in the scene to use it.", "重新开始。点击画作走进去，用左右箭头转身。": "Starting over. Click a painting to step inside; use the left and right arrows to turn.", "四周很安静。墙上的画好像在呼吸。点击画作试试。": "Everything is quiet. The paintings on the wall seem to breathe. Try clicking one.", "开始": "Start", "闭馆之后 · 野兽派的调色盘": "After Hours · The Fauves' Palette", "闭馆之后": "After Hours", "野兽派的调色盘": "The Fauves' Palette", "四幅画，四个能走进去的世界。找到出口的颜色密码。": "Four paintings, four worlds you can walk into. Find the colour code to the exit.", "笔记": "Notes", "提示": "Hint", "重来": "Restart", "◀ 左舵": "◀ Port", "右舵 ▶": "Starboard ▶", "▼ 收帆": "▼ Furl", "▲ 扬帆": "▲ Hoist", "知道了": "Got it", "门上的星盘": "The star dial on the door", "离开": "Leave", "出口密码": "Exit code", "先点一个旋钮，再选颜色。": "Click a knob, then choose a colour.", "关闭": "Close", "晚上 9:40，美术馆四楼的野兽派特展。你在展厅里睡着了，出口已经上锁。": "9:40 p.m., the Fauvism show on the museum's fourth floor. You fell asleep in the gallery, and the exit is already locked.", "这里的画好像不太一样：点击画作，你可以走进去。选中道具再点场景就能使用它。": "The paintings here seem different: click one and you can walk into it. Select an item, then click the scene to use it.", "正在布展…": "Hanging the show…", "第三关完成": "Level 3 complete", "再玩一次": "Play again", "道具": "Items", "原创游戏原型。画作与说明牌均为虚构，画面受早期野兽派色彩启发，用实时 3D 加油画笔触滤镜渲染。": "An original game prototype. All paintings and labels are fictional, inspired by the colours of early Fauvism.", "向左转": "Turn left", "向右转": "Turn right", "向左转舵": "Steer to port", "向右转舵": "Steer to starboard", "收帆减速": "Furl sail to slow down", "扬帆加速": "Hoist sail to speed up"};
+const T=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
+const L=(zh,en)=>LANG==='en'?en:zh;
+if(LANG==='en'){ document.documentElement.lang='en'; document.title=T(document.title.trim());
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
+  ns.forEach(t=>{ const k=t.nodeValue.trim(); if(k&&EN[k]!=null) t.nodeValue=t.nodeValue.replace(k,EN[k]); });
+  document.querySelectorAll('[aria-label],[title]').forEach(e=>{ for(const at of['aria-label','title']){ const v=e.getAttribute(at); if(v&&EN[v]!=null) e.setAttribute(at,EN[v]); } }); }
+{ const lb=document.getElementById('langBtn'); if(lb){ lb.textContent=LANG==='en'?'中文':'EN'; lb.setAttribute('aria-label',LANG==='en'?'切换到中文':'Switch to English');
+  lb.addEventListener('click',()=>{ const nl=LANG==='en'?'zh':'en'; try{localStorage.setItem('fauve-lang',nl);}catch(e){} const u=new URL(location.href); u.searchParams.delete('lang'); if(nl==='en') u.searchParams.set('lang','en'); location.replace(u.toString()); }); } }
 {
 const $ = id => document.getElementById(id);
 
 /* ============ palette & state ============ */
 const P = {red:'#e2412b',orange:'#f08a24',yellow:'#f2d235',green:'#1f8a5b',blue:'#2554b8',violet:'#7b4bb0',pink:'#f08fb0',teal:'#3bb3a8',cream:'#f4ead2',ink:'#1d1f4a',white:'#f7f3ea'};
 const CYCLE = ['white','red','orange','yellow','green','blue','violet','pink'];
-const CN = {white:'白色',red:'红色',orange:'橙色',yellow:'黄色',green:'绿色',blue:'蓝色',violet:'紫色',pink:'粉色'};
+const CN = {white:T('白色'),red:T('红色'),orange:T('橙色'),yellow:T('黄色'),green:T('绿色'),blue:T('蓝色'),violet:T('紫色'),pink:T('粉色')};
 const ANSWER = ['green','blue','yellow','red'];
 const SAILS = [['pink',0],['green',1],['orange',0],['blue',2],['yellow',3],['red',4]];
 const VIEWS = [
-  {yaw:0, name:'展厅 · 北墙'},
-  {yaw:-Math.PI/2, name:'展厅 · 东墙 · 出口'},
-  {yaw:Math.PI, name:'展厅 · 南墙'},
-  {yaw:Math.PI/2, name:'展厅 · 西墙'}
+  {yaw:0, name:T('展厅 · 北墙')},
+  {yaw:-Math.PI/2, name:T('展厅 · 东墙 · 出口')},
+  {yaw:Math.PI, name:T('展厅 · 南墙')},
+  {yaw:Math.PI/2, name:T('展厅 · 西墙')}
 ];
 const NEW4=/[?&]l4\b/.test(location.search);
-const WNAME = {cottage:'农舍',wheat:'窗外 · 麦田与星空',tower:'灯塔',restore:'修复室',sunset:'画中 · 没画完的日落',hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
+const WNAME = {cottage:T('农舍'),wheat:T('窗外 · 麦田与星空'),tower:T('灯塔'),restore:T('修复室'),sunset:T('画中 · 没画完的日落'),hat:T('画中 · 戴大帽的女人'),window:T('画中 · 敞开的窗'),still:T('画中 · 静物与木盒'),harbor:T('画中 · 港口的帆')};
 const ITEMS = {
-  brush:{n:'画笔',d:'笔尖还是湿的。在画里，它能从任何东西上蘸起颜色。'},
-  palette:{n:'调色盘',d:'木头调色盘。两种颜色放上去就能调出新颜色。'},
-  matches:{n:'火柴',d:'一盒火柴，还剩几根。'},
-  candle:{n:'蜡烛',d:'一支点着的白蜡烛，火苗是你画上去的。'},
-  flower:{n:'红色天竺葵',d:'从窗外阳台摘下的花，颜色红得发烫。'},
-  key:{n:'小钥匙',d:'黄铜小钥匙，上面刻着一只木盒。'},
-  spy:{n:'望远镜',d:'黄铜单筒望远镜，适合看远处。'}
+  brush:{n:T('画笔'),d:T('笔尖还是湿的。在画里，它能从任何东西上蘸起颜色。')},
+  palette:{n:T('调色盘'),d:T('木头调色盘。两种颜色放上去就能调出新颜色。')},
+  matches:{n:T('火柴'),d:T('一盒火柴，还剩几根。')},
+  candle:{n:T('蜡烛'),d:T('一支点着的白蜡烛，火苗是你画上去的。')},
+  flower:{n:T('红色天竺葵'),d:T('从窗外阳台摘下的花，颜色红得发烫。')},
+  key:{n:T('小钥匙'),d:T('黄铜小钥匙，上面刻着一只木盒。')},
+  spy:{n:T('望远镜'),d:T('黄铜单筒望远镜，适合看远处。')}
 };
 const LABELS = {
-  hat:'《戴大帽的女人》，1905（虚构展品）。油画。画家把脸画成了绿色和粉色，评论家骂他是「野兽」。说明牌上有人用铅笔写：「她的帽子上少了一朵最红的花。」',
-  window:'《敞开的窗》，1905（虚构展品）。从房间里望向港口，阳台上的天竺葵开得正艳。',
-  still:'《静物与木盒》，1906（虚构展品）。修复记录：「木盒钥匙由模特保管，她总把它藏在帽子里。」',
-  harbor:'《港口的帆》，1905（虚构展品）。渔夫用数字给帆编号，在岸上用肉眼几乎看不清。',
-  exit:'出口。旋钮旁贴着一张便条：「按帆上的编号 1 到 4，依次转出四种颜色。」'
+  hat:T('《戴大帽的女人》，1905（虚构展品）。油画。画家把脸画成了绿色和粉色，评论家骂他是「野兽」。说明牌上有人用铅笔写：「她的帽子上少了一朵最红的花。」'),
+  window:T('《敞开的窗》，1905（虚构展品）。从房间里望向港口，阳台上的天竺葵开得正艳。'),
+  still:T('《静物与木盒》，1906（虚构展品）。修复记录：「木盒钥匙由模特保管，她总把它藏在帽子里。」'),
+  harbor:T('《港口的帆》，1905（虚构展品）。渔夫用数字给帆编号，在岸上用肉眼几乎看不清。'),
+  exit:T('出口。旋钮旁贴着一张便条：「按帆上的编号 1 到 4，依次转出四种颜色。」')
 };
 const NOTES = {
-  'label:hat':'《戴大帽的女人》：她的帽子上少了一朵最红的花。',
-  'label:window':'《敞开的窗》：阳台上的天竺葵开得正艳。',
-  'label:still':'《静物与木盒》：木盒钥匙由模特保管，她总把它藏在帽子里。',
-  'label:harbor':'《港口的帆》：渔夫给帆编了号，肉眼看不清。',
-  'label:exit':'出口：按帆上的编号 1 到 4，依次转出四种颜色。',
-  'dolph':'海豚跳出水面的顺序：青绿、粉、黄、粉。',
-  'log':'守塔人日志：灯芯用船上灯笼的黄色点；透镜按海豚记得的顺序排。'
+  'label:hat':T('《戴大帽的女人》：她的帽子上少了一朵最红的花。'),
+  'label:window':T('《敞开的窗》：阳台上的天竺葵开得正艳。'),
+  'label:still':T('《静物与木盒》：木盒钥匙由模特保管，她总把它藏在帽子里。'),
+  'label:harbor':T('《港口的帆》：渔夫给帆编了号，肉眼看不清。'),
+  'label:exit':T('出口：按帆上的编号 1 到 4，依次转出四种颜色。'),
+  'dolph':T('海豚跳出水面的顺序：青绿、粉、黄、粉。'),
+  'log':T('守塔人日志：灯芯用船上灯笼的黄色点；透镜按海豚记得的顺序排。')
 };
-const fresh = () => ({panes:[0,0,0,0],brush:null,pal:[],notes:[],started:false,view:0,world:null,inv:[],sel:null,f:{},seen:[],code:[0,0,0,0],t0:0,done:false,msg:'点击画作走进去，用左右箭头转身。'});
+const fresh = () => ({panes:[0,0,0,0],brush:null,pal:[],notes:[],started:false,view:0,world:null,inv:[],sel:null,f:{},seen:[],code:[0,0,0,0],t0:0,done:false,msg:T('点击画作走进去，用左右箭头转身。')});
 let S = fresh();
 const save = () => { try{localStorage.setItem('fauve-escape',JSON.stringify(S))}catch(e){} };
 window.claude?.hot?.snapshot?.(() => S);
@@ -306,7 +318,7 @@ const PSIZE={hat:[800,1000],window:[800,1000],still:[900,700],harbor:[1200,780]}
 const canvas=$('gl');
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:false}); }
-catch(e){ $('start').textContent='你的浏览器不支持 WebGL'; throw e; }
+catch(e){ $('start').textContent=T('你的浏览器不支持 WebGL'); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.25:1.5));
 const camera=new THREE.PerspectiveCamera(55,16/10,.05,200);
 const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType});
@@ -456,7 +468,7 @@ function buildGallery(){
   const door=mk(new THREE.BoxGeometry(1.5,2.9,.08),mat(['#8d939b','#9aa0a8','#7f858d'],{n:120,len:50,w:12,ang:1.57,jit:.1}),[.75,1.45,0],[0,0,0],[1,1,1],hinge);
   mk(new THREE.BoxGeometry(.06,.35,.08),new THREE.MeshLambertMaterial({color:'#333'}),[1.35,1.45,.07],[0,0,0],[1,1,1],hinge);
   tag(hinge,'door'); gClick.push(hinge);
-  const sign=mk(new THREE.PlaneGeometry(.9,.3),new THREE.MeshBasicMaterial({map:canvasTex(300,100,g=>{g.fillStyle='#15803d';g.fillRect(0,0,300,100);g.fillStyle='#fff';g.font='800 46px Archivo, sans-serif';g.textAlign='center';g.fillText('EXIT 出口',150,66);})}),[0,3.45,.06],[0,0,0],[1,1,1],ex);
+  const sign=mk(new THREE.PlaneGeometry(.9,.3),new THREE.MeshBasicMaterial({map:canvasTex(300,100,g=>{g.fillStyle='#15803d';g.fillRect(0,0,300,100);g.fillStyle='#fff';g.font='800 46px Archivo, sans-serif';g.textAlign='center';g.fillText(T('EXIT 出口'),150,66);})}),[0,3.45,.06],[0,0,0],[1,1,1],ex);
   const pad=new THREE.Group(); pad.position.set(1.35,1.5,.1); ex.add(pad);
   mk(new THREE.BoxGeometry(.42,.6,.05),new THREE.MeshLambertMaterial({color:'#222'}),[0,0,0],[0,0,0],[1,1,1],pad);
   const knobs=[0,1,2,3].map(i=>{ const k=mk(new THREE.SphereGeometry(.075,20,12),new THREE.MeshLambertMaterial({color:'#fff'}),[(i%2?.09:-.09),(i<2?.12:-.12),.06],[0,0,0],[1,1,1],pad); tag(k,'knob:'+i); gClick.push(k); return k; });
@@ -952,7 +964,7 @@ function dolphTick(w,t){
   o.dolphins.forEach((d,i)=>{ const u=d.userData; let k=-1; if(slot<SEQ.length&&SEQ[slot]===i) k=(tt-slot*slotT)/jump;
     if(k>=0&&k<=1){ d.visible=true; d.position.set(u.x+(k-.5)*3.4,-.7+Math.sin(k*Math.PI)*2.3,u.z); d.rotation.z=.9-1.8*k; }
     else { d.visible=false; } });
-  if(!S.f.splash&&(cycleN>0||tt>slotT+jump*.9)){ S.f.splash=1; addNote('dolph'); say('一只粉色海豚落回水里，溅起一大片海水。蓝色的颜料哗地泼上甲板，还冲上来一只漂流瓶。'); bottleFly(w); ui(); }
+  if(!S.f.splash&&(cycleN>0||tt>slotT+jump*.9)){ S.f.splash=1; addNote('dolph'); say(T('一只粉色海豚落回水里，溅起一大片海水。蓝色的颜料哗地泼上甲板，还冲上来一只漂流瓶。')); bottleFly(w); ui(); }
 }
 const LH_FAR={a:Math.atan2(-10,46),d:Math.hypot(10,46)}, LH_NEAR={a:Math.atan2(7,15),d:Math.hypot(7,15)};
 function lhPlace(lh,k){ const a=LH_FAR.a+(LH_NEAR.a-LH_FAR.a)*k, d=LH_FAR.d+(LH_NEAR.d-LH_FAR.d)*k;
@@ -967,7 +979,7 @@ function bottleFly(w){
     o.puddles.forEach((m,i)=>{ const q=Math.max(0,Math.min(1,(k-.45-i*.06)/.3)); m.scale.set(.01+q*.99,.013+q*1.287,1); });
     const q=Math.min(1,k/.85); b.position.lerpVectors(p0,p1,q); b.position.y+=3.4*4*q*(1-q); b.rotation.set((1-q)*9,.6+(1-q)*3,Math.PI/2+(1-q)*6);
   },()=>{ o.spray.forEach(sp=>sp.visible=false);
-    tween(700,k=>{ b.position.set(-.35+.3*k,.66+Math.abs(Math.sin(k*Math.PI*2))*.16*(1-k),-.35+.12*k); b.rotation.set(0,.6+1.1*k,Math.PI/2+Math.sin(k*Math.PI*2)*.25*(1-k)); },()=>{ w.bfly=false; if(!S.f.bottle) say('漂流瓶在甲板上弹了两下，滚到你脚边。瓶子里卷着一张纸条。'); ui(); },easeOut); },k=>k);
+    tween(700,k=>{ b.position.set(-.35+.3*k,.66+Math.abs(Math.sin(k*Math.PI*2))*.16*(1-k),-.35+.12*k); b.rotation.set(0,.6+1.1*k,Math.PI/2+Math.sin(k*Math.PI*2)*.25*(1-k)); },()=>{ w.bfly=false; if(!S.f.bottle) say(T('漂流瓶在甲板上弹了两下，滚到你脚边。瓶子里卷着一张纸条。')); ui(); },easeOut); },k=>k);
 }
 const SAIL={on:false,dock:false,x:0,z:0,h:0,thr:1,v:1,st:0,keys:new Set(),hold:{l:0,r:0}};
 const LH_SEA={x:-10,z:-46}, LH_ROT=-LH_NEAR.a, DOCK={x:-17,z:-31}, BUOY={x:-15.2,z:-35.5};
@@ -980,7 +992,7 @@ function sailApply(){ const o=worlds.sunset.o, c=Math.cos(SAIL.h), s=Math.sin(SA
 function startSail(instant){
   const w=worlds.sunset, o=w.o; SAIL.on=true; SAIL.dock=false; w.moving=SAIL.thr; o.buoy.visible=true; sailApply();
   const l0=camLook.clone(), l1=V(0,2.6,-30); if(instant){ camLook.copy(l1); w.end={p:V(0,1.25,1.9),l:l1}; } else tween(1400,k=>camLook.lerpVectors(l0,l1,k));
-  say('便条指向左前方小岛上那座黑着灯的灯塔。现在由你掌舵：←/→ 或 A/D（也可以按左下角的舵）转向，↑/↓ 调帆，把船开到灯塔门前那盏小浮标旁边。'); ui(); }
+  say(T('便条指向左前方小岛上那座黑着灯的灯塔。现在由你掌舵：←/→ 或 A/D（也可以按左下角的舵）转向，↑/↓ 调帆，把船开到灯塔门前那盏小浮标旁边。')); ui(); }
 function sailTick(dt){
   if(!SAIL.on||SAIL.dock||S.world!=='sunset') return;
   const w=worlds.sunset, k=SAIL.keys, paused=!$('sheet').hidden||!S.started||S.done;
@@ -988,21 +1000,21 @@ function sailTick(dt){
   SAIL.st+=(steer-SAIL.st)*Math.min(1,dt*2.5); SAIL.v+=(SAIL.thr-SAIL.v)*Math.min(1,dt*.6);
   SAIL.h+=SAIL.st*dt*.42*(.35+SAIL.v); SAIL.h=Math.atan2(Math.sin(SAIL.h),Math.cos(SAIL.h));
   SAIL.x-=Math.sin(SAIL.h)*SAIL.v*dt*4.2; SAIL.z-=Math.cos(SAIL.h)*SAIL.v*dt*4.2;
-  { const dx=SAIL.x-LH_SEA.x, dz=SAIL.z-LH_SEA.z, d=Math.hypot(dx,dz); if(d<8){ SAIL.x=LH_SEA.x+dx/d*8; SAIL.z=LH_SEA.z+dz/d*8; if(!SAIL.warn){ SAIL.warn=1; say('小心礁石！灯塔的门在朝向浮标的那一边。'); setTimeout(()=>SAIL.warn=0,4000); } }
-    if(d>85){ SAIL.x=LH_SEA.x+dx/d*85; SAIL.z=LH_SEA.z+dz/d*85; if(!SAIL.warn){ SAIL.warn=1; say('再往外就出画框了。掉头朝灯塔开吧。'); setTimeout(()=>SAIL.warn=0,4000); } } }
+  { const dx=SAIL.x-LH_SEA.x, dz=SAIL.z-LH_SEA.z, d=Math.hypot(dx,dz); if(d<8){ SAIL.x=LH_SEA.x+dx/d*8; SAIL.z=LH_SEA.z+dz/d*8; if(!SAIL.warn){ SAIL.warn=1; say(T('小心礁石！灯塔的门在朝向浮标的那一边。')); setTimeout(()=>SAIL.warn=0,4000); } }
+    if(d>85){ SAIL.x=LH_SEA.x+dx/d*85; SAIL.z=LH_SEA.z+dz/d*85; if(!SAIL.warn){ SAIL.warn=1; say(T('再往外就出画框了。掉头朝灯塔开吧。')); setTimeout(()=>SAIL.warn=0,4000); } } }
   w.moving=SAIL.thr; w.turn=SAIL.st*.8; w.sailX=1+.06*(SAIL.v-.5);
   camLook.set(-SAIL.st*5,2.6,-30); sailApply();
   if(Math.hypot(SAIL.x-DOCK.x,SAIL.z-DOCK.z)<7.5) dockBoat();
 }
-function setThr(d){ if(!SAIL.on||SAIL.dock) return; const v=Math.max(0,Math.min(1,Math.round((SAIL.thr+d*.5)*2)/2)); if(v===SAIL.thr) return; SAIL.thr=v; say(v===0?'你把帆收了起来，小船慢慢停住。':v===.5?'帆收起一半，船慢了下来。':'红帆鼓满了风，小船加速向前。'); ui(); }
+function setThr(d){ if(!SAIL.on||SAIL.dock) return; const v=Math.max(0,Math.min(1,Math.round((SAIL.thr+d*.5)*2)/2)); if(v===SAIL.thr) return; SAIL.thr=v; say(v===0?T('你把帆收了起来，小船慢慢停住。'):v===.5?T('帆收起一半，船慢了下来。'):T('红帆鼓满了风，小船加速向前。')); ui(); }
 function dockBoat(){
   const w=worlds.sunset, o=w.o; SAIL.dock=true; busy=true; ui();
   const x0=SAIL.x, z0=SAIL.z, h0=SAIL.h, v0=SAIL.v, l0=camLook.clone(), l1=V(5.6,3.6,-15);
-  say('浮标的灯一闪一闪。你把舵慢慢回正，小船贴着礁石滑了过去……');
+  say(T('浮标的灯一闪一闪。你把舵慢慢回正，小船贴着礁石滑了过去……'));
   tween(4200,k=>{ SAIL.x=x0+(DOCK.x-x0)*k; SAIL.z=z0+(DOCK.z-z0)*k; SAIL.h=h0*(1-k); SAIL.v=v0*(1-k); w.moving=SAIL.v; w.turn=Math.sin(k*Math.PI)*.5*Math.sign(-h0||1); sailApply(); camLook.lerpVectors(l0,l1,k); },()=>{
     w.turn=0; SAIL.on=false; o.farG.rotation.y=0; lhPlace(o.lh,1); o.buoy.visible=false;
     tween(1800,k=>{ o.sailG.scale.y=1-.85*k; },null,ease); w.moving=0; S.f.arrived=1; w.end={p:V(0,1.25,1.9),l:l1}; busy=false;
-    say('船身轻轻一震，靠上了礁石。红帆慢慢落了下来。礁石上立着一座红白条纹的灯塔，灯是黑的。'); ui(); },ease);
+    say(T('船身轻轻一震，靠上了礁石。红帆慢慢落了下来。礁石上立着一座红白条纹的灯塔，灯是黑的。')); ui(); },ease);
 }
 function buildTower(){
   const sc=new THREE.Scene(); const click=[]; R=rng(515);
@@ -1156,7 +1168,7 @@ function buildTower(){
     if(sc.userData.stoveL) sc.userData.stoveL.intensity=1.5+Math.sin(t*7)*.25+Math.sin(t*13)*.15; lamp.intensity=5+Math.sin(t*3.1)*.2; myBoat.position.y=-2.55+Math.sin(t*.9)*.05; myBoat.rotation.z=Math.sin(t*.7)*.04; }};
 }
 const PANE=['white','teal','pink','yellow'], PANEC={white:'#ffffff',teal:'#3bb3a8',pink:'#f08fb0',yellow:'#f2d235'}, PANE_ANS=[1,2,3,2];
-const PANECN={white:'透明',teal:'青绿',pink:'粉色',yellow:'黄色'};
+const PANECN={white:T('透明'),teal:T('青绿'),pink:T('粉色'),yellow:T('黄色')};
 function setFloor(fl,instant){
   const w=worlds.tower, F=w.FLOORS[fl]; S.f.floor=fl;
   if(instant){ camPos.copy(F.p); camLook.copy(F.l); snap=true; w.end=F; return; }
@@ -1169,31 +1181,31 @@ function setFloor(fl,instant){
 function panesOK(){ return [0,1,2,3].some(r=>S.panes.every((c,i)=>c===PANE_ANS[(i+r)%4])); }
 function checkLamp(){ if(S.f.wick&&panesOK()&&!S.f.lightOn) setTimeout(lightOn,700); }
 function lightOn(){
-  S.f.lightOn=1; busy=true; say('灯芯燃了起来，彩色透镜把光推向四面八方。'); ui();
+  S.f.lightOn=1; busy=true; say(T('灯芯燃了起来，彩色透镜把光推向四面八方。')); ui();
   { const p0=camPos.clone(), l0=camLook.clone(); setTimeout(()=>tween(1600,k=>{ camPos.lerpVectors(p0,V(0,8.4,3.6),k); camLook.lerpVectors(l0,V(0,7.9,0),k); },null,easeIn),300); setTimeout(()=>nightFade(true,500),1400); }
   setTimeout(()=>{ const w=worlds.sunset, o=w.o; S.world='sunset'; camPos.copy(V(0,1.25,1.9)); camLook.copy(V(6.2,8.6,-15)); snap=true; applyL3(); nightFade(false,800); ui();
-    say('灯塔亮了。光束扫过夜空，被它照到的地方，星星一颗颗被画了出来。');
+    say(T('灯塔亮了。光束扫过夜空，被它照到的地方，星星一颗颗被画了出来。'));
     o.beamPivot.visible=true; o.beamPivot.rotation.set(-.12,0,0);
     const l0=camLook.clone(), l1=V(0,24,-70);
     tween(3000,k=>{ camLook.lerpVectors(l0,l1,k); });
     tween(9000,k=>{ o.beamPivot.rotation.y=k*Math.PI*2+Math.PI*.7; o.stars.forEach((g,i)=>{ const v=Math.max(0,Math.min(1,(k-.15-i*.17)*5)); g.userData.sm.opacity=v; g.userData.lmM.opacity=v*.85; }); },()=>{
-      say('四个星座连了起来：帽子、窗、木盒、帆。光最后停在了海平线上。'); ui();
+      say(T('四个星座连了起来：帽子、窗、木盒、帆。光最后停在了海平线上。')); ui();
       o.bw.visible=true; o.bw.scale.setScalar(.01); const wp=o.bw.position.clone();
       const q0=o.beamPivot.quaternion.clone(); const tmp=o.beamPivot.clone(false); o.lh.add(tmp); tmp.lookAt(wp); const q1=tmp.quaternion.clone(); o.lh.remove(tmp);
       const l2=camLook.clone();
       tween(2600,k=>{ o.beamPivot.quaternion.slerpQuaternions(q0,q1,k); o.bw.scale.setScalar(.01+.99*k); camLook.lerpVectors(l2,wp,k); },()=>{ S.f.beam=1; w.end={p:V(0,1.25,1.9),l:wp.clone()}; busy=false;
-        say('海平线上浮着一扇蓝色的窗户，和修复室里那扇一模一样。'); ui(); },easeOut);
+        say(T('海平线上浮着一扇蓝色的窗户，和修复室里那扇一模一样。')); ui(); },easeOut);
     },(k=>k));
   },2000);
 }
 function openWindow(){
   const w=worlds.sunset, o=w.o; S.f.windowOpen=1; busy=true;
-  say('你推开那扇蓝色的窗户。窗外是一片金色的麦田，头顶是旋转的星空。'); ui();
+  say(T('你推开那扇蓝色的窗户。窗外是一片金色的麦田，头顶是旋转的星空。')); ui();
   tween(1400,k=>{ o.shL.rotation.y=-1.9*k; o.shR.rotation.y=1.9*k; });
   const wp=o.bw.position.clone(), dir=V(0,1.2,2).sub(wp).normalize(), p0=camPos.clone(), p1=wp.clone().add(dir.multiplyScalar(3.2)), l0=camLook.clone();
   setTimeout(()=>tween(3200,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,wp,k); },null,easeIn),1200);
   setTimeout(()=>{ const f=$('fade'); f.style.backgroundImage='none'; f.style.backgroundColor='#0b1450'; fadeTo(null,true,600); },3700);
-  setTimeout(()=>{ WK.active=false; arrive('wheat'); say('你跨过窗台，脚下是软软的麦田。夜风吹过，麦穗沙沙地响。拖动画面看四周，用 WASD 或方向键走路，也可以直接点地面走过去。'); },4350);
+  setTimeout(()=>{ WK.active=false; arrive('wheat'); say(T('你跨过窗台，脚下是软软的麦田。夜风吹过，麦穗沙沙地响。拖动画面看四周，用 WASD 或方向键走路，也可以直接点地面走过去。')); },4350);
   setTimeout(()=>wheatWalkStart(),6300);
 }
 function applyL3(instant){
@@ -1211,9 +1223,9 @@ function applyL3(instant){
   const t=worlds.tower.o; t.panes.forEach((g,i)=>g.userData.m.color.set(PANEC[PANE[S.panes[i]]])); t.wickM.color.set(f.wick?'#ffcc55':'#efe6d2'); t.flame.visible=!!f.wick; if(!f.wick) t.flameL.intensity=0;
 }
 function enterTower(){ busy=true; const o=worlds.sunset.o, d=V(0,1.75,1.6).applyMatrix4(o.lh.matrixWorld), p0=camPos.clone(), l0=camLook.clone(), p1=d.clone().add(V(0,0,1.2).applyAxisAngle(V(0,1,0),o.lh.rotation.y));
-  say('你跨上礁石，推开木门。'); tween(1500,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,d,k); },null,easeIn);
+  say(T('你跨上礁石，推开木门。')); tween(1500,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,d,k); },null,easeIn);
   setTimeout(()=>nightFade(true,450),1050);
-  setTimeout(()=>{ say('门里是守塔人的房间，炉火烧得正旺。拖动画面可以看四周，点地面就能走过去。'); arrive('tower'); S.f.floor='room'; worlds.tower.end=worlds.tower.FLOORS.room; },1550); }
+  setTimeout(()=>{ say(T('门里是守塔人的房间，炉火烧得正旺。拖动画面可以看四周，点地面就能走过去。')); arrive('tower'); S.f.floor='room'; worlds.tower.end=worlds.tower.FLOORS.room; },1550); }
 function backToBoat(msg,look){ busy=true; nightFade(true,400); setTimeout(()=>{ const r=V(0,1.25,1.9); S.world='sunset'; camPos.copy(r).add(V(.8,.5,-2.2)); camLook.copy(look||V(5.6,3.6,-15)); snap=true; applyL3(); nightFade(false,600); ui(); if(msg) say(msg);
   const p0=camPos.clone(); tween(1300,k=>{ camPos.lerpVectors(p0,r,k); },()=>{ busy=false; },easeOut); },430); }
 let STAR_T=null;
@@ -1370,12 +1382,12 @@ function buildDial(){
   const seams=DIAL.rings.slice(1).map(([a])=>`<circle cx="${cx}" cy="${cy}" r="${a}" fill="none" stroke="#b07a2a" stroke-width="3"/>`).join('');
   $('dialSvg').innerHTML=`<defs>${defs}</defs><circle cx="${cx}" cy="${cy}" r="168" fill="#8a5a1c"/>${rings}${seams}<circle cx="${cx}" cy="${cy}" r="162" fill="none" stroke="#d4a52a" stroke-width="5"/>`;
 }
-function openDial(){ buildDial(); $('dial').hidden=false; $('dialMsg').textContent='点一圈铜环，它会转动一格。'; }
+function openDial(){ buildDial(); $('dial').hidden=false; $('dialMsg').textContent=T('点一圈铜环，它会转动一格。'); }
 function dialClick(e){
   if(S.f.dialOpen) return; const r=$('dialSvg').getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*340-170, y=(e.clientY-r.top)/r.height*340-170, d=Math.hypot(x,y);
   const i=DIAL.rings.findIndex(([a,b])=>d>=a&&d<b); if(i<=0) return;
   DIAL.rot[i]=(DIAL.rot[i]+1)%8; const g=$('dialSvg').querySelector(`.ring[data-r="${i}"]`); const cur=parseFloat(g.dataset.deg)+45; g.dataset.deg=cur; g.style.transform=`rotate(${cur}deg)`;
-  if(DIAL.rot.every(v=>v===0)){ S.f.dialOpen=1; $('dialMsg').textContent='咔哒。月亮、星星和麦穗拼回了一整幅画，门锁开了。'; $('dialSvg').classList.add('solved'); ui(); setTimeout(()=>{ $('dial').hidden=true; enterCottage(); },1600); }
+  if(DIAL.rot.every(v=>v===0)){ S.f.dialOpen=1; $('dialMsg').textContent=T('咔哒。月亮、星星和麦穗拼回了一整幅画，门锁开了。'); $('dialSvg').classList.add('solved'); ui(); setTimeout(()=>{ $('dial').hidden=true; enterCottage(); },1600); }
 }
 function drawDoorCanvas(c,k,seed){ const o=worlds.wheat.o, g=o.doorCv.getContext('2d'), W=128, H=256; R=rng(seed||7); g.clearRect(0,0,W,H);
   if(!c){ o.doorTex.needsUpdate=true; return; } const base=P[c]||c, n=Math.floor(260*k);
@@ -1383,16 +1395,16 @@ function drawDoorCanvas(c,k,seed){ const o=worlds.wheat.o, g=o.doorCv.getContext
   g.globalAlpha=1; if(k>=1){ g.fillStyle='#d4a52a'; g.beginPath(); g.arc(W*.78,H*.56,9,0,7); g.fill(); } o.doorTex.needsUpdate=true; }
 function applyDoor(){ const o=worlds.wheat.o, c=S.f.doorDrawn; if(worlds.cottage&&c) worlds.cottage.o.inDoorM.color.set(P[c]||c); o.door.visible=!!c; o.doorSk.visible=!c; drawDoorCanvas(c,1); if(!c) o.door.rotation.y=0; }
 function paintDoor(c){ const o=worlds.wheat.o; busy=true; S.brush=null; o.door.visible=true; o.door.rotation.y=0;
-  say('你沿着铅笔线一笔一笔地涂，'+CNC[c]+'从门槛往上爬满了门框。'); ui();
+  say(L('你沿着铅笔线一笔一笔地涂，'+CNC[c]+T('从门槛往上爬满了门框。'),'Stroke by stroke you fill in the pencil lines, and '+CNC[c]+' climbs from the threshold up the frame.')); ui();
   tween(2200,k=>{ drawDoorCanvas(c,k); o.doorSk.material.opacity=1-k*.85; },()=>{ S.f.doorDrawn=c; o.doorSk.visible=false; o.doorSk.material.opacity=1; drawDoorCanvas(c,1); busy=false;
-    say('最后一笔点上门把手。这扇门是你画的，它在你手底下轻轻动了一下。'); ui(); setTimeout(()=>{ if(S.world==='wheat'&&!busy) enterCottage(); },1400); },k=>k); }
+    say(T('最后一笔点上门把手。这扇门是你画的，它在你手底下轻轻动了一下。')); ui(); setTimeout(()=>{ if(S.world==='wheat'&&!busy) enterCottage(); },1400); },k=>k); }
 function enterCottage(){
-  busy=true; const w=worlds.wheat, o=w.o; say('你推开农舍的门。');
+  busy=true; const w=worlds.wheat, o=w.o; say(T('你推开农舍的门。'));
   const p0=camPos.clone(), l0=camLook.clone(), door=o.doorPt.clone(), p1=door.clone().add(V(Math.sin(.5)*1.2,0,Math.cos(.5)*1.2)); p1.y=1.62;
   tween(1400,k=>{ o.door.rotation.y=-1.6*k; },null,ease);
   setTimeout(()=>tween(1500,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,door,k); },null,easeIn),300);
   setTimeout(()=>{ const f=$('fade'); f.style.backgroundImage='none'; f.style.backgroundColor='#3a2410'; fadeTo(null,true,450); },1400);
-  setTimeout(()=>{ WK.active=false; arrive('cottage'); applyDoor(); say('屋里点着一盏油灯，暖烘烘的，像有人刚刚离开。拖动画面看看四周，点地面走过去。'); },1950);
+  setTimeout(()=>{ WK.active=false; arrive('cottage'); applyDoor(); say(T('屋里点着一盏油灯，暖烘烘的，像有人刚刚离开。拖动画面看看四周，点地面走过去。')); },1950);
 }
 function buildCottage(){
   const sc=new THREE.Scene(); const click=[]; R=rng(515);
@@ -1482,7 +1494,7 @@ function buildCottage(){
     update(t){ lamp.intensity=13+Math.sin(t*7)*.6+Math.sin(t*11.3)*.4; }};
 }
 const MIX={'red+yellow':'orange','blue+yellow':'green','blue+red':'violet'};
-const CNC={red:'红色',yellow:'黄色',blue:'蓝色',orange:'橙色',green:'绿色',violet:'紫色',mud:'脏兮兮的灰褐色'};
+const CNC={red:T('红色'),yellow:T('黄色'),blue:T('蓝色'),orange:T('橙色'),green:T('绿色'),violet:T('紫色'),mud:T('脏兮兮的灰褐色')};
 const PCOL={red:'#e2412b',yellow:'#f2d235',blue:'#2f54c8',orange:'#f08a24',green:'#1f8a5b',violet:'#7b4bb0',mud:'#7a6a5a'};
 const NEED={sea:'blue',sun:'red',sky:'orange'};
 function paintDone(){ return S.f.d_sea&&S.f.d_sun&&S.f.d_sky; }
@@ -1506,19 +1518,19 @@ function paintBlank(k){
 }
 function finishPainting(){
   const o=worlds.sunset.o, w=worlds.sunset; S.f.finished=1; busy=true;
-  say('最后一笔落下，整幅画像是吸了一口气。风从画外吹进来，红帆鼓了起来，小船开始往前开。'); ui();
+  say(T('最后一笔落下，整幅画像是吸了一口气。风从画外吹进来，红帆鼓了起来，小船开始往前开。')); ui();
   w.moving=1; tween(2200,k=>{ w.sailX=1+.08*Math.sin(k*Math.PI); o.sailG.rotation.y=-2.79+.3*k; },()=>w.sailX=1,ease);
   tween(7000,k=>{ o.sun.position.y=-.5-5.5*k; },null,easeIn);
   setTimeout(()=>{ o.domeB.material.map=o.skyD; o.domeB.material.needsUpdate=true; o.domeB.material.opacity=0;
     tween(3000,k=>{ o.domeB.material.opacity=k; o.pathM.opacity=1-k; },()=>{ S.f.evening=1; applyPaint(); applyL3(); });
-    S.level=3; say('第二关完成。小船没有停下，太阳沉进了海里，天色慢慢转紫。船边忽然有什么东西跃出了水面。'); w.d0=null; w.dolph=true; busy=false; ui(); },5500);
+    S.level=3; say(T('第二关完成。小船没有停下，太阳沉进了海里，天色慢慢转紫。船边忽然有什么东西跃出了水面。')); w.d0=null; w.dolph=true; busy=false; ui(); },5500);
 }
 function brushOnPalette(){
   if(S.brush){ if(S.pal.length>=2) S.pal=[]; S.pal.push(S.brush); const c=S.brush; S.brush=null;
-    if(S.pal.length===2){ const key=[...S.pal].sort().join('+'); const m=MIX[key]||(S.pal[0]===S.pal[1]?S.pal[0]:'mud'); S.pal=[S.pal[0],S.pal[1],m]; say('你把'+CNC[c]+'也抹到调色盘上，两种颜色调成了'+CNC[m]+'。选中画笔再点调色盘，就能蘸起来。'); }
-    else say('你把'+CNC[c]+'抹在调色盘上。再放一种颜色就能调色。'); }
-  else if(S.pal.length){ const m=S.pal[S.pal.length-1]; S.brush=m; say('画笔蘸满了调色盘上的'+CNC[m]+'。'); S.pal=[]; }
-  else say('调色盘是空的。先用画笔从画里蘸点颜色。');
+    if(S.pal.length===2){ const key=[...S.pal].sort().join('+'); const m=MIX[key]||(S.pal[0]===S.pal[1]?S.pal[0]:'mud'); S.pal=[S.pal[0],S.pal[1],m]; say(L('你把'+CNC[c]+T('也抹到调色盘上，两种颜色调成了')+CNC[m]+T('。选中画笔再点调色盘，就能蘸起来。'),'You add '+CNC[c]+' to the palette, and the two colours mix into '+CNC[m]+'. Select the brush and click the palette to load it.')); }
+    else say(L('你把'+CNC[c]+T('抹在调色盘上。再放一种颜色就能调色。'),'You put '+CNC[c]+' on the palette. Add one more colour to mix.')); }
+  else if(S.pal.length){ const m=S.pal[S.pal.length-1]; S.brush=m; say(L('画笔蘸满了调色盘上的'+CNC[m]+'。','The brush is loaded with '+CNC[m]+' from the palette.')); S.pal=[]; }
+  else say(T('调色盘是空的。先用画笔从画里蘸点颜色。'));
 }
 
 /* ============ camera & tweens ============ */
@@ -1562,17 +1574,17 @@ function jumpTo(key,msg){
   skipPush(); busy=true; fadeTo(key,true,320);
   setTimeout(()=>{ say(msg||intro[key]); arrive(key); },340);
 }
-const intro={hat:'你走进了画里，站在她的画室中。拖动画面环顾，点地面走动。',window:'海风从窗外吹进来，百叶窗吱呀作响。拖动画面环顾，点地面走动。',still:'红色的房间，桌上摆着水果、水罐和一只木盒。拖动画面环顾，点地面走动。',harbor:'你站在港口的石岸上，帆船在粉色的海面上摇晃。'};
+const intro={hat:T('你走进了画里，站在她的画室中。拖动画面环顾，点地面走动。'),window:T('海风从窗外吹进来，百叶窗吱呀作响。拖动画面环顾，点地面走动。'),still:T('红色的房间，桌上摆着水果、水罐和一只木盒。拖动画面环顾，点地面走动。'),harbor:T('你站在港口的石岸上，帆船在粉色的海面上摇晃。')};
 function leave(){
   if(S.world==='restore'||S.world==='wheat'||S.world==='cottage') return;
-  if(S.world==='tower'){ backToBoat('你走出灯塔，回到船上。'); return; }
-  if(S.world==='sunset'){ if(S.f.finished) return; skipPush(); busy=true; fadeTo('sunsetU',true,300); setTimeout(()=>{ const r=worlds.restore; S.world='restore'; camPos.copy(r.end.p); camLook.copy(r.end.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true; fadeTo(null,false,450); say('你从画里退了出来，回到修复室。'); ui(); busy=false; },320); return; }
+  if(S.world==='tower'){ backToBoat(T('你走出灯塔，回到船上。')); return; }
+  if(S.world==='sunset'){ if(S.f.finished) return; skipPush(); busy=true; fadeTo('sunsetU',true,300); setTimeout(()=>{ const r=worlds.restore; S.world='restore'; camPos.copy(r.end.p); camLook.copy(r.end.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true; fadeTo(null,false,450); say(T('你从画里退了出来，回到修复室。')); ui(); busy=false; },320); return; }
   if(zoomBoat){ unzoom(); return; }
   const key=S.world; skipPush(); busy=true; entering=true; fadeTo(key,true,300);
   setTimeout(()=>{
     const [stop,target]=stopFor(key);
     S.world=null; yaw=VIEWS[S.view].yaw; camPos.copy(stop); camLook.copy(target); camera.fov=41; camera.updateProjectionMatrix(); snap=true;
-    fadeTo(null,false,500); say('你回到了展厅。'); ui();
+    fadeTo(null,false,500); say(T('你回到了展厅。')); ui();
     const l1=V(-Math.sin(yaw)*5,1.95,-Math.cos(yaw)*5);
     tween(900,k=>{ camPos.lerpVectors(stop,V(0,1.7,0),k); camLook.lerpVectors(target,l1,k); camera.fov=41+14*k; camera.updateProjectionMatrix(); },()=>{ entering=false; busy=false; },easeOut);
   },320);
@@ -1584,10 +1596,10 @@ function zoomTo(pt){
   const d=pt.clone().sub(camPos).normalize(); sYaw=Math.atan2(-d.x,-d.z); sPitch=Math.asin(d.y);
   const l0=camLook.clone(), f0=camera.fov, tgt=camPos.clone().add(scopeDir().multiplyScalar(20));
   tween(700,k=>{ camLook.lerpVectors(l0,tgt,k); camera.fov=f0+(11-f0)*k; camera.updateProjectionMatrix(); },()=>busy=false);
-  say('拖动画面（或按方向键）扫视海面，对准帆就能看清。'); ui();
+  say(T('拖动画面（或按方向键）扫视海面，对准帆就能看清。')); ui();
 }
 function unzoom(){ const w=worlds.harbor; busy=true; const l0=camLook.clone(), f0=camera.fov; $('scope').hidden=true; zoomBoat=null;
-  tween(600,k=>{ camLook.lerpVectors(l0,w.end.l,k); camera.fov=f0+(55-f0)*k; camera.updateProjectionMatrix(); },()=>busy=false); say('你放下了望远镜。'); ui(); }
+  tween(600,k=>{ camLook.lerpVectors(l0,w.end.l,k); camera.fov=f0+(55-f0)*k; camera.updateProjectionMatrix(); },()=>busy=false); say(T('你放下了望远镜。')); ui(); }
 function scopeScan(dt){
   if(!zoomBoat||busy) return;
   camLook.copy(camPos).add(scopeDir().multiplyScalar(20));
@@ -1596,8 +1608,8 @@ function scopeScan(dt){
     const on=q.z<1&&Math.hypot(q.x*camera.aspect,q.y)<.55;
     dwell[i]=on?(dwell[i]||0)+dt:0;
     if(dwell[i]>.3&&!said[i]){ said[i]=1;
-      if(n){ if(!S.seen.includes(c)) S.seen.push(c); addNote('sail:'+c); say(CN[c]+'的帆上写着数字 '+n+'。已记进笔记本'+(S.seen.length===4?'，四个编号都找到了。':'（'+S.seen.length+'/4）。')); }
-      else say(CN[c]+'的帆上什么也没写。');
+      if(n){ if(!S.seen.includes(c)) S.seen.push(c); addNote('sail:'+c); say(L(CN[c]+T('的帆上写着数字 ')+n+T('。已记进笔记本')+(S.seen.length===4?T('，四个编号都找到了。'):'（'+S.seen.length+'/4）。'),'The '+CN[c]+' sail is numbered '+n+'. Noted in your notebook'+(S.seen.length===4?': that\'s all four numbers.':' ('+S.seen.length+'/4).'))); }
+      else say(L(CN[c]+T('的帆上什么也没写。'),'The '+CN[c]+' sail has nothing written on it.'));
       ui(); }
     if(!on&&dwell[i]===0&&said[i]&&!n) said[i]=0;
   });
@@ -1610,124 +1622,124 @@ function act(h){
   const [kind,arg]=h.split(':');
   switch(kind){
     case 'enter': say(''); enter(arg); return;
-    case 'label': addNote(h); showSheet('说明牌',`<p>${LABELS[arg]}</p>`); say('线索已记进笔记本。'); break;
-    case 'go': say(''); jumpTo(arg,'你翻过阳台的栏杆，海风一吹，脚下变成了港口的石岸。'); return;
-    case 'bench': say('一张黑色长椅。你就是在这儿睡着的。'); break;
+    case 'label': addNote(h); showSheet(T('说明牌'),`<p>${LABELS[arg]}</p>`); say(T('线索已记进笔记本。')); break;
+    case 'go': say(''); jumpTo(arg,T('你翻过阳台的栏杆，海风一吹，脚下变成了港口的石岸。')); return;
+    case 'bench': say(T('一张黑色长椅。你就是在这儿睡着的。')); break;
     case 'knob': openLock(+arg); return;
     case 'door':
       if(f.door){ walkOut(); return; }
-      say('门锁着。右边有四个可以转动颜色的旋钮。'); openLock(0); return;
-    case 'figure': say(f.hatDone?'她好像在微笑。':'她一动不动地看着你，眼神落在自己的帽檐上。'); break;
+      say(T('门锁着。右边有四个可以转动颜色的旋钮。')); openLock(0); return;
+    case 'figure': say(f.hatDone?T('她好像在微笑。'):T('她一动不动地看着你，眼神落在自己的帽檐上。')); break;
     case 'hatSlot':
       if(f.hatDone) break;
-      if(sel==='flower'){ f.hatDone=1; drop('flower'); say('你把红花插进帽檐。她轻轻侧过头，有什么东西从帽子里滑落，掉在小圆桌上。'); animHat(); }
-      else say('帽檐上有一处空位，像是少了一朵花。'); break;
-    case 'key': f.key=1; add('key'); say('拿到一把黄铜小钥匙。'); break;
+      if(sel==='flower'){ f.hatDone=1; drop('flower'); say(T('你把红花插进帽檐。她轻轻侧过头，有什么东西从帽子里滑落，掉在小圆桌上。')); animHat(); }
+      else say(T('帽檐上有一处空位，像是少了一朵花。')); break;
+    case 'key': f.key=1; add('key'); say(T('拿到一把黄铜小钥匙。')); break;
     case 'pot':
-      if(arg==='red'&&!f.flower){ f.flower=1; add('flower'); say('你摘下了最红的那朵天竺葵。'); }
-      else if(arg==='red') say('这盆已经被你摘过了。');
-      else say(arg==='violet'?'紫色的花，开得有点蔫。':'粉色的花，香味很淡。'); break;
-    case 'hwin': say('高高的窗外是一片蓝天和树梢，光从这里落到她的脸上。'); break;
-    case 'hpaint': say('墙上挂着她的画。每一幅的角落都空着，没有签名。'); break;
-    case 'hchaise': say('一张粉色的躺椅，靠垫上压着一本翻开的速写本。'); break;
-    case 'heasel': say('画架上是她自己的肖像，只画了一半：脸是绿的，帽子还空着。'); break;
-    case 'wchair': say('一把绿扶手椅，坐垫上留着一个浅浅的窝，好像刚有人起身。'); break;
-    case 'fishbowl': say('三条小金鱼绕着圈游。它们好像一直在看窗外。'); break;
-    case 'wmirror': say('镜子里的房间比真的还要亮一点。'); break;
-    case 'swin': say('窗外是一片蓝海，有一张小红帆。'); break;
-    case 'sboard': say('柜子上一碗柠檬，墙上挂着一幅黄绿色的小画。'); break;
-    case 'pitcher': say('黄色的水罐，里面空空的。'); break;
-    case 'fruit': say('橙子和柠檬。颜料画的，闻起来却是真的。'); break;
+      if(arg==='red'&&!f.flower){ f.flower=1; add('flower'); say(T('你摘下了最红的那朵天竺葵。')); }
+      else if(arg==='red') say(T('这盆已经被你摘过了。'));
+      else say(arg==='violet'?T('紫色的花，开得有点蔫。'):T('粉色的花，香味很淡。')); break;
+    case 'hwin': say(T('高高的窗外是一片蓝天和树梢，光从这里落到她的脸上。')); break;
+    case 'hpaint': say(T('墙上挂着她的画。每一幅的角落都空着，没有签名。')); break;
+    case 'hchaise': say(T('一张粉色的躺椅，靠垫上压着一本翻开的速写本。')); break;
+    case 'heasel': say(T('画架上是她自己的肖像，只画了一半：脸是绿的，帽子还空着。')); break;
+    case 'wchair': say(T('一把绿扶手椅，坐垫上留着一个浅浅的窝，好像刚有人起身。')); break;
+    case 'fishbowl': say(T('三条小金鱼绕着圈游。它们好像一直在看窗外。')); break;
+    case 'wmirror': say(T('镜子里的房间比真的还要亮一点。')); break;
+    case 'swin': say(T('窗外是一片蓝海，有一张小红帆。')); break;
+    case 'sboard': say(T('柜子上一碗柠檬，墙上挂着一幅黄绿色的小画。')); break;
+    case 'pitcher': say(T('黄色的水罐，里面空空的。')); break;
+    case 'fruit': say(T('橙子和柠檬。颜料画的，闻起来却是真的。')); break;
     case 'box':
-      if(f.box){ say(f.spy?'木盒空了。':'木盒开着，里面躺着一支望远镜。'); break; }
-      if(sel==='key'){ f.box=1; drop('key'); say('钥匙一拧，木盒盖子弹开了。里面是一支黄铜望远镜。'); animBox(); }
-      else say('一只上锁的木盒，锁孔很小。'); break;
-    case 'harborSea': if(sel==='spy'){ zoomTo(ray.ray.at(30,V(0,0,0))); return; } say('粉色的海面，远处的帆船摇摇晃晃。'); break;
-    case 'brushes': if(!f.gotBrush){ f.gotBrush=1; add('brush'); worlds.restore.o.jarBr[1].visible=false; say('你从笔罐里抽出一支画笔，笔尖还是湿的。'); } else say('一罐画笔。你已经拿了一支。'); break;
-    case 'palette': if(!f.gotPal){ f.gotPal=1; add('palette'); say('你拿起调色盘。上面只剩几块干掉的蓝色和紫色，暖色一点都没有。'); } break;
-    case 'matchbox': if(!f.gotMatch){ f.gotMatch=1; add('matches'); say('桌上有一盒火柴，你收了起来。'); } break;
+      if(f.box){ say(f.spy?T('木盒空了。'):T('木盒开着，里面躺着一支望远镜。')); break; }
+      if(sel==='key'){ f.box=1; drop('key'); say(T('钥匙一拧，木盒盖子弹开了。里面是一支黄铜望远镜。')); animBox(); }
+      else say(T('一只上锁的木盒，锁孔很小。')); break;
+    case 'harborSea': if(sel==='spy'){ zoomTo(ray.ray.at(30,V(0,0,0))); return; } say(T('粉色的海面，远处的帆船摇摇晃晃。')); break;
+    case 'brushes': if(!f.gotBrush){ f.gotBrush=1; add('brush'); worlds.restore.o.jarBr[1].visible=false; say(T('你从笔罐里抽出一支画笔，笔尖还是湿的。')); } else say(T('一罐画笔。你已经拿了一支。')); break;
+    case 'palette': if(!f.gotPal){ f.gotPal=1; add('palette'); say(T('你拿起调色盘。上面只剩几块干掉的蓝色和紫色，暖色一点都没有。')); } break;
+    case 'matchbox': if(!f.gotMatch){ f.gotMatch=1; add('matches'); say(T('桌上有一盒火柴，你收了起来。')); } break;
     case 'sea':
-      if(sel==='brush'){ S.brush='blue'; say('你把画笔伸进左边画好的海里，笔尖蘸满了钴蓝色。'); }
-      else say(f.d_sea?'整片海都是钴蓝色的了。':'左边的海已经画好了，右边那一半还露着画布。'); break;
+      if(sel==='brush'){ S.brush='blue'; say(T('你把画笔伸进左边画好的海里，笔尖蘸满了钴蓝色。')); }
+      else say(f.d_sea?T('整片海都是钴蓝色的了。'):T('左边的海已经画好了，右边那一半还露着画布。')); break;
     case 'sail':
-      if(sel==='brush'){ S.brush='red'; say('你用画笔在红帆上一抹，笔尖染上了红色。帆上写着 4，正是港口里那条红帆船。'); }
-      else say('红色的帆，上面写着 4。你坐的就是港口里那条红帆船。'); break;
+      if(sel==='brush'){ S.brush='red'; say(T('你用画笔在红帆上一抹，笔尖染上了红色。帆上写着 4，正是港口里那条红帆船。')); }
+      else say(T('红色的帆，上面写着 4。你坐的就是港口里那条红帆船。')); break;
     case 'lantern':
-      if(!f.lit){ if(sel==='matches'){ f.lit=1; drop('matches'); say('你划着一根火柴点亮了灯笼，暖黄色的光照亮了船头。'); } else if(sel==='brush') say('灯笼还没点亮，玻璃灰扑扑的，蘸不出颜色。'); else say('一盏没点亮的灯笼。'); }
-      else if(sel==='brush'){ S.brush='yellow'; say('你把笔尖凑近灯光，笔尖变成了暖黄色。'); }
-      else say('灯笼亮着，暖黄色的光。'); break;
+      if(!f.lit){ if(sel==='matches'){ f.lit=1; drop('matches'); say(T('你划着一根火柴点亮了灯笼，暖黄色的光照亮了船头。')); } else if(sel==='brush') say(T('灯笼还没点亮，玻璃灰扑扑的，蘸不出颜色。')); else say(T('一盏没点亮的灯笼。')); }
+      else if(sel==='brush'){ S.brush='yellow'; say(T('你把笔尖凑近灯光，笔尖变成了暖黄色。')); }
+      else say(T('灯笼亮着，暖黄色的光。')); break;
     case 'blank':{
       const k=arg; if(f['d_'+k]) break;
-      const label={sea:'露着画布的那半片海',sun:'太阳',sky:'霞光'}[k];
-      if(sel!=='brush'){ say({sea:'右边这半片海还是空白的画布。',sun:'太阳只是一块用铅笔勾了边的白圆。',sky:'霞光只画了几条铅笔线，天空大半还空着。'}[k]); break; }
-      if(!S.brush){ say('画笔是干的，先从画里蘸点颜色。'); break; }
-      if(S.brush!==NEED[k]){ say('你把'+CNC[S.brush]+'涂到'+label+'上，颜料一下子就滑掉了。'+{sea:'这片海应该和左边一样。',sun:'太阳应该是红色的。',sky:'霞光是介于红和黄之间的颜色。'}[k]); break; }
-      say({sea:'钴蓝色在画布上化开，整片海连成了一片。',sun:'太阳被涂成了红色，海面上立刻映出一道倒影。',sky:'橙色顺着铅笔线铺开，霞光一道道亮了起来。'}[k]);
+      const label={sea:T('露着画布的那半片海'),sun:T('太阳'),sky:T('霞光')}[k];
+      if(sel!=='brush'){ say({sea:T('右边这半片海还是空白的画布。'),sun:T('太阳只是一块用铅笔勾了边的白圆。'),sky:T('霞光只画了几条铅笔线，天空大半还空着。')}[k]); break; }
+      if(!S.brush){ say(T('画笔是干的，先从画里蘸点颜色。')); break; }
+      if(S.brush!==NEED[k]){ say(L('你把'+CNC[S.brush]+T('涂到')+label+T('上，颜料一下子就滑掉了。'),'You brush '+CNC[S.brush]+' onto '+label+', and the paint slides right off. ')+{sea:T('这片海应该和左边一样。'),sun:T('太阳应该是红色的。'),sky:T('霞光是介于红和黄之间的颜色。')}[k]); break; }
+      say({sea:T('钴蓝色在画布上化开，整片海连成了一片。'),sun:T('太阳被涂成了红色，海面上立刻映出一道倒影。'),sky:T('橙色顺着铅笔线铺开，霞光一道道亮了起来。')}[k]);
       paintBlank(k); ui(); return; }
-    case 'sky': if(f.d_sky){ say('霞光铺满了天空。'); break; } act('blank:sky'); return;
-    case 'dolphin': worlds.sunset.d0=null; addNote('dolph'); say('你盯着海豚。它们又按同样的顺序跳了一遍：先是青绿，然后粉色、黄色，最后又是粉色。（已记进笔记本）'); break;
+    case 'sky': if(f.d_sky){ say(T('霞光铺满了天空。')); break; } act('blank:sky'); return;
+    case 'dolphin': worlds.sunset.d0=null; addNote('dolph'); say(T('你盯着海豚。它们又按同样的顺序跳了一遍：先是青绿，然后粉色、黄色，最后又是粉色。（已记进笔记本）')); break;
     case 'bottle':
       if(f.bottle||!f.splash||worlds.sunset.bfly) break; f.bottle=1;
-      showSheet('漂流瓶里的便条','<p>「致下一个走进画里的人：礁石上那座灯塔，灯从来没有被画上颜色，所以一直是黑的。火要从船上的灯借，先借给守塔人的蜡烛。透镜该排成什么颜色，海豚们记得。」</p>');
+      showSheet(T('漂流瓶里的便条'),T('<p>「致下一个走进画里的人：礁石上那座灯塔，灯从来没有被画上颜色，所以一直是黑的。火要从船上的灯借，先借给守塔人的蜡烛。透镜该排成什么颜色，海豚们记得。」</p>'));
       ui(); onSheetClose=()=>setTimeout(()=>startSail(),250); return;
-    case 'buoy': say(SAIL.on?'一盏小浮标，标着灯塔门前能靠岸的水面。把船开过去。':'浮标的灯一闪一闪。'); break;
-    case 'doorPaint': if(!f.arrived){ say('左边小岛上立着一座灯塔，太远了，看不清。'); break; }
-      if(sel==='brush'){ f.doorClean=1; S.brush='blue'; say('海水颜料还没干。你用画笔一点点把蓝色蘸走，底下露出一扇木门。笔尖现在是蓝色的。'); }
-      else say('灯塔的门被溅上来的海水颜料糊住了，蓝汪汪的一大片，还是湿的。'); break;
-    case 'lhDoor': if(!f.arrived){ say('左边小岛上立着一座灯塔，太远了，看不清。'); break; }
-      if(!f.doorClean){ say('门被颜料糊住了，推不开。'); break; }
+    case 'buoy': say(SAIL.on?T('一盏小浮标，标着灯塔门前能靠岸的水面。把船开过去。'):T('浮标的灯一闪一闪。')); break;
+    case 'doorPaint': if(!f.arrived){ say(T('左边小岛上立着一座灯塔，太远了，看不清。')); break; }
+      if(sel==='brush'){ f.doorClean=1; S.brush='blue'; say(T('海水颜料还没干。你用画笔一点点把蓝色蘸走，底下露出一扇木门。笔尖现在是蓝色的。')); }
+      else say(T('灯塔的门被溅上来的海水颜料糊住了，蓝汪汪的一大片，还是湿的。')); break;
+    case 'lhDoor': if(!f.arrived){ say(T('左边小岛上立着一座灯塔，太远了，看不清。')); break; }
+      if(!f.doorClean){ say(T('门被颜料糊住了，推不开。')); break; }
       say(''); enterTower(); return;
-    case 'lighthouse': say(f.lightOn?'灯塔亮着，光束停在海平线上。':f.arrived?'红白条纹的灯塔，顶上的灯黑着。':'左边小岛上有一座小小的灯塔，灯黑着。'); break;
+    case 'lighthouse': say(f.lightOn?T('灯塔亮着，光束停在海平线上。'):f.arrived?T('红白条纹的灯塔，顶上的灯黑着。'):T('左边小岛上有一座小小的灯塔，灯黑着。')); break;
     case 'blueWindow': if(f.beam&&!f.windowOpen){ openWindow(); return; } break;
-    case 'rflower': say('窗台上的玻璃瓶里插着一朵小红花，颜色鲜得像刚画上去。'); break;
-    case 'khat': say('墙上的钩子挂着一顶宽檐大草帽，红缎带上别着一朵小红花。和展厅里那幅画里的帽子一模一样。'); break;
-    case 'stove': say('铁炉子烧得正旺，屋里暖烘烘的。炉门里的火光是橙色的，可惜蘸不起来。'); break;
-    case 'sketch': say({hat:'一张小草稿：戴大帽子的女人。',window:'一张小草稿：敞开的窗。',still:'一张小草稿：静物和木盒。',harbor:'一张小草稿：港口的帆。'}[arg]+' 这些草稿和展厅里那四幅画一模一样。'); break;
-    case 'logbook': if(f.floor==='lamp') break; addNote('log'); showSheet('守塔人日志','<p>「画家每年夏天都来岛上写生。他说这座灯塔是他所有画的起点：帽子、窗、木盒和帆，第一笔都是在这里画的。他走后，灯再也没有亮过。」</p><p>「灯芯要用借来的火点：架上的白蜡烛都涂上黄色，就能取下一支带火的上楼。透镜按海的记忆排列。」</p>'); break;
+    case 'rflower': say(T('窗台上的玻璃瓶里插着一朵小红花，颜色鲜得像刚画上去。')); break;
+    case 'khat': say(T('墙上的钩子挂着一顶宽檐大草帽，红缎带上别着一朵小红花。和展厅里那幅画里的帽子一模一样。')); break;
+    case 'stove': say(T('铁炉子烧得正旺，屋里暖烘烘的。炉门里的火光是橙色的，可惜蘸不起来。')); break;
+    case 'sketch': say({hat:T('一张小草稿：戴大帽子的女人。'),window:T('一张小草稿：敞开的窗。'),still:T('一张小草稿：静物和木盒。'),harbor:T('一张小草稿：港口的帆。')}[arg]+T(' 这些草稿和展厅里那四幅画一模一样。')); break;
+    case 'logbook': if(f.floor==='lamp') break; addNote('log'); showSheet(T('守塔人日志'),T('<p>「画家每年夏天都来岛上写生。他说这座灯塔是他所有画的起点：帽子、窗、木盒和帆，第一笔都是在这里画的。他走后，灯再也没有亮过。」</p><p>「灯芯要用借来的火点：架上的白蜡烛都涂上黄色，就能取下一支带火的上楼。透镜按海的记忆排列。」</p>')); break;
     case 'candle':{ if(f.floor==='lamp') break; const i=+arg, lit=(f.cand||0)>>i&1;
-      if(f.gotCandle){ say('架子上的蜡烛静静烧着。'); break; }
-      if(lit){ say('这支已经点着了。'); break; }
-      if(sel!=='brush'||S.brush!=='yellow'){ say(sel==='brush'&&S.brush?'用'+CNC[S.brush]+'点不着蜡烛。火是黄色的。':'一支白蜡烛，烛芯从来没被画上过火。'); break; }
+      if(f.gotCandle){ say(T('架子上的蜡烛静静烧着。')); break; }
+      if(lit){ say(T('这支已经点着了。')); break; }
+      if(sel!=='brush'||S.brush!=='yellow'){ say(sel==='brush'&&S.brush?L('用'+CNC[S.brush]+T('点不着蜡烛。火是黄色的。'),CNC[S.brush][0].toUpperCase()+CNC[S.brush].slice(1)+' won\'t light a candle. Fire is yellow.'):T('一支白蜡烛，烛芯从来没被画上过火。')); break; }
       f.cand=(f.cand||0)|(1<<i); const n=[0,1,2,3,4].filter(k=>f.cand>>k&1).length;
-      if(n<5) say('你用黄色在烛芯上点了一笔，一小簇火苗跳了起来。还有 '+(5-n)+' 支没点。');
-      else { f.gotCandle=1; S.brush=null; add('candle'); say('五支蜡烛全亮了，屋里暖了起来。你取下中间那支，带在身上。'); }
+      if(n<5) say(L('你用黄色在烛芯上点了一笔，一小簇火苗跳了起来。还有 '+(5-n)+T(' 支没点。'),'You dab yellow on the wick and a small flame jumps up. '+(5-n)+' still unlit.'));
+      else { f.gotCandle=1; S.brush=null; add('candle'); say(T('五支蜡烛全亮了，屋里暖了起来。你取下中间那支，带在身上。')); }
       applyL3(); break; }
-    case 'stairsUp': if(f.floor!=='lamp'){ say('你沿着旋转楼梯爬上灯室。'); setFloor('lamp'); } break;
-    case 'stairsDown': if(f.floor==='lamp'){ say('你回到守塔人的房间。'); setFloor('room'); } break;
+    case 'stairsUp': if(f.floor!=='lamp'){ say(T('你沿着旋转楼梯爬上灯室。')); setFloor('lamp'); } break;
+    case 'stairsDown': if(f.floor==='lamp'){ say(T('你回到守塔人的房间。')); setFloor('room'); } break;
     case 'pane':{
-      if(f.lightOn||f.floor!=='lamp') break; const i=+arg; S.panes[i]=(S.panes[i]+1)%PANE.length; say('第 '+(i+1)+' 片透镜换成了'+PANECN[PANE[S.panes[i]]]+'。'); checkLamp(); break; }
+      if(f.lightOn||f.floor!=='lamp') break; const i=+arg; S.panes[i]=(S.panes[i]+1)%PANE.length; say(L('第 '+(i+1)+T(' 片透镜换成了')+PANECN[PANE[S.panes[i]]]+'。','Lens '+(i+1)+' is now '+PANECN[PANE[S.panes[i]]]+'.')); checkLamp(); break; }
     case 'wick':
       if(f.wick||f.floor!=='lamp') break;
-      if(sel!=='candle'){ say(sel==='brush'?'颜料涂在灯芯上就干了，点不着。灯芯要一团真的火。':'灯芯是白的，要用火把它点燃。'); break; }
-      f.wick=1; drop('candle'); say('你把蜡烛凑近灯芯，火苗一跳，灯芯燃了起来。'); checkLamp(); break;
-    case 'farmhouse': case 'doorSketch': if(Math.hypot(WK.pos.x+7,WK.pos.z+30)>9){ say('小路尽头有一座白墙红顶的农舍，窗里亮着灯。走近些看看。'); break; }
+      if(sel!=='candle'){ say(sel==='brush'?T('颜料涂在灯芯上就干了，点不着。灯芯要一团真的火。'):T('灯芯是白的，要用火把它点燃。')); break; }
+      f.wick=1; drop('candle'); say(T('你把蜡烛凑近灯芯，火苗一跳，灯芯燃了起来。')); checkLamp(); break;
+    case 'farmhouse': case 'doorSketch': if(Math.hypot(WK.pos.x+7,WK.pos.z+30)>9){ say(T('小路尽头有一座白墙红顶的农舍，窗里亮着灯。走近些看看。')); break; }
       if(S.f.doorDrawn){ enterCottage(); return; }
       if(sel==='brush'&&S.brush){ paintDoor(S.brush); return; }
-      say(sel==='brush'?'笔是干的。田野里到处是颜色：池塘的蓝、草垛的金、门边那朵花的红，挑一种你喜欢的。':'农舍的墙上没有门，只有一个铅笔画的门框，像是有人画到一半就停下了。也许可以替它把门画出来。'); break;
-    case 'wpot': if(sel==='brush'){ S.brush='red'; say('你用笔尖碰了碰门边那朵小红花，笔尖染上了红色。'); } else say('门边的小花盆里开着一朵红花。'); break;
-    case 'letter': showSheet('桌上的信','<p>「推开这扇门的人：</p><p>谢谢你一路走到这里。这间屋子里的画，我画了很多年，却从没在上面签过名字。</p><p>画架上那幅星空还差几颗星。明晚，你愿意来帮我画完吗？」</p><p style="text-align:right">——M.</p>'); onSheetClose=()=>{ if(!S.done) finish(); }; return;
-    case 'cbed': say('一张窄床，被子是她自己缝的，一块块颜色拼在一起，像一幅画。'); break;
-    case 'cshelf': say('架子上排满了颜料罐，每一罐都快用完了。她一直在画。'); break;
-    case 'cpaint': say('一幅没签名的小画。右下角，还是那朵小红花。'); break;
-    case 'cdoor': say('这是你刚刚画出来的那扇门，从里面看，颜色还没干透。'); break;
-    case 'cflower': say('蓝色小花瓶里插着一朵小红花，花瓣还是湿的，像刚画上去。'); break;
-    case 'chat': say('门边的挂钩上挂着一顶宽檐草帽，帽檐上系着红缎带。'); break;
-    case 'canvases': say('墙角靠着一摞画布，全都背面朝外。每一张的木框上，都用红颜料点了一朵小花。'); break;
-    case 'ceasel': say('画架上是一幅没画完的星空：下面是金色的麦田，天上用铅笔圈了几个空圈，星星还没画上去。'); break;
-    case 'cwindow': say('一扇蓝色的窗户，窗外是你刚走过的那片麦田和星空。'); break;
-    case 'haystack': if(sel==='brush'){ S.brush='yellow'; say('你在草垛向着月亮的一面蘸了蘸，笔尖变成了金黄色。'); break; } say('一垛干草堆，向着月亮的一面是金黄的，背光的一面是紫色的。'); break;
-    case 'pond': if(sel==='brush'){ S.brush='blue'; say('你把画笔伸进池塘，捞起一笔装满星光的蓝色。'); break; } say('小池塘把整片星空都装了进去，风一吹，星星就碎成一片金光。'); break;
-    case 'wtree': say('一棵圆圆的树，叶子是深深的青绿色，像用一大笔颜料按上去的。'); break;
-    case 'wwindow': say('你来时的那扇蓝窗还开着，窗里是紫色的海和灯塔的光。'); break;
-    case 'rwindow': say('窗户推不开。玻璃外是一片很深的蓝，像夜里某个很远的地方。'); break;
+      say(sel==='brush'?T('笔是干的。田野里到处是颜色：池塘的蓝、草垛的金、门边那朵花的红，挑一种你喜欢的。'):T('农舍的墙上没有门，只有一个铅笔画的门框，像是有人画到一半就停下了。也许可以替它把门画出来。')); break;
+    case 'wpot': if(sel==='brush'){ S.brush='red'; say(T('你用笔尖碰了碰门边那朵小红花，笔尖染上了红色。')); } else say(T('门边的小花盆里开着一朵红花。')); break;
+    case 'letter': showSheet(T('桌上的信'),T('<p>「推开这扇门的人：</p><p>谢谢你一路走到这里。这间屋子里的画，我画了很多年，却从没在上面签过名字。</p><p>画架上那幅星空还差几颗星。明晚，你愿意来帮我画完吗？」</p><p style="text-align:right">——M.</p>')); onSheetClose=()=>{ if(!S.done) finish(); }; return;
+    case 'cbed': say(T('一张窄床，被子是她自己缝的，一块块颜色拼在一起，像一幅画。')); break;
+    case 'cshelf': say(T('架子上排满了颜料罐，每一罐都快用完了。她一直在画。')); break;
+    case 'cpaint': say(T('一幅没签名的小画。右下角，还是那朵小红花。')); break;
+    case 'cdoor': say(T('这是你刚刚画出来的那扇门，从里面看，颜色还没干透。')); break;
+    case 'cflower': say(T('蓝色小花瓶里插着一朵小红花，花瓣还是湿的，像刚画上去。')); break;
+    case 'chat': say(T('门边的挂钩上挂着一顶宽檐草帽，帽檐上系着红缎带。')); break;
+    case 'canvases': say(T('墙角靠着一摞画布，全都背面朝外。每一张的木框上，都用红颜料点了一朵小花。')); break;
+    case 'ceasel': say(T('画架上是一幅没画完的星空：下面是金色的麦田，天上用铅笔圈了几个空圈，星星还没画上去。')); break;
+    case 'cwindow': say(T('一扇蓝色的窗户，窗外是你刚走过的那片麦田和星空。')); break;
+    case 'haystack': if(sel==='brush'){ S.brush='yellow'; say(T('你在草垛向着月亮的一面蘸了蘸，笔尖变成了金黄色。')); break; } say(T('一垛干草堆，向着月亮的一面是金黄的，背光的一面是紫色的。')); break;
+    case 'pond': if(sel==='brush'){ S.brush='blue'; say(T('你把画笔伸进池塘，捞起一笔装满星光的蓝色。')); break; } say(T('小池塘把整片星空都装了进去，风一吹，星星就碎成一片金光。')); break;
+    case 'wtree': say(T('一棵圆圆的树，叶子是深深的青绿色，像用一大笔颜料按上去的。')); break;
+    case 'wwindow': say(T('你来时的那扇蓝窗还开着，窗里是紫色的海和灯塔的光。')); break;
+    case 'rwindow': say(T('窗户推不开。玻璃外是一片很深的蓝，像夜里某个很远的地方。')); break;
     case 'easel': enterSunset(); return;
-    case 'note': showSheet('修复师的便条','<p>「这幅日落是画家最后一件作品，没来得及画完：太阳、霞光和半边海都还空着。他常说，画里的东西都是颜料，颜色就藏在画里。要补完它，记得带上画笔和调色盘。」</p>'); break;
-    case 'farBoat': say('远处一条深色的小船，船上好像坐着一个戴大帽子的人，正朝你挥手。'); break;
-    case 'spy': f.spy=1; add('spy'); say('拿到望远镜。'); break;
+    case 'note': showSheet(T('修复师的便条'),T('<p>「这幅日落是画家最后一件作品，没来得及画完：太阳、霞光和半边海都还空着。他常说，画里的东西都是颜料，颜色就藏在画里。要补完它，记得带上画笔和调色盘。」</p>')); break;
+    case 'farBoat': say(T('远处一条深色的小船，船上好像坐着一个戴大帽子的人，正朝你挥手。')); break;
+    case 'spy': f.spy=1; add('spy'); say(T('拿到望远镜。')); break;
     case 'boat':{
       const [c,n]=SAILS[+arg];
       if(sel==='spy'){ zoomTo(worlds.harbor.o.boats[+arg].userData.sail.localToWorld(V(-.2,-.3,0))); return; }
-      say(CN[c]+'的帆，'+(n?'上面好像写着什么，太远了看不清。':'在风里鼓起来。')); break; }
+      say(L(CN[c]+T('的帆，')+(n?T('上面好像写着什么，太远了看不清。'):T('在风里鼓起来。')),'The '+CN[c]+' sail, '+(n?'with something written on it, too far away to read.':'billowing in the wind.'))); break; }
   }
   ui();
 }
@@ -1749,49 +1761,49 @@ function sync(){
 }
 function hint(){
   const f=S.f; let h;
-  if(!f.flower) h='走进南墙的《敞开的窗》，阳台上有一盆特别红的花。';
-  else if(!f.hatDone) h='把红花插到《戴大帽的女人》帽檐上的空位。';
-  else if(!f.key) h='她身边的小圆桌上掉了东西。';
-  else if(!f.box) h='用钥匙打开《静物与木盒》里的木盒。';
-  else if(!f.spy) h='木盒里有一支望远镜，拿走它。';
-  else if(S.seen.length<4) h='在《港口的帆》里选中望远镜，点击海面举起它，再拖动画面让十字线对准每一面帆。已看到 '+S.seen.length+'/4 个编号。';
-  else if(!f.door) h='回到出口，按 1 到 4 的顺序把旋钮转成：绿、蓝、黄、红。';
+  if(!f.flower) h=T('走进南墙的《敞开的窗》，阳台上有一盆特别红的花。');
+  else if(!f.hatDone) h=T('把红花插到《戴大帽的女人》帽檐上的空位。');
+  else if(!f.key) h=T('她身边的小圆桌上掉了东西。');
+  else if(!f.box) h=T('用钥匙打开《静物与木盒》里的木盒。');
+  else if(!f.spy) h=T('木盒里有一支望远镜，拿走它。');
+  else if(S.seen.length<4) h=L('在《港口的帆》里选中望远镜，点击海面举起它，再拖动画面让十字线对准每一面帆。已看到 '+S.seen.length+T('/4 个编号。'),'In Sails in the Harbor, select the spyglass, click the sea to raise it, then drag until the crosshair lines up with each sail. Numbers seen: '+S.seen.length+'/4.');
+  else if(!f.door) h=T('回到出口，按 1 到 4 的顺序把旋钮转成：绿、蓝、黄、红。');
   else if(S.world==='restore'&&!f.finished){
-    if(!f.gotBrush) h='桌上的笔罐里有画笔，带上它。';
-    else if(!f.gotPal) h='桌上的调色盘也带上，调色要用。';
-    else if(!f.gotMatch) h='桌上还有一盒火柴。';
-    else h='点画架上那幅没画完的日落，走进去。'; }
-  else if(S.world==='cottage') h='桌上有一封信，读一读。';
-  else if(S.world==='wheat') h=S.f.doorDrawn?'门画好了，点农舍进去。':(S.brush?'笔尖已经有颜色了。走到农舍跟前，选中画笔，点墙上那个铅笔门框。':'农舍没有门，只有铅笔画的门框。选中画笔，先去蘸一种颜色：池塘、草垛或者门边的红花，再回来把门画出来。');
+    if(!f.gotBrush) h=T('桌上的笔罐里有画笔，带上它。');
+    else if(!f.gotPal) h=T('桌上的调色盘也带上，调色要用。');
+    else if(!f.gotMatch) h=T('桌上还有一盒火柴。');
+    else h=T('点画架上那幅没画完的日落，走进去。'); }
+  else if(S.world==='cottage') h=T('桌上有一封信，读一读。');
+  else if(S.world==='wheat') h=S.f.doorDrawn?T('门画好了，点农舍进去。'):(S.brush?T('笔尖已经有颜色了。走到农舍跟前，选中画笔，点墙上那个铅笔门框。'):T('农舍没有门，只有铅笔画的门框。选中画笔，先去蘸一种颜色：池塘、草垛或者门边的红花，再回来把门画出来。'));
   else if(S.world==='tower'||(S.world==='sunset'&&f.evening)) h=l3hint();
   else if(S.world==='sunset'){
-    if(!f.d_sea) h='选中画笔，点左边画好的海蘸蓝色，再点右边露着画布的海面。';
-    else if(!f.d_sun) h='太阳该是红色的。看看你身边的帆是什么颜色。';
-    else if(!f.lit) h='船头的灯笼没点亮。用火柴点亮它，就能从灯光里蘸到黄色。';
-    else if(!f.d_sky) h='霞光要橙色：先用画笔分别蘸红色和黄色，各点一下道具栏里的调色盘放上去；调好后再选画笔点调色盘蘸起橙色，涂到天上。';
-    else h='画快完成了，看着太阳落下吧。'; }
-  else h='门开了，点击门离开。';
+    if(!f.d_sea) h=T('选中画笔，点左边画好的海蘸蓝色，再点右边露着画布的海面。');
+    else if(!f.d_sun) h=T('太阳该是红色的。看看你身边的帆是什么颜色。');
+    else if(!f.lit) h=T('船头的灯笼没点亮。用火柴点亮它，就能从灯光里蘸到黄色。');
+    else if(!f.d_sky) h=T('霞光要橙色：先用画笔分别蘸红色和黄色，各点一下道具栏里的调色盘放上去；调好后再选画笔点调色盘蘸起橙色，涂到天上。');
+    else h=T('画快完成了，看着太阳落下吧。'); }
+  else h=T('门开了，点击门离开。');
 
-  say('提示：'+h);
+  say(L('提示：','Hint: ')+h);
 }
 function l3hint(){
   const f=S.f, ok=panesOK();
-  if(!f.splash) return '看着海面，记住海豚跳出水面的颜色顺序。';
-  if(!f.bottle) return '海水冲上甲板一只漂流瓶，点它读便条。';
-  if(!f.arrived) return SAIL.dock?'小船正在靠岸。':'你在掌舵：←/→ 或 A/D（或左下角的舵）转向，绕到灯塔门前，把船开到那盏亮着的小浮标旁边。';
-  if(!f.doorClean) return '灯塔的门被湿颜料糊住了。选中画笔点门上那片蓝色，把颜料蘸走。';
-  if(f.lightOn&&!f.beam) return '看光束扫过夜空。';
-  if(f.beam) return S.world==='tower'?'离开灯塔回到船上，点海平线上那扇蓝色的窗户。':'点海平线上那扇蓝色的窗户。';
+  if(!f.splash) return T('看着海面，记住海豚跳出水面的颜色顺序。');
+  if(!f.bottle) return T('海水冲上甲板一只漂流瓶，点它读便条。');
+  if(!f.arrived) return SAIL.dock?T('小船正在靠岸。'):T('你在掌舵：←/→ 或 A/D（或左下角的舵）转向，绕到灯塔门前，把船开到那盏亮着的小浮标旁边。');
+  if(!f.doorClean) return T('灯塔的门被湿颜料糊住了。选中画笔点门上那片蓝色，把颜料蘸走。');
+  if(f.lightOn&&!f.beam) return T('看光束扫过夜空。');
+  if(f.beam) return S.world==='tower'?T('离开灯塔回到船上，点海平线上那扇蓝色的窗户。'):T('点海平线上那扇蓝色的窗户。');
   if(!f.wick){
-    if(f.gotCandle) return S.world==='tower'?(f.floor==='lamp'?'选中蜡烛，点透镜中间的灯芯。':'带着蜡烛沿楼梯上灯室，用它点灯芯。'):'带着蜡烛进灯塔，上灯室点灯芯。';
-    if(S.brush==='yellow') return S.world==='tower'?(f.floor==='lamp'?'楼下守塔人房间的架子上有五支白蜡烛，用黄色把它们点亮。':'选中画笔，把架子上的五支白蜡烛一支支点上黄色。'):'笔尖是黄色了。进灯塔，用它点亮守塔人房间架子上的白蜡烛。';
-    return S.world==='tower'?'屋里的白蜡烛需要火的颜色。离开灯塔，选中画笔点船头亮着的灯笼，蘸点黄色回来。':'选中画笔点船头亮着的灯笼蘸点黄色，再进灯塔点亮架子上的白蜡烛。'; }
-  if(!ok) return S.world==='tower'&&f.floor==='lamp'?'点透镜可以换颜色。按海豚跳出来的顺序排：青绿、粉、黄、粉（笔记本里也记着）。':'进灯塔上灯室，把四片透镜按海豚跳出来的颜色顺序排好。';
-  return '灯快亮了。';
+    if(f.gotCandle) return S.world==='tower'?(f.floor==='lamp'?T('选中蜡烛，点透镜中间的灯芯。'):T('带着蜡烛沿楼梯上灯室，用它点灯芯。')):T('带着蜡烛进灯塔，上灯室点灯芯。');
+    if(S.brush==='yellow') return S.world==='tower'?(f.floor==='lamp'?T('楼下守塔人房间的架子上有五支白蜡烛，用黄色把它们点亮。'):T('选中画笔，把架子上的五支白蜡烛一支支点上黄色。')):T('笔尖是黄色了。进灯塔，用它点亮守塔人房间架子上的白蜡烛。');
+    return S.world==='tower'?T('屋里的白蜡烛需要火的颜色。离开灯塔，选中画笔点船头亮着的灯笼，蘸点黄色回来。'):T('选中画笔点船头亮着的灯笼蘸点黄色，再进灯塔点亮架子上的白蜡烛。'); }
+  if(!ok) return S.world==='tower'&&f.floor==='lamp'?T('点透镜可以换颜色。按海豚跳出来的顺序排：青绿、粉、黄、粉（笔记本里也记着）。'):T('进灯塔上灯室，把四片透镜按海豚跳出来的颜色顺序排好。');
+  return T('灯快亮了。');
 }
 function finish(){
   const sec=Math.max(1,Math.round((Date.now()-S.t0)/1000));
-  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你穿过蓝色的窗户，站在一片星空下的麦田里。你打开农舍的星盘锁，读到了 M. 留下的信。第三关完成。下一关：替她把星空画完。`;
+  $('endtxt').textContent=L(`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你穿过蓝色的窗户，站在一片星空下的麦田里。你在墙上画出一扇门，读到了 M. 留下的信。第三关完成。下一关：替她把星空画完。`,`Time: ${Math.floor(sec/60)} min ${sec%60} s. You stepped through the blue window into a wheat field under the stars, painted yourself a door, and read the letter M. left behind. Level 3 complete. Next: finish her starry sky for her.`);
   S.done=true; ui();
 }
 function walkOut(){
@@ -1801,7 +1813,7 @@ function walkOut(){
   tween(1300,k=>{ camPos.lerpVectors(from,stop,k); camLook.lerpVectors(look0,d.clone().add(V(4,0,0)),k); },null,easeIn);
   setTimeout(()=>{ $('fade').style.backgroundImage='none'; $('fade').style.backgroundColor=''; fadeTo(null,true,450); },800);
   setTimeout(()=>{ S.level=2; S.sel=null;
-    say('门后不是楼梯，而是一间亮着台灯的修复室。画架上放着一幅还没画完的日落。');
+    say(T('门后不是楼梯，而是一间亮着台灯的修复室。画架上放着一幅还没画完的日落。'));
     arrive('restore'); },1350);
 }
 function enterSunset(){
@@ -1809,7 +1821,7 @@ function enterSunset(){
   tween(900,k=>{ camPos.lerpVectors(from,e.clone().add(V(0,0,1.1)),k); camLook.lerpVectors(l0,e,k); camera.fov=55-14*k; camera.updateProjectionMatrix(); },null,easeIn);
   setTimeout(()=>{ PIMG.sunsetU=PIMG.sunsetU||worlds.restore.o.paintTex.image.toDataURL('image/jpeg',.82); fadeTo('sunsetU',true,350); },550);
   setTimeout(()=>{ applyPaint(true);
-    say('你走进了这幅没画完的日落，坐在一条红帆小船上。太阳是一块白圆，霞光只有铅笔线，右边半片海还露着画布。');
+    say(T('你走进了这幅没画完的日落，坐在一条红帆小船上。太阳是一块白圆，霞光只有铅笔线，右边半片海还露着画布。'));
     arrive('sunset'); if(pushTw){ tweens.splice(tweens.indexOf(pushTw),1); pushTw=null; }
     tween(4000,k=>{ const w2=worlds.sunset; camPos.lerpVectors(w2.start.p,w2.end.p,k); camLook.lerpVectors(w2.start.l,w2.end.l,k); },null,easeOut); },950);
 }
@@ -1895,19 +1907,19 @@ function showSheet(t,html){ $('sheetT').textContent=t; $('sheetB').innerHTML=htm
 function showNotes(){
   const lab=Object.keys(NOTES).filter(k=>S.notes.includes(k)).map(k=>`<li>${NOTES[k]}</li>`).join('');
   const nums=[1,2,3,4].map(n=>{ const c=SAILS.find(x=>x[1]===n)[0]; const got=S.seen.includes(c); return `<span style="${got?`background:${P[c]};border:2px solid ${P[c]}`:''}">${n}</span>`; }).join('');
-  showSheet('笔记本',(lab?`<ul>${lab}</ul>`:'<p>还没有记下线索。点说明牌、看帆上的编号，都会自动记在这里。</p>')+`<p style="margin-bottom:6px">帆的编号</p><div class="sails">${nums}</div>`);
+  showSheet(T('笔记本'),(lab?`<ul>${lab}</ul>`:T('<p>还没有记下线索。点说明牌、看帆上的编号，都会自动记在这里。</p>'))+`<p style="margin-bottom:6px">${L('帆的编号','Sail numbers')}</p><div class="sails">${nums}</div>`);
 }
 let lockSel=0;
-function openLock(i){ if(S.f.door){ say('门已经开了，点击门离开。'); ui(); return; } lockSel=i||0; drawLock(); $('lock').hidden=false; }
+function openLock(i){ if(S.f.door){ say(T('门已经开了，点击门离开。')); ui(); return; } lockSel=i||0; drawLock(); $('lock').hidden=false; }
 function drawLock(){
-  $('knobs').innerHTML=S.code.map((c,i)=>`<button class="kn${i===lockSel?' on':''}" data-k="${i}" style="background:${P[CYCLE[c]]}" aria-label="旋钮 ${i+1}">${i+1}</button>`).join('');
+  $('knobs').innerHTML=S.code.map((c,i)=>`<button class="kn${i===lockSel?' on':''}" data-k="${i}" style="background:${P[CYCLE[c]]}" aria-label="${L('旋钮','Knob')} ${i+1}">${i+1}</button>`).join('');
   $('sw').innerHTML=CYCLE.slice(1).map(c=>`<button data-c="${c}" style="background:${P[c]}" aria-label="${CN[c]}" title="${CN[c]}"></button>`).join('');
 }
 $('knobs').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b){ lockSel=+b.dataset.k; drawLock(); } });
 $('sw').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return;
   S.code[lockSel]=CYCLE.indexOf(b.dataset.c);
-  if(S.code.every((c,j)=>CYCLE[c]===ANSWER[j])){ S.f.door=1; $('lock').hidden=true; say('咔哒！出口的门锁弹开了。点击门离开。'); }
-  else { say('旋钮 '+(lockSel+1)+' 转到了'+CN[b.dataset.c]+'。'); lockSel=(lockSel+1)%4; drawLock(); }
+  if(S.code.every((c,j)=>CYCLE[c]===ANSWER[j])){ S.f.door=1; $('lock').hidden=true; say(T('咔哒！出口的门锁弹开了。点击门离开。')); }
+  else { say(L('旋钮 '+(lockSel+1)+T(' 转到了')+CN[b.dataset.c]+'。','Knob '+(lockSel+1)+' turned to '+CN[b.dataset.c]+'.')); lockSel=(lockSel+1)%4; drawLock(); }
   ui(); });
 $('lockX').addEventListener('click',()=>$('lock').hidden=true);
 $('dialSvg').addEventListener('click',dialClick); $('dialX').addEventListener('click',()=>$('dial').hidden=true);
@@ -1923,7 +1935,7 @@ let capMsg='',capT=0;
 function ui(){
   $('room').textContent=S.world?WNAME[S.world]:VIEWS[S.view].name;
   $('left').hidden=$('right').hidden=!!S.world;
-  $('back').hidden=!S.world||S.world==='restore'||S.world==='wheat'||S.world==='cottage'||(S.world==='sunset'&&!!S.f.finished); $('back').textContent=zoomBoat?'放下望远镜':S.world==='tower'?'离开灯塔':'离开画作';
+  $('back').hidden=!S.world||S.world==='restore'||S.world==='wheat'||S.world==='cottage'||(S.world==='sunset'&&!!S.f.finished); $('back').textContent=zoomBoat?T('放下望远镜'):S.world==='tower'?T('离开灯塔'):T('离开画作');
   const cap=$('cap'); if(S.msg!==capMsg){ capMsg=S.msg; cap.textContent=S.msg||''; cap.classList.remove('dim'); clearTimeout(capT); capT=setTimeout(()=>cap.classList.add('dim'),8000); }
   cap.classList.toggle('up',!!S.world);
   $('helmL').hidden=$('helmR').hidden=!(S.world==='sunset'&&SAIL.on&&!SAIL.dock);
@@ -1931,12 +1943,12 @@ function ui(){
   $('ncount').textContent=S.notes.length?'('+S.notes.length+')':'';
 
   $('intro').hidden=S.started; $('end').hidden=!S.done;
-  $('slots').innerHTML=S.inv.length?S.inv.map(i=>`<button class="slot${S.sel===i?' on':''}" data-i="${i}" aria-label="${ITEMS[i].n}" title="${ITEMS[i].n}">${typeof ICON[i]==='function'?ICON[i]():ICON[i]}</button>`).join(''):'<span class="empty">还没有道具</span>';
+  $('slots').innerHTML=S.inv.length?S.inv.map(i=>`<button class="slot${S.sel===i?' on':''}" data-i="${i}" aria-label="${ITEMS[i].n}" title="${ITEMS[i].n}">${typeof ICON[i]==='function'?ICON[i]():ICON[i]}</button>`).join(''):T('<span class="empty">还没有道具</span>');
   sync(); save();
 }
 $('slots').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const i=b.dataset.i;
   if(S.sel==='brush'&&i==='palette'){ brushOnPalette(); ui(); return; }
-  if(S.sel===i){ S.sel=null; say('放下了'+ITEMS[i].n+'。'); } else { S.sel=i; say(ITEMS[i].n+'：'+ITEMS[i].d+(i==='spy'&&S.world==='harbor'?' 点击海面或帆船，举起望远镜。':' 现在点击场景来使用它。')); } ui(); });
+  if(S.sel===i){ S.sel=null; say(L('放下了'+ITEMS[i].n+'。','You put away the '+ITEMS[i].n.toLowerCase()+'.')); } else { S.sel=i; say(ITEMS[i].n+L('：',': ')+ITEMS[i].d+(i==='spy'&&S.world==='harbor'?T(' 点击海面或帆船，举起望远镜。'):T(' 现在点击场景来使用它。'))); } ui(); });
 
 const ray=new THREE.Raycaster(); const ndc=new THREE.Vector2();
 /* ============ walking in the wheat field ============ */
@@ -2015,9 +2027,9 @@ addEventListener('keyup',e=>{ WK.keys.delete(e.key.toLowerCase()); TK.keys.delet
 addEventListener('blur',()=>{ WK.keys.clear(); TK.keys.clear(); SAIL.keys.clear(); SAIL.hold.l=SAIL.hold.r=0; });
 addEventListener('keydown',e=>{ if(XW()&&$('sheet').hidden&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); TK.keys.add(e.key.toLowerCase()); return; } if(S.world==='sunset'&&SAIL.on&&!SAIL.dock&&$('sheet').hidden){ const kk=e.key.toLowerCase(); if(/^(a|d|arrowleft|arrowright)$/.test(kk)){ e.preventDefault(); SAIL.keys.add(kk); return; } if(/^(w|arrowup)$/.test(kk)){ e.preventDefault(); if(!e.repeat) setThr(1); return; } if(/^(s|arrowdown)$/.test(kk)){ e.preventDefault(); if(!e.repeat) setThr(-1); return; } } if(S.world==='wheat'&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); WK.keys.add(e.key.toLowerCase()); return; } if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden||!$('dial').hidden)){ $('lock').hidden=true; $('dial').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
-function restart(){ sailReset(); TK.on=false; TK.keys.clear(); S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); DIAL.rot=DIAL.start.slice(); $('dial').hidden=true; worlds.wheat.o.door.rotation.y=0; S.f.doorDrawn=0; $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
+function restart(){ sailReset(); TK.on=false; TK.keys.clear(); S=fresh(); S.started=true; S.t0=Date.now(); say(T('重新开始。点击画作走进去，用左右箭头转身。')); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); DIAL.rot=DIAL.start.slice(); $('dial').hidden=true; worlds.wheat.o.door.rotation.y=0; S.f.doorDrawn=0; $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
-$('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('四周很安静。墙上的画好像在呼吸。点击画作试试。'); ui(); });
+$('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say(T('四周很安静。墙上的画好像在呼吸。点击画作试试。')); ui(); });
 
 /* ============ boot ============ */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2054,7 +2066,7 @@ function start(d){
   sailReset(); applyPaint(true); applyL3(true); if(S.world==='tower') setFloor(S.f.floor||'room',true);
   if(S.f.bottle&&!S.f.arrived) startSail(true);
   if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
-  $('start').disabled=false; $('start').textContent='开始';
+  $('start').disabled=false; $('start').textContent=T('开始');
   if(S.world==='wheat') wheatWalkStart();
   if(S.done) finish();
   if(S.world==='tower'&&S.f.wick&&!S.f.lightOn) setTimeout(()=>{ if(S.started) checkLamp(); },1200);
