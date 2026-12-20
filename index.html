@@ -31,7 +31,7 @@ main{max-width:1180px;margin:0 auto;padding:0 16px 24px}
 #left{left:0}#right{right:0}
 #back{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:44px;padding:0 22px;border:0;background:#141414;color:#fff;font-weight:700}
 #back:hover{background:var(--red)}
-#fade{position:absolute;inset:0;background:#f4ead2;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade{position:absolute;inset:0;background:#f4ead2 center/cover no-repeat;opacity:0;pointer-events:none;transition:opacity .3s ease}
 #fade.on{opacity:1}
 #scope{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 34%,#000 35%)}
 #scope::before,#scope::after{content:'';position:absolute;left:50%;top:50%;background:rgba(255,255,255,.55)}
@@ -67,8 +67,9 @@ main{max-width:1180px;margin:0 auto;padding:0 16px 24px}
 .go{min-height:46px;padding:0 26px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
 .go:disabled{background:#999;cursor:wait}
 #intro{background:rgba(20,16,40,.45)}
-#end{background:#2554b8;overflow:hidden}
-#end .card{position:relative;z-index:2}
+#end{background:linear-gradient(transparent 55%,rgba(10,16,60,.55));align-items:end;pointer-events:none;animation:endin 1.6s ease both}
+#end .card{pointer-events:auto;background:rgba(255,255,255,.92);max-width:480px;padding:20px 22px 18px}
+@keyframes endin{from{opacity:0}to{opacity:1}}
 .conf{position:absolute;top:-60px;z-index:1;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(900px) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}#fade{transition:none}}
@@ -138,7 +139,7 @@ const VIEWS = [
   {yaw:Math.PI, name:'展厅 · 南墙'},
   {yaw:Math.PI/2, name:'展厅 · 西墙'}
 ];
-const WNAME = {hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
+const WNAME = {sunset:'画中 · 日落',hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
 const ITEMS = {
   flower:{n:'红色天竺葵',d:'从窗外阳台摘下的花，颜色红得发烫。'},
   key:{n:'小钥匙',d:'黄铜小钥匙，上面刻着一只木盒。'},
@@ -336,7 +337,7 @@ function buildGallery(){
   const hang=(key,yaw,u,y,w,h)=>{
     const [pw,ph]=PSIZE[key];
     const tex=canvasTex(pw,ph,PAINT[key]);
-    { const c=document.createElement('canvas'); c.width=96; c.height=96; const g=c.getContext('2d'); const sc2=Math.max(96/pw,96/ph); g.drawImage(tex.image,(96-pw*sc2)/2,(96-ph*sc2)/2,pw*sc2,ph*sc2); THUMB[key]=c.toDataURL('image/jpeg',.7); }
+    { const c=document.createElement('canvas'); c.width=96; c.height=96; const g=c.getContext('2d'); const sc2=Math.max(96/pw,96/ph); g.drawImage(tex.image,(96-pw*sc2)/2,(96-ph*sc2)/2,pw*sc2,ph*sc2); THUMB[key]=c.toDataURL('image/jpeg',.7); PIMG[key]=tex.image.toDataURL('image/jpeg',.82); }
     const grp=new THREE.Group();
     mk(new THREE.BoxGeometry(w+.16,h+.16,.08),new THREE.MeshLambertMaterial({color:'#2b2420'}),[0,0,-.02],[0,0,0],[1,1,1],grp);
     mk(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}),[0,0,.025],[0,0,0],[1,1,1],grp);
@@ -495,11 +496,84 @@ function buildHarbor(){
     update(t){ wave(t); boats.forEach((b,i)=>{ b.position.y=-.6+Math.sin(t*1.1+i)*.1; b.rotation.z=Math.sin(t*.8+i*1.7)*.06; }); }};
 }
 
+function sunsetSky(g,W,H){
+  // equirect: sun at u=.75, horizon at v=.5
+  R=rng(77); const sx=W*.75, hy=H*.5;
+  const gr=g.createLinearGradient(0,0,0,hy); gr.addColorStop(0,'#13226e'); gr.addColorStop(.55,'#2a49b8'); gr.addColorStop(1,'#3d63d4');
+  g.fillStyle=gr; g.fillRect(0,0,W,hy); g.fillStyle='#1f3aa0'; g.fillRect(0,hy,W,H-hy);
+  strokes(g,rect(0,0,W,hy),['#13226e','#2a49b8','#3a5fd0','#5a4ab0'],{n:2600,len:70,w:18,ang:0,jit:.5,alpha:.6,wrap:false});
+  // glow
+  const gl=g.createRadialGradient(sx,hy,10,sx,hy,W*.16); gl.addColorStop(0,'rgba(255,224,70,1)'); gl.addColorStop(.35,'rgba(255,170,40,.9)'); gl.addColorStop(.7,'rgba(240,90,40,.45)'); gl.addColorStop(1,'rgba(240,90,40,0)');
+  g.save(); g.translate(0,hy); g.scale(1,.32); g.fillStyle=gl; g.fillRect(sx-W*.2,-W*.2,W*.4,W*.2+4); g.restore();
+  strokes(g,ell(sx,hy,W*.11,H*.09),['yellow','#ffb43c','orange'],{n:700,len:40,w:14,ang:0,jit:.4,alpha:.7});
+  // rays
+  const rays=[-2.75,-2.45,-2.1,-1.75,-1.4,-1.05,-.7,-.4];
+  rays.forEach((a,i)=>{ const L=H*.47, w=.1+(i%3)*.04;
+    const p=[sx,hy-4, sx+Math.cos(a-w)*L*1.9,hy+Math.sin(a-w)*L, sx+Math.cos(a+w)*L*1.9,hy+Math.sin(a+w)*L];
+    const wedge=g2=>{g2.moveTo(p[0],p[1]);g2.lineTo(p[2],p[3]);g2.lineTo(p[4],p[5]);g2.closePath();};
+    const gr2=g.createRadialGradient(sx,hy,0,sx,hy,L*1.6); gr2.addColorStop(0,i%2?'rgba(255,120,40,.85)':'rgba(255,170,60,.85)'); gr2.addColorStop(.7,'rgba(226,65,43,.55)'); gr2.addColorStop(1,'rgba(226,65,43,0)');
+    g.save(); g.beginPath(); wedge(g); g.fillStyle=gr2; g.fill(); g.restore();
+    strokes(g,wedge,i%2?['red','orange','#ff6a3a']:['orange','#ff8a4a','red','yellow'],{n:1400,len:50,w:18,ang:a,jit:.25,alpha:.6,box:[sx-W*.3,0,W*.6,hy]});
+  });
+  // violet cloud bands
+  strokes(g,ell(sx-W*.06,hy-H*.12,W*.07,H*.03),['#4a3a9a','#6a4ab0','#2a2a7a'],{n:260,len:40,w:14,ang:0,jit:.3,alpha:.7});
+  strokes(g,ell(sx+W*.09,hy-H*.2,W*.06,H*.025),['#4a3a9a','#2a49b8'],{n:200,len:40,w:14,ang:-.2,jit:.3,alpha:.6});
+}
+function sunsetImg(){ const c=document.createElement('canvas'); c.width=1200; c.height=760; const g=c.getContext('2d');
+  const big=document.createElement('canvas'); big.width=4800; big.height=1520; sunsetSky(big.getContext('2d'),4800,1520);
+  g.drawImage(big,3000,380,1200,760,0,0,1200,760);
+  R=rng(9); strokes(g,rect(0,380,1200,380),['#1f3aa0','#2a49b8','#3a5fd0','#13226e','#5a7ae0'],{n:1600,len:70,w:12,ang:0,jit:.1});
+  strokes(g,poly([520,390,680,390,720,760,480,760]),['red','orange','yellow'],{n:300,len:40,w:10,ang:0,jit:.1,alpha:.7});
+  strokes(g,ell(600,385,70,70),['red','#ff3a2a'],{n:200,len:20,w:12,jit:3}); g.fillStyle='#1f3aa0'; g.fillRect(0,388,1200,6);
+  return c.toDataURL('image/jpeg',.82); }
+function buildSunset(){
+  const sc=new THREE.Scene(); const click=[];
+  sc.add(new THREE.HemisphereLight('#ffb070','#2a3a9a',1.6));
+  const d=new THREE.DirectionalLight('#ff9a50',2.2); d.position.set(0,2,-10); sc.add(d);
+  const sky=canvasTex(4096,2048,sunsetSky);
+  mk(new THREE.SphereGeometry(90,48,24),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide}),[0,0,0],[0,0,0],[1,1,1],sc);
+  const sun=mk(new THREE.CircleGeometry(7,40),new THREE.MeshBasicMaterial({map:stroke(['#ff3a22','red','#ff5a2a'],{len:30,w:12,jit:3}),color:'#ffffff'}),[0,-.5,-84],[0,0,0],[1,1,1],sc);
+  const wave=sea(sc,['#2f54c8','#1f3aa0','#4a70e0','#2a49b8','#6a5ac8'],170,-.6); wave.mesh.material=new THREE.MeshBasicMaterial({map:wave.mesh.material.map});
+  // sun path on water
+  const pathT=canvasTex(256,1024,(g,W,H)=>{ R=rng(3); strokes(g,poly([110,0,146,0,236,H,20,H]),['red','orange','yellow','#ff6a3a'],{n:900,len:46,w:12,ang:0,jit:.12}); const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.25,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,.15)'); g.globalCompositeOperation='destination-in'; g.fillStyle=gr; g.fillRect(0,0,W,H); });
+  pathT.colorSpace=THREE.SRGBColorSpace;
+  mk(new THREE.PlaneGeometry(9,84),new THREE.MeshBasicMaterial({map:pathT,transparent:true,depthWrite:false}),[0,-.38,-42],[-Math.PI/2,0,0],[1,1,1],sc);
+  // violet hills
+  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),mat(['#5a3aa0','#3a2a8a','#7a5ac0','#2a49b8'],{rep:[4,2]}),[-34,-.7,-72],[0,.3,0],[30,11,14],sc);
+  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),mat(['#5a3aa0','#3a2a8a','#2a49b8'],{rep:[4,2]}),[30,-.7,-76],[0,-.2,0],[24,5,10],sc);
+  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),mat(['#3a2a8a','#5a3aa0','#1f3aa0'],{rep:[3,1]}),[16,-.7,-80],[0,0,0],[12,3,6],sc);
+  // distant boat silhouette
+  const far=boat('#2a2a6a',0,1.6); far.position.set(-14,-.6,-46); far.rotation.y=.6; sc.add(far);
+  // birds
+  const birds=[]; const bm=new THREE.MeshBasicMaterial({color:'#2a1a4a',side:THREE.DoubleSide});
+  for(let i=0;i<3;i++){ const b=new THREE.Group(); const wL=new THREE.Group(), wR=new THREE.Group();
+    mk(new THREE.PlaneGeometry(1.1,.18),bm,[-.55,0,0],[0,0,0],[1,1,1],wL); mk(new THREE.PlaneGeometry(1.1,.18),bm,[.55,0,0],[0,0,0],[1,1,1],wR);
+    b.add(wL,wR); b.userData={wL,wR,ph:i*1.7,x0:-18-i*5,y:9+i*2.2,z:-60+i*4}; sc.add(b); birds.push(b); }
+  // our boat: bow, gunwales, mast, sail
+  const me=new THREE.Group(); sc.add(me);
+  const deckSh=new THREE.Shape(); deckSh.moveTo(-1.1,2.6); deckSh.lineTo(1.1,2.6); deckSh.quadraticCurveTo(1.15,-.5,0,-2.6); deckSh.quadraticCurveTo(-1.15,-.5,-1.1,2.6);
+  const deck=mk(new THREE.ShapeGeometry(deckSh),mat(['#b4652a','#8a4a1c','orange'],{ang:1.57,jit:.08,rep:[2,2],side:THREE.DoubleSide}),[0,.55,0],[Math.PI/2,0,0],[1,1,1],me);
+  const rail=new THREE.MeshLambertMaterial({color:'#6a2a1c'});
+  for(const sgn of [-1,1]){ const pts=[]; for(let i=0;i<=20;i++){ const t=i/20; const z=2.6-t*5.2; const x=sgn*(1.1*(1-t*t*.98)); pts.push(V(x,.72,z)); }
+    mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.07,8),mat(['red','#8a2a1c','orange'],{len:20,w:8}),[0,0,0],[0,0,0],[1,1,1],me); }
+  mk(new THREE.CylinderGeometry(.035,.045,9,10),rail,[-1.05,4.9,.9],[0,0,0],[1,1,1],me);
+  const sailT=canvasTex(512,512,(g,W,H)=>{ R=rng(12); g.beginPath(); g.moveTo(10,500); g.lineTo(20,8); g.lineTo(500,500); g.closePath(); g.clip(); fillBase(g,'#f7efe0'); strokes(g,null,['#f7efe0','#ffd8b0','#ffb08a','#f2d235'],{n:500,len:50,w:16,ang:1.2}); });
+  const sail=mk(new THREE.PlaneGeometry(4.2,7.6),new THREE.MeshLambertMaterial({map:sailT,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),[-3.1,5.2,1.2],[0,1.45,0],[1,1,1],me);
+  const rope=new THREE.LineBasicMaterial({color:'#2a1a1a'});
+  me.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-1.05,9.2,.9),V(0,.75,-2.45)]),rope));
+  return {sc,click,start:{p:V(0,2.2,5),l:V(0,6,-80)},end:{p:V(0,1.25,1.9),l:V(0,9,-80)},o:{sun},
+    update(t){ wave(t); me.rotation.z=Math.sin(t*.7)*.025; me.rotation.x=Math.sin(t*.9+1)*.015; me.position.y=Math.sin(t*.9)*.06;
+      if(!this.t0) this.t0=t; sun.position.y=-.5-Math.min(6,(t-this.t0)*.05);
+      birds.forEach(b=>{ const u=b.userData; b.position.set(u.x0+((t*1.6+u.ph*10)%60),u.y+Math.sin(t*.6+u.ph)*.6,u.z); const fl=Math.sin(t*5+u.ph)*.5; u.wL.rotation.z=fl; u.wR.rotation.z=-fl; b.lookAt(camera.position); });
+      roll=me.rotation.z*.6; }};
+}
+
 /* ============ camera & tweens ============ */
 const tweens=[]; let busy=false;
-const ease=k=>k<.5?2*k*k:1-((-2*k+2)**2)/2;
-function tween(dur,f,done){ const tw={t0:performance.now(),dur,f,done}; tweens.push(tw); return tw; }
-let yaw=0; const camPos=V(0,1.7,0), camLook=V(0,1.7,-5); const mouse={x:0,y:0};
+const ease=k=>k<.5?4*k*k*k:1-((-2*k+2)**3)/2;
+const easeOut=k=>1-(1-k)**3, easeIn=k=>k*k*k;
+function tween(dur,f,done,e=ease){ const tw={t0:performance.now(),dur,f,done,e}; tweens.push(tw); return tw; }
+let roll=0; let yaw=0; const camPos=V(0,1.7,0), camLook=V(0,1.7,-5); const mouse={x:0,y:0}, mS={x:0,y:0}; const camP=V(0,1.7,0), camL=V(0,1.95,-5); let hoverEv=null;
 let zoomBoat=null;
 function lookFromYaw(){ camLook.set(camPos.x-Math.sin(yaw)*5,1.95,camPos.z-Math.cos(yaw)*5); }
 function scene(){ return S.world?worlds[S.world].sc:gallery; }
@@ -507,38 +581,44 @@ function scene(){ return S.world?worlds[S.world].sc:gallery; }
 function turn(d){
   if(busy||S.world||!S.started||S.done) return;
   const from=yaw; S.view=(S.view+d+4)%4; const to=from-d*Math.PI/2;
-  busy=true; tween(650,k=>{yaw=from+(to-from)*k;},()=>{ yaw=VIEWS[S.view].yaw; busy=false; });
+  busy=true; tween(700,k=>{yaw=from+(to-from)*k;},()=>{ yaw=VIEWS[S.view].yaw; busy=false; });
   say(VIEWS[S.view].name); ui();
 }
-let pushTw=null;
+let pushTw=null, entering=false, snap=true;
+function fadeTo(key,on,ms){ const f=$('fade'); if(key) f.style.backgroundImage=`url(${PIMG[key]})`; f.style.transitionDuration=ms+'ms'; f.classList.toggle('on',on); }
 function arrive(key){
   const w=worlds[key];
-  S.world=key; camPos.copy(w.start.p); camLook.copy(w.start.l); camera.fov=55; camera.updateProjectionMatrix();
-  $('scope').hidden=true; zoomBoat=null;
-  $('fade').classList.remove('on'); ui();
-  pushTw=tween(1500,k=>{ camPos.lerpVectors(w.start.p,w.end.p,k); camLook.lerpVectors(w.start.l,w.end.l,k); },()=>pushTw=null);
+  S.world=key; camPos.copy(w.start.p); camLook.copy(w.start.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true;
+  $('scope').hidden=true; zoomBoat=null; entering=false;
+  fadeTo(null,false,650); ui();
+  pushTw=tween(1800,k=>{ camPos.lerpVectors(w.start.p,w.end.p,k); camLook.lerpVectors(w.start.l,w.end.l,k); },()=>pushTw=null,easeOut);
   busy=false;
 }
 function skipPush(){ if(!pushTw) return false; pushTw.f(1); tweens.splice(tweens.indexOf(pushTw),1); pushTw=null; return true; }
+const stopFor=key=>{ const t=gClick.find(o=>o.userData.h==='enter:'+key).position; return [V(t.x*.6,t.y,t.z*.6),t.clone()]; };
 function enter(key){
-  busy=true;
-  const grp=gClick.find(o=>o.userData.h==='enter:'+key);
-  const target=grp.position.clone(); const from=camPos.clone(); const look0=camLook.clone();
-  const stop=V(target.x*0.62,target.y,target.z*0.62);
-  tween(600,k=>{ camPos.lerpVectors(from,stop,k); camLook.lerpVectors(look0,target,k); });
-  setTimeout(()=>$('fade').classList.add('on'),300);
-  setTimeout(()=>{ say(intro[key]); arrive(key); },700);
+  busy=true; entering=true;
+  const [stop,target]=stopFor(key); const from=camPos.clone(), look0=camLook.clone();
+  tween(800,k=>{ camPos.lerpVectors(from,stop,k); camLook.lerpVectors(look0,target,k); camera.fov=55-14*k; camera.updateProjectionMatrix(); },null,easeIn);
+  setTimeout(()=>fadeTo(key,true,300),480);
+  setTimeout(()=>{ say(intro[key]); arrive(key); },800);
 }
 function jumpTo(key,msg){
   if(busy||key===S.world) return;
-  skipPush(); busy=true; $('fade').classList.add('on');
-  setTimeout(()=>{ say(msg||intro[key]); arrive(key); },380);
+  skipPush(); busy=true; fadeTo(key,true,320);
+  setTimeout(()=>{ say(msg||intro[key]); arrive(key); },340);
 }
 const intro={hat:'你走进了画里。颜料的味道很重，她的绿脸转向你。',window:'海风从窗外吹进来，百叶窗吱呀作响。',still:'红色的房间，桌上摆着水果、水罐和一只木盒。',harbor:'你站在港口的石岸上，帆船在粉色的海面上摇晃。'};
 function leave(){
   if(zoomBoat){ unzoom(); return; }
-  skipPush(); busy=true; $('fade').classList.add('on');
-  setTimeout(()=>{ S.world=null; camPos.set(0,1.7,0); yaw=VIEWS[S.view].yaw; lookFromYaw(); camera.fov=55; camera.updateProjectionMatrix(); $('fade').classList.remove('on'); say('你回到了展厅。'); ui(); busy=false; },380);
+  const key=S.world; skipPush(); busy=true; entering=true; fadeTo(key,true,300);
+  setTimeout(()=>{
+    const [stop,target]=stopFor(key);
+    S.world=null; yaw=VIEWS[S.view].yaw; camPos.copy(stop); camLook.copy(target); camera.fov=41; camera.updateProjectionMatrix(); snap=true;
+    fadeTo(null,false,500); say('你回到了展厅。'); ui();
+    const l1=V(-Math.sin(yaw)*5,1.95,-Math.cos(yaw)*5);
+    tween(900,k=>{ camPos.lerpVectors(stop,V(0,1.7,0),k); camLook.lerpVectors(target,l1,k); camera.fov=41+14*k; camera.updateProjectionMatrix(); },()=>{ entering=false; busy=false; },easeOut);
+  },320);
 }
 let sYaw=0,sPitch=0; const dwell={}; const said={};
 function scopeDir(){ return V(-Math.sin(sYaw)*Math.cos(sPitch),Math.sin(sPitch),-Math.cos(sYaw)*Math.cos(sPitch)); }
@@ -578,7 +658,7 @@ function act(h){
     case 'bench': say('一张黑色长椅。你就是在这儿睡着的。'); break;
     case 'knob': openLock(+arg); return;
     case 'door':
-      if(f.door){ finish(); return; }
+      if(f.door){ walkOut(); return; }
       say('门锁着。右边有四个可以转动颜色的旋钮。'); openLock(0); return;
     case 'figure': say(f.hatDone?'她好像在微笑。':'她一动不动地看着你，眼神落在自己的帽檐上。'); break;
     case 'hatSlot':
@@ -632,13 +712,17 @@ function hint(){
   say('提示：'+h);
 }
 function finish(){
-  const sec=Math.max(1,Math.round((Date.now()-S.t0)/1000));
-  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你推开门走下楼梯，身后展厅里的颜料好像还在流动。`;
-  const end=$('end'); end.querySelectorAll('.conf').forEach(e=>e.remove());
-  const cols=['red','orange','yellow','green','pink','teal','white'].map(k=>P[k]);
-  for(let i=0;i<36;i++){ const d=document.createElement('div'); d.className='conf'; const s=14+Math.random()*30;
-    d.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s*(.4+Math.random())}px;background:${cols[i%cols.length]};border-radius:${Math.random()<.4?'50%':'40% 10%'};animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*2}s`; end.appendChild(d); }
+  const sec=Math.max(1,Math.round((S.tEnd||Date.now())-S.t0)/1000|0);
+  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。门的另一边不是楼梯，而是一片钴蓝色的海。你坐在小帆船上，看着红色的太阳慢慢沉下去。`;
   S.done=true; ui();
+}
+function walkOut(){
+  busy=true; entering=true; S.tEnd=Date.now();
+  const d=V(); gallery.userData.door.getWorldPosition(d); d.add(V(0,0,1.6)); d.y=1.6;
+  const from=camPos.clone(), look0=camLook.clone(), stop=from.clone().lerp(d,.8);
+  tween(1300,k=>{ camPos.lerpVectors(from,stop,k); camLook.lerpVectors(look0,d.clone().add(V(4,0,0)),k); },null,easeIn);
+  setTimeout(()=>{ PIMG.sunset=PIMG.sunset||sunsetImg(); fadeTo('sunset',true,500); },800);
+  setTimeout(()=>{ say('海风带着颜料的味道。太阳正落进海里。'); arrive('sunset'); if(pushTw){ tweens.splice(tweens.indexOf(pushTw),1); pushTw=null; } tween(6000,k=>{ const w=worlds.sunset; camPos.lerpVectors(w.start.p,w.end.p,k); camLook.lerpVectors(w.start.l,w.end.l,k); },null,easeOut); setTimeout(finish,4500); },1400);
 }
 
 /* ============ UI ============ */
@@ -669,7 +753,7 @@ $('sw').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!
 $('lockX').addEventListener('click',()=>$('lock').hidden=true);
 $('sheetX').addEventListener('click',()=>$('sheet').hidden=true);
 $('notesBtn').addEventListener('click',()=>{ if(S.started) showNotes(); });
-const THUMB={};
+const THUMB={},PIMG={};
 function drawJump(){
   $('jump').innerHTML=['hat','window','still','harbor'].map(k=>`<button data-w="${k}" class="${S.world===k?'on':''}" style="background-image:url(${THUMB[k]})" aria-label="${WNAME[k]}" title="${WNAME[k]}"></button>`).join('');
 }
@@ -678,11 +762,12 @@ let capMsg='',capT=0;
 function ui(){
   $('room').textContent=S.world?WNAME[S.world]:VIEWS[S.view].name;
   $('left').hidden=$('right').hidden=!!S.world;
-  $('back').hidden=!S.world; $('back').textContent=zoomBoat?'放下望远镜':'离开画作';
+  $('back').hidden=!S.world||S.world==='sunset'; $('back').textContent=zoomBoat?'放下望远镜':'离开画作';
   const cap=$('cap'); if(S.msg!==capMsg){ capMsg=S.msg; cap.textContent=S.msg||''; cap.classList.remove('dim'); clearTimeout(capT); capT=setTimeout(()=>cap.classList.add('dim'),8000); }
   cap.classList.toggle('up',!!S.world);
-  $('jump').hidden=!S.world||!S.started; if(S.world) drawJump();
+  $('jump').hidden=!S.world||!S.started||S.world==='sunset'; if(S.world) drawJump();
   $('ncount').textContent=S.notes.length?'('+S.notes.length+')':'';
+
   $('intro').hidden=S.started; $('end').hidden=!S.done;
   $('slots').innerHTML=S.inv.length?S.inv.map(i=>`<button class="slot${S.sel===i?' on':''}" data-i="${i}" aria-label="${ITEMS[i].n}" title="${ITEMS[i].n}">${ICON[i]}</button>`).join(''):'<span class="empty">还没有道具</span>';
   sync(); save();
@@ -711,14 +796,14 @@ canvas.addEventListener('pointercancel',()=>drag=null);
 canvas.addEventListener('pointermove',e=>{
   if(zoomBoat){ if(drag){ const r=canvas.getBoundingClientRect(); scopePan((e.clientX-drag.x)/r.width*1.6,(e.clientY-drag.y)/r.height*1.0); drag={x:e.clientX,y:e.clientY}; } canvas.style.cursor=drag?'grabbing':'grab'; return; }
   const r=canvas.getBoundingClientRect(); mouse.x=(e.clientX-r.left)/r.width-.5; mouse.y=(e.clientY-r.top)/r.height-.5;
-  if(e.pointerType==='mouse') canvas.style.cursor=(S.started&&!busy&&hit(e))?'pointer':'default';
+  if(e.pointerType==='mouse') hoverEv={clientX:e.clientX,clientY:e.clientY};
 });
 $('left').addEventListener('click',()=>turn(-1));
 $('right').addEventListener('click',()=>turn(1));
 $('back').addEventListener('click',()=>{ if(!busy) leave(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('sheet').hidden=$('lock').hidden=true; return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
-function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; ui(); }
+function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
 $('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('四周很安静。墙上的画好像在呼吸。点击画作试试。'); ui(); });
 
@@ -726,13 +811,18 @@ $('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function loop(now){
   requestAnimationFrame(loop);
-  for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const k=Math.min(1,(now-tw.t0)/tw.dur); tw.f(ease(k)); if(k>=1){ tweens.splice(i,1); tw.done&&tw.done(); } }
-  const t=now/1000;
-  if(!S.world&&!busy) lookFromYaw(); else if(!S.world&&busy&&tweens.length&&camPos.lengthSq()<.01) lookFromYaw();
+  for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const k=Math.min(1,(now-tw.t0)/tw.dur); tw.f(tw.e(k)); if(k>=1){ tweens.splice(i,1); tw.done&&tw.done(); } }
+  const t=now/1000, dt=Math.min(.05,(t-(loop.prev||t))); loop.prev=t;
+  if(!S.world&&!entering) lookFromYaw();
+  const a=snap?1:1-Math.exp(-dt*14); snap=false;
+  camP.lerp(camPos,a); camL.lerp(camLook,a);
+  const m=1-Math.exp(-dt*3); mS.x+=(mouse.x-mS.x)*m; mS.y+=(mouse.y-mS.y)*m;
   const drift=reduce?0:1;
-  camera.position.copy(camPos); if(S.world&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
-  const L=camLook.clone(); if(!zoomBoat){ L.x+=mouse.x*.5*drift; L.y-=mouse.y*.35*drift; }
-  camera.lookAt(L);
+  camera.position.copy(camP); if(S.world&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
+  const L=camL.clone();
+  if(!zoomBoat){ const dir=camL.clone().sub(camP); const right=V(-dir.z,0,dir.x).normalize(); L.addScaledVector(right,mS.x*.45*drift); L.y-=mS.y*.3*drift; }
+  camera.lookAt(L); if(S.world==='sunset'){ camera.rotateZ(roll); camera.position.y+=Math.sin(t*.9)*.05; }
+  if(hoverEv){ canvas.style.cursor=(S.started&&!busy&&hit(hoverEv))?'pointer':'default'; hoverEv=null; }
   if(S.world&&!reduce) worlds[S.world].update(t);
   scopeScan(Math.min(.3,t-(loop.last||t))); loop.last=t;
   postMat.uniforms.time.value=t; postMat.uniforms.rad.value=zoomBoat?2:(S.world?4:2);
@@ -748,7 +838,7 @@ function start(d){
   resize(); ui(); requestAnimationFrame(loop);
 }
 buildGallery();
-worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
+worlds.sunset=buildSunset(); worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 window.__game={scopePan,act,scope:()=>[sYaw,sPitch],S:()=>S,enter,leave,turn,worlds};
 }
