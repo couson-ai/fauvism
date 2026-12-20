@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>闭馆之后 · 野兽派的调色盘</title>
-<meta name="claude:search" content="一个原创的 3D 点击解谜游戏：闭馆后的现代美术馆里，墙上挂着四幅野兽派风格的原创油画，点击画作镜头会推进画里，进入用油画笔触渲染的 3D 世界。在画中世界之间传递红花、钥匙和望远镜，读出帆上的编号，打开出口。类似 Rusty Lake 一类的密室逃脱，画面受 Matisse 早期野兽派色彩启发。">
+<meta name="claude:search" content="一个原创的 3D 点击解谜游戏：闭馆后的现代美术馆里，墙上挂着四幅野兽派风格的原创油画，点击画作镜头会推进画里，进入用油画笔触渲染的 3D 世界。在画中世界之间传递红花、钥匙和望远镜，读出帆上的编号，打开出口。第二关坐在日落的小帆船上，拉绳子改变太阳的高度，从海面倒影里捞出剪纸贴到帆上。类似 Rusty Lake 一类的密室逃脱，画面受 Matisse 早期野兽派色彩启发。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
     </div>
     <div class="ov" id="end" hidden>
       <div class="card">
-        <h2>你走出了展厅</h2>
+        <h2>小船靠岸了</h2>
         <p id="endtxt"></p>
         <button class="go" id="again">再玩一次</button>
       </div>
@@ -141,6 +141,9 @@ const VIEWS = [
 ];
 const WNAME = {sunset:'画中 · 日落',hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
 const ITEMS = {
+  star:{n:'星星剪纸',d:'从海面倒影里捞起来的黄色星星，摸起来是纸做的。'},
+  bird:{n:'海鸟剪纸',d:'倒影里多出来的那只海鸟，蓝色的。'},
+  moon:{n:'月亮剪纸',d:'倒影里的弯月，天上明明没有月亮。'},
   flower:{n:'红色天竺葵',d:'从窗外阳台摘下的花，颜色红得发烫。'},
   key:{n:'小钥匙',d:'黄铜小钥匙，上面刻着一只木盒。'},
   spy:{n:'望远镜',d:'黄铜单筒望远镜，适合看远处。'}
@@ -496,76 +499,134 @@ function buildHarbor(){
     update(t){ wave(t); boats.forEach((b,i)=>{ b.position.y=-.6+Math.sin(t*1.1+i)*.1; b.rotation.z=Math.sin(t*.8+i*1.7)*.06; }); }};
 }
 
-function sunsetSky(g,W,H){
-  // equirect: sun at u=.75, horizon at v=.5
-  R=rng(77); const sx=W*.75, hy=H*.5;
-  const gr=g.createLinearGradient(0,0,0,hy); gr.addColorStop(0,'#13226e'); gr.addColorStop(.55,'#2a49b8'); gr.addColorStop(1,'#3d63d4');
-  g.fillStyle=gr; g.fillRect(0,0,W,hy); g.fillStyle='#1f3aa0'; g.fillRect(0,hy,W,H-hy);
-  strokes(g,rect(0,0,W,hy),['#13226e','#2a49b8','#3a5fd0','#5a4ab0'],{n:2600,len:70,w:18,ang:0,jit:.5,alpha:.6,wrap:false});
-  // glow
-  const gl=g.createRadialGradient(sx,hy,10,sx,hy,W*.16); gl.addColorStop(0,'rgba(255,224,70,1)'); gl.addColorStop(.35,'rgba(255,170,40,.9)'); gl.addColorStop(.7,'rgba(240,90,40,.45)'); gl.addColorStop(1,'rgba(240,90,40,0)');
-  g.save(); g.translate(0,hy); g.scale(1,.32); g.fillStyle=gl; g.fillRect(sx-W*.2,-W*.2,W*.4,W*.2+4); g.restore();
-  strokes(g,ell(sx,hy,W*.11,H*.09),['yellow','#ffb43c','orange'],{n:700,len:40,w:14,ang:0,jit:.4,alpha:.7});
-  // rays
+function sunsetSky(g,W,H,ph=1){
+  // equirect: sun at u=.75, horizon at v=.5. ph: 0 noon, 1 sunset, 2 dusk
+  R=rng(77+ph); const sx=W*.75, hy=H*.5;
+  const top=[['#2a5ad0','#5a8ae8','#a8c8f4'],['#13226e','#2a49b8','#3d63d4'],['#0b0830','#2a1660','#8a2a6a']][ph];
+  const gr=g.createLinearGradient(0,0,0,hy); gr.addColorStop(0,top[0]); gr.addColorStop(.55,top[1]); gr.addColorStop(1,top[2]);
+  g.fillStyle=gr; g.fillRect(0,0,W,hy); g.fillStyle=['#2a5ad0','#1f3aa0','#140e40'][ph]; g.fillRect(0,hy,W,H-hy);
+  strokes(g,rect(0,0,W,hy),ph===0?['#3a6ad8','#6a9aec','#ffffff','#a8c8f4']:ph===1?['#13226e','#2a49b8','#3a5fd0','#5a4ab0']:['#0b0830','#2a1660','#3a1a7a','#5a2a8a'],{n:1400,len:60,w:16,ang:0,jit:.5,alpha:.55});
+  if(ph===2){ for(let i=0;i<420;i++){ const x=R()*W,y=R()*hy*.8, r=R()*2.6+.6; g.fillStyle=R()<.2?'#ffe9a8':'#ffffff'; g.globalAlpha=.6+R()*.4; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } g.globalAlpha=1;
+    const gl=g.createRadialGradient(sx,hy,10,sx,hy,W*.2); gl.addColorStop(0,'rgba(255,120,90,.9)'); gl.addColorStop(.5,'rgba(200,50,110,.5)'); gl.addColorStop(1,'rgba(200,50,110,0)');
+    g.save(); g.translate(0,hy); g.scale(1,.22); g.fillStyle=gl; g.fillRect(sx-W*.25,-W*.2,W*.5,W*.2+4); g.restore(); return; }
+  const sy=ph===0?hy-H*.2:hy;
+  const gl=g.createRadialGradient(sx,sy,10,sx,sy,W*.16);
+  if(ph===0){ gl.addColorStop(0,'rgba(255,250,200,1)'); gl.addColorStop(.4,'rgba(255,236,140,.6)'); gl.addColorStop(1,'rgba(255,236,140,0)'); }
+  else { gl.addColorStop(0,'rgba(255,224,70,1)'); gl.addColorStop(.35,'rgba(255,170,40,.9)'); gl.addColorStop(.7,'rgba(240,90,40,.45)'); gl.addColorStop(1,'rgba(240,90,40,0)'); }
+  g.save(); g.translate(0,sy); g.scale(1,ph===0?.6:.32); g.fillStyle=gl; g.fillRect(sx-W*.2,-W*.2,W*.4,W*.4); g.restore();
+  if(ph===0){ strokes(g,ell(sx-W*.08,hy-H*.08,W*.05,H*.02),['#ffffff','#e8f0ff'],{n:120,len:40,w:14,jit:.3,alpha:.8}); strokes(g,ell(sx+W*.1,hy-H*.14,W*.06,H*.025),['#ffffff','#e8f0ff'],{n:140,len:40,w:14,jit:.3,alpha:.8}); return; }
+  strokes(g,ell(sx,hy,W*.11,H*.09),['yellow','#ffb43c','orange'],{n:400,len:34,w:12,ang:0,jit:.4,alpha:.7});
   const rays=[-2.75,-2.45,-2.1,-1.75,-1.4,-1.05,-.7,-.4];
   rays.forEach((a,i)=>{ const L=H*.47, w=.1+(i%3)*.04;
     const p=[sx,hy-4, sx+Math.cos(a-w)*L*1.9,hy+Math.sin(a-w)*L, sx+Math.cos(a+w)*L*1.9,hy+Math.sin(a+w)*L];
     const wedge=g2=>{g2.moveTo(p[0],p[1]);g2.lineTo(p[2],p[3]);g2.lineTo(p[4],p[5]);g2.closePath();};
     const gr2=g.createRadialGradient(sx,hy,0,sx,hy,L*1.6); gr2.addColorStop(0,i%2?'rgba(255,120,40,.85)':'rgba(255,170,60,.85)'); gr2.addColorStop(.7,'rgba(226,65,43,.55)'); gr2.addColorStop(1,'rgba(226,65,43,0)');
     g.save(); g.beginPath(); wedge(g); g.fillStyle=gr2; g.fill(); g.restore();
-    strokes(g,wedge,i%2?['red','orange','#ff6a3a']:['orange','#ff8a4a','red','yellow'],{n:1400,len:50,w:18,ang:a,jit:.25,alpha:.6,box:[sx-W*.3,0,W*.6,hy]});
+    strokes(g,wedge,i%2?['red','orange','#ff6a3a']:['orange','#ff8a4a','red','yellow'],{n:700,len:40,w:14,ang:a,jit:.25,alpha:.6,box:[sx-W*.3,0,W*.6,hy]});
   });
-  // violet cloud bands
-  strokes(g,ell(sx-W*.06,hy-H*.12,W*.07,H*.03),['#4a3a9a','#6a4ab0','#2a2a7a'],{n:260,len:40,w:14,ang:0,jit:.3,alpha:.7});
-  strokes(g,ell(sx+W*.09,hy-H*.2,W*.06,H*.025),['#4a3a9a','#2a49b8'],{n:200,len:40,w:14,ang:-.2,jit:.3,alpha:.6});
 }
 function sunsetImg(){ const c=document.createElement('canvas'); c.width=1200; c.height=760; const g=c.getContext('2d');
-  const big=document.createElement('canvas'); big.width=4800; big.height=1520; sunsetSky(big.getContext('2d'),4800,1520);
-  g.drawImage(big,3000,380,1200,760,0,0,1200,760);
+  const big=document.createElement('canvas'); big.width=2400; big.height=1200; sunsetSky(big.getContext('2d'),2400,1200,1);
+  g.drawImage(big,1500,300,600,380,0,0,1200,760);
   R=rng(9); strokes(g,rect(0,380,1200,380),['#1f3aa0','#2a49b8','#3a5fd0','#13226e','#5a7ae0'],{n:1600,len:70,w:12,ang:0,jit:.1});
   strokes(g,poly([520,390,680,390,720,760,480,760]),['red','orange','yellow'],{n:300,len:40,w:10,ang:0,jit:.1,alpha:.7});
   strokes(g,ell(600,385,70,70),['red','#ff3a2a'],{n:200,len:20,w:12,jit:3}); g.fillStyle='#1f3aa0'; g.fillRect(0,388,1200,6);
   return c.toDataURL('image/jpeg',.82); }
+const decal=(w,h,draw)=>canvasTex(w,h,(g,W,H)=>{ R=rng(w+h); draw(g,W,H); });
+const starPath=(g,cx,cy,r)=>{ g.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r; g.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)); } g.closePath(); };
+const birdPath=(g,cx,cy,s)=>{ g.beginPath(); g.moveTo(cx-s,cy-s*.2); g.quadraticCurveTo(cx-s*.5,cy-s*.55,cx,cy+s*.15); g.quadraticCurveTo(cx+s*.5,cy-s*.55,cx+s,cy-s*.2); g.quadraticCurveTo(cx+s*.5,cy-s*.15,cx,cy+s*.4); g.quadraticCurveTo(cx-s*.5,cy-s*.15,cx-s,cy-s*.2); g.closePath(); };
+const moonPath=(g,cx,cy,r)=>{ g.beginPath(); g.arc(cx,cy,r,.5*Math.PI,1.5*Math.PI,false); g.arc(cx-r*.15,cy,r*.82,1.5*Math.PI,.5*Math.PI,true); g.closePath(); };
+const PIECE={star:{c:'#f2d235',draw:(g,W,H)=>starPath(g,W/2,H/2,W*.42)},bird:{c:'#1d1f4a',draw:(g,W,H)=>birdPath(g,W/2,H/2,W*.44)},moon:{c:'#f7efe0',draw:(g,W,H)=>moonPath(g,W/2+W*.08,H/2,W*.4)}};
+function pieceTex(k,alpha=1){ return decal(256,256,(g,W,H)=>{ PIECE[k].draw(g,W,H); g.save(); g.clip(); g.globalAlpha=alpha; fillBase(g,PIECE[k].c); strokes(g,null,[PIECE[k].c,'#ffffff',PIECE[k].c],{n:120,len:30,w:12,alpha:.5*alpha}); g.restore(); }); }
 function buildSunset(){
   const sc=new THREE.Scene(); const click=[];
-  sc.add(new THREE.HemisphereLight('#ffb070','#2a3a9a',1.6));
+  const hemi=new THREE.HemisphereLight('#ffb070','#2a3a9a',1.6); sc.add(hemi);
   const d=new THREE.DirectionalLight('#ff9a50',2.2); d.position.set(0,2,-10); sc.add(d);
-  const sky=canvasTex(4096,2048,sunsetSky);
-  mk(new THREE.SphereGeometry(90,48,24),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide}),[0,0,0],[0,0,0],[1,1,1],sc);
-  const sun=mk(new THREE.CircleGeometry(7,40),new THREE.MeshBasicMaterial({map:stroke(['#ff3a22','red','#ff5a2a'],{len:30,w:12,jit:3}),color:'#ffffff'}),[0,-.5,-84],[0,0,0],[1,1,1],sc);
+  const skies=[0,1,2].map(ph=>canvasTex(2048,1024,(g,W,H)=>sunsetSky(g,W,H,ph)));
+  const domeA=mk(new THREE.SphereGeometry(90,48,24),new THREE.MeshBasicMaterial({map:skies[1],side:THREE.BackSide}),[0,0,0],[0,0,0],[1,1,1],sc);
+  const domeB=mk(new THREE.SphereGeometry(89,48,24),new THREE.MeshBasicMaterial({map:skies[1],side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false}),[0,0,0],[0,0,0],[1,1,1],sc);
+  const sunMat=new THREE.MeshBasicMaterial({map:stroke(['#ffffff','#ffe8d8','#ffd8c0'],{len:30,w:12,jit:3}),color:'#ff3a22'});
+  const sun=mk(new THREE.CircleGeometry(7,40),sunMat,[0,-.5,-84],[0,0,0],[1,1,1],sc);
   const wave=sea(sc,['#2f54c8','#1f3aa0','#4a70e0','#2a49b8','#6a5ac8'],170,-.6); wave.mesh.material=new THREE.MeshBasicMaterial({map:wave.mesh.material.map});
-  // sun path on water
   const pathT=canvasTex(256,1024,(g,W,H)=>{ R=rng(3); strokes(g,poly([110,0,146,0,236,H,20,H]),['red','orange','yellow','#ff6a3a'],{n:900,len:46,w:12,ang:0,jit:.12}); const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(.25,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,.15)'); g.globalCompositeOperation='destination-in'; g.fillStyle=gr; g.fillRect(0,0,W,H); });
-  pathT.colorSpace=THREE.SRGBColorSpace;
-  mk(new THREE.PlaneGeometry(9,84),new THREE.MeshBasicMaterial({map:pathT,transparent:true,depthWrite:false}),[0,-.38,-42],[-Math.PI/2,0,0],[1,1,1],sc);
-  // violet hills
-  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),mat(['#5a3aa0','#3a2a8a','#7a5ac0','#2a49b8'],{rep:[4,2]}),[-34,-.7,-72],[0,.3,0],[30,11,14],sc);
-  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),mat(['#5a3aa0','#3a2a8a','#2a49b8'],{rep:[4,2]}),[30,-.7,-76],[0,-.2,0],[24,5,10],sc);
-  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),mat(['#3a2a8a','#5a3aa0','#1f3aa0'],{rep:[3,1]}),[16,-.7,-80],[0,0,0],[12,3,6],sc);
-  // distant boat silhouette
-  const far=boat('#2a2a6a',0,1.6); far.position.set(-14,-.6,-46); far.rotation.y=.6; sc.add(far);
-  // birds
+  const pathM=new THREE.MeshBasicMaterial({map:pathT,transparent:true,depthWrite:false});
+  mk(new THREE.PlaneGeometry(9,84),pathM,[0,-.38,-42],[-Math.PI/2,0,0],[1,1,1],sc);
+  const hillM=mat(['#5a3aa0','#3a2a8a','#7a5ac0','#2a49b8'],{rep:[4,2]});
+  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[-34,-.7,-72],[0,.3,0],[30,11,14],sc);
+  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[30,-.7,-76],[0,-.2,0],[24,5,10],sc);
+  mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[16,-.7,-80],[0,0,0],[12,3,6],sc);
+  const far=boat('#2a2a6a',0,1.6); far.position.set(-14,-.6,-46); far.rotation.y=.6; sc.add(far); tag(far,'farBoat'); click.push(far);
+  // island (appears when sailing)
+  const island=new THREE.Group(); island.position.set(6,-.6,-70); island.visible=false; sc.add(island);
+  mk(new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI/2),mat(['#2a1a5a','#3a2a7a','#1f3aa0']),[0,0,0],[0,0,0],[7,2.4,4],island);
+  const lampM=new THREE.MeshBasicMaterial({color:'#ffd860'});
+  [[-2,1.6,1],[0,2.1,1.5],[2.4,1.3,1.2],[1,2.4,.4]].forEach(p=>mk(new THREE.SphereGeometry(.28,10,8),lampM,p,[0,0,0],[1,1,1],island));
+  mk(new THREE.CylinderGeometry(.35,.5,3.2,10),mat(['#f7efe0','red']),[1,3.4,0],[0,0,0],[1,1,1],island);
+  mk(new THREE.SphereGeometry(.5,12,8),lampM,[1,5.2,0],[0,0,0],[1,1,1],island);
+  // birds in sky: two
   const birds=[]; const bm=new THREE.MeshBasicMaterial({color:'#2a1a4a',side:THREE.DoubleSide});
-  for(let i=0;i<3;i++){ const b=new THREE.Group(); const wL=new THREE.Group(), wR=new THREE.Group();
+  for(let i=0;i<2;i++){ const b=new THREE.Group(); const wL=new THREE.Group(), wR=new THREE.Group();
     mk(new THREE.PlaneGeometry(1.1,.18),bm,[-.55,0,0],[0,0,0],[1,1,1],wL); mk(new THREE.PlaneGeometry(1.1,.18),bm,[.55,0,0],[0,0,0],[1,1,1],wR);
-    b.add(wL,wR); b.userData={wL,wR,ph:i*1.7,x0:-18-i*5,y:9+i*2.2,z:-60+i*4}; sc.add(b); birds.push(b); }
-  // our boat: bow, gunwales, mast, sail
+    b.add(wL,wR); b.userData={wL,wR,ph:i*2.3,x0:-14-i*6,y:9+i*2.4,z:-60+i*4}; sc.add(b); birds.push(b); }
+  // our boat
   const me=new THREE.Group(); sc.add(me);
   const deckSh=new THREE.Shape(); deckSh.moveTo(-1.1,2.6); deckSh.lineTo(1.1,2.6); deckSh.quadraticCurveTo(1.15,-.5,0,-2.6); deckSh.quadraticCurveTo(-1.15,-.5,-1.1,2.6);
-  const deck=mk(new THREE.ShapeGeometry(deckSh),mat(['#b4652a','#8a4a1c','orange'],{ang:1.57,jit:.08,rep:[2,2],side:THREE.DoubleSide}),[0,.55,0],[Math.PI/2,0,0],[1,1,1],me);
-  const rail=new THREE.MeshLambertMaterial({color:'#6a2a1c'});
+  mk(new THREE.ShapeGeometry(deckSh),mat(['#b4652a','#8a4a1c','orange'],{ang:1.57,jit:.08,rep:[2,2],side:THREE.DoubleSide}),[0,.55,0],[Math.PI/2,0,0],[1,1,1],me);
   for(const sgn of [-1,1]){ const pts=[]; for(let i=0;i<=20;i++){ const t=i/20; const z=2.6-t*5.2; const x=sgn*(1.1*(1-t*t*.98)); pts.push(V(x,.72,z)); }
     mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.07,8),mat(['red','#8a2a1c','orange'],{len:20,w:8}),[0,0,0],[0,0,0],[1,1,1],me); }
-  mk(new THREE.CylinderGeometry(.035,.045,9,10),rail,[-1.05,4.9,.9],[0,0,0],[1,1,1],me);
-  const sailT=canvasTex(512,512,(g,W,H)=>{ R=rng(12); g.beginPath(); g.moveTo(10,500); g.lineTo(20,8); g.lineTo(500,500); g.closePath(); g.clip(); fillBase(g,'#f7efe0'); strokes(g,null,['#f7efe0','#ffd8b0','#ffb08a','#f2d235'],{n:500,len:50,w:16,ang:1.2}); });
-  const sail=mk(new THREE.PlaneGeometry(4.2,7.6),new THREE.MeshLambertMaterial({map:sailT,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),[-3.1,5.2,1.2],[0,1.45,0],[1,1,1],me);
+  const mastM=new THREE.MeshLambertMaterial({color:'#6a2a1c'});
+  mk(new THREE.CylinderGeometry(.05,.06,8,10),mastM,[-1.6,4.5,-2.5],[0,0,0],[1,1,1],me);
+  const sailG=new THREE.Group(); sailG.position.set(-1.6,1.1,-2.5); me.add(sailG);
+  const sailT=canvasTex(512,512,(g,W,H)=>{ R=rng(12); g.beginPath(); g.moveTo(14,500); g.lineTo(20,8); g.lineTo(470,500); g.closePath(); g.clip(); fillBase(g,'#f7efe0'); strokes(g,null,['#f7efe0','#ffe6cc','#ffd0b0'],{n:400,len:50,w:16,ang:1.2}); });
+  const sail=mk(new THREE.PlaneGeometry(3.4,6.4),new THREE.MeshLambertMaterial({map:sailT,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),[-1.7*0+1.6,3.25,0],[0,0,0],[1,1,1],sailG);
+  sailG.rotation.y=-2.79; tag(sail,'sail'); click.push(sail);
+  const onSail={}; [['star',[.75,2.3]],['bird',[1.5,1.25]],['moon',[.55,.75]]].forEach(([k,[x,y]])=>{ const m=mk(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:pieceTex(k),transparent:true,alphaTest:.4,side:THREE.DoubleSide}),[x,y,-.03],[0,Math.PI,0],[1,1,1],sailG); m.visible=false; onSail[k]=m; });
   const rope=new THREE.LineBasicMaterial({color:'#2a1a1a'});
-  me.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-1.05,9.2,.9),V(0,.75,-2.45)]),rope));
-  return {sc,click,start:{p:V(0,2.2,5),l:V(0,6,-80)},end:{p:V(0,1.25,1.9),l:V(0,9,-80)},o:{sun},
+  me.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-1.6,8.4,-2.5),V(0,.75,-2.45)]),rope));
+  // sun rope + handle
+  me.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-1.6,8.2,-2.5),V(.8,.95,.5)]),rope));
+  const handle=new THREE.Group(); handle.position.set(.8,.88,.5); handle.scale.setScalar(.55); me.add(handle);
+  mk(new THREE.CylinderGeometry(.07,.07,.42,10),new THREE.MeshLambertMaterial({color:'#e2412b'}),[0,0,0],[0,0,Math.PI/2],[1,1,1],handle);
+  mk(new THREE.SphereGeometry(.09,10,8),new THREE.MeshLambertMaterial({color:'#f2d235'}),[0,.12,0],[0,0,0],[1,1,1],handle);
+  tag(handle,'rope'); click.push(handle);
+  // reflections on the water (only some exist in the sky)
+  const reflSail=mk(new THREE.PlaneGeometry(3,5),new THREE.MeshBasicMaterial({map:decal(256,256,(g,W,H)=>{ g.beginPath(); g.moveTo(20,10); g.lineTo(30,246); g.lineTo(236,10); g.closePath(); g.fillStyle='rgba(247,239,224,.35)'; g.fill(); }),transparent:true,depthWrite:false}),[-3.3,-.36,-6.5],[-Math.PI/2,0,.2],[1,1,1],sc);
+  const refl={};
+  const rp=(k,pos,size,alpha,h)=>{ const m=mk(new THREE.PlaneGeometry(size,size*3.4),new THREE.MeshBasicMaterial({map:pieceTex(k,alpha),transparent:true,depthWrite:false,opacity:.9}),pos,[-Math.PI/2,0,0],[1,1,1],sc); tag(m,h); click.push(m); refl[k]=m; m.visible=false; };
+  rp('star',[-2.9,-.34,-5.8],2.4,1,'refl:star');
+  rp('bird',[3.0,-.34,-8.5],4.2,1,'refl:bird');
+  rp('moon',[-2.3,-.34,-10.5],3.2,1,'refl:moon');
+  const W={sc,click,start:{p:V(0,2.2,5),l:V(0,6,-80)},end:{p:V(0,1.25,1.9),l:V(0,9,-80)},
+    o:{sun,sunMat,domeA,domeB,skies,hemi,pathM,sea:wave.mesh.material,refl,onSail,sailG,island,me,handle},
+    sail:0,
     update(t){ wave(t); me.rotation.z=Math.sin(t*.7)*.025; me.rotation.x=Math.sin(t*.9+1)*.015; me.position.y=Math.sin(t*.9)*.06;
-      if(!this.t0) this.t0=t; sun.position.y=-.5-Math.min(6,(t-this.t0)*.05);
+      for(const k in refl){ refl[k].position.y=-.34+Math.sin(t*1.1+refl[k].position.x)*.03; refl[k].material.opacity=.88+Math.sin(t*1.7+refl[k].position.z)*.12; }
+      if(this.sail){ wave.mesh.material.map.offset.y+=.0025; }
       birds.forEach(b=>{ const u=b.userData; b.position.set(u.x0+((t*1.6+u.ph*10)%60),u.y+Math.sin(t*.6+u.ph)*.6,u.z); const fl=Math.sin(t*5+u.ph)*.5; u.wL.rotation.z=fl; u.wR.rotation.z=-fl; b.lookAt(camera.position); });
       roll=me.rotation.z*.6; }};
+  return W;
+}
+const PHASE=[
+  {name:'正午',sunY:20,sunC:'#fff2a0',sea:'#ffffff',hemi:['#fff4dc','#5a7ad0',1.9],path:.35},
+  {name:'日落',sunY:-.5,sunC:'#ff3a22',sea:'#ffffff',hemi:['#ffb070','#2a3a9a',1.6],path:1},
+  {name:'入夜',sunY:-8,sunC:'#ff6a5a',sea:'#8a86c8',hemi:['#6a5ab0','#1a1a4a',1.1],path:.1}
+];
+function applyPhase(ph,instant){
+  const o=worlds.sunset.o, P2=PHASE[ph]; const y0=o.sun.position.y, c0=o.sunMat.color.clone(), s0=o.sea.color.clone(), p0=o.pathM.opacity;
+  const cS=new THREE.Color(P2.sunC), cW=new THREE.Color(P2.sea);
+  o.hemi.color.set(P2.hemi[0]); o.hemi.groundColor.set(P2.hemi[1]); o.hemi.intensity=P2.hemi[2];
+  if(instant){ o.domeA.material.map=o.skies[ph]; o.domeA.material.needsUpdate=true; o.sun.position.y=P2.sunY; o.sunMat.color.copy(cS); o.sea.color.copy(cW); o.pathM.opacity=P2.path; return; }
+  o.domeB.material.map=o.skies[ph]; o.domeB.material.needsUpdate=true; o.domeB.material.opacity=0;
+  tween(1400,k=>{ o.domeB.material.opacity=k; o.sun.position.y=y0+(P2.sunY-y0)*k; o.sunMat.color.copy(c0).lerp(cS,k); o.sea.color.copy(s0).lerp(cW,k); o.pathM.opacity=p0+(P2.path-p0)*k; },()=>{ o.domeA.material.map=o.skies[ph]; o.domeA.material.needsUpdate=true; o.domeB.material.opacity=0; });
+}
+function sailAway(){
+  const o=worlds.sunset.o; busy=true; S.f.sailed=1;
+  say('三块剪纸贴满了帆。一阵风从画外吹来，帆鼓了起来，小船开始向前滑。');
+  tween(1600,k=>{ o.sailG.scale.x=1+.08*Math.sin(k*Math.PI); o.sailG.rotation.y=-2.79+.3*k; });
+  setTimeout(()=>{ S.f.phase=2; applyPhase(2); o.island.visible=true; worlds.sunset.sail=1;
+    const z0=-70; tween(6000,k=>{ o.island.position.z=z0+38*k; },null,easeOut);
+    setTimeout(()=>say('太阳沉进了海里。远处的小岛亮起了灯，灯塔在等你。'),1800);
+    setTimeout(()=>{ busy=false; finish(); },6500); },1700);
 }
 
 /* ============ camera & tweens ============ */
@@ -610,6 +671,7 @@ function jumpTo(key,msg){
 }
 const intro={hat:'你走进了画里。颜料的味道很重，她的绿脸转向你。',window:'海风从窗外吹进来，百叶窗吱呀作响。',still:'红色的房间，桌上摆着水果、水罐和一只木盒。',harbor:'你站在港口的石岸上，帆船在粉色的海面上摇晃。'};
 function leave(){
+  if(S.world==='sunset') return;
   if(zoomBoat){ unzoom(); return; }
   const key=S.world; skipPush(); busy=true; entering=true; fadeTo(key,true,300);
   setTimeout(()=>{
@@ -677,6 +739,23 @@ function act(h){
       if(sel==='key'){ f.box=1; drop('key'); say('钥匙一拧，木盒盖子弹开了。里面是一支黄铜望远镜。'); animBox(); }
       else say('一只上锁的木盒，锁孔很小。'); break;
     case 'harborSea': if(sel==='spy'){ zoomTo(ray.ray.at(30,V(0,0,0))); return; } say('粉色的海面，远处的帆船摇摇晃晃。'); break;
+    case 'rope':{
+      if(f.sailed) break;
+      f.phase=((f.phase??1)+1)%3; applyPhase(f.phase);
+      say(['你把绳子往上一拉，太阳升回了正午。天空变得明亮，海面像一面镜子。','你松开一点绳子，太阳落回地平线，霞光又铺满了天空。','你再松开绳子，太阳沉了下去。天黑了，星星一颗颗亮起来。'][f.phase]);
+      break; }
+    case 'refl':{
+      const k=arg; if(f['p_'+k]) break; f['p_'+k]=1; add(k);
+      say({star:'倒影里的帆上有一颗星星，可真正的帆上什么也没有。你把手伸进水里，捞起了一颗纸做的星星。',bird:'天上只有两只海鸟，倒影里却有三只。你把多出来的那只从水里捞了起来。',moon:'天上没有月亮，海面上却映着一弯月亮。你把它捞起来，是一片剪纸。'}[k]);
+      break; }
+    case 'sail':{
+      if(f.sailed) break;
+      if(sel&&PIECE[sel]){ f['s_'+sel]=1; drop(sel); const left=['star','bird','moon'].filter(k=>!f['s_'+k]).length;
+        if(!left){ ui(); sailAway(); return; }
+        say('你把剪纸贴到帆上。还差 '+left+' 块，帆才会有力气。'); }
+      else say(['star','bird','moon'].some(k=>f['s_'+k])?'帆上贴着剪纸，还缺几块。':'帆软软地垂着。上面隐约有三块淡淡的空白形状。');
+      break; }
+    case 'farBoat': say('远处一条深色的小船，船上好像坐着一个戴大帽子的人，正朝你挥手。'); break;
     case 'spy': f.spy=1; add('spy'); say('拿到望远镜。'); break;
     case 'boat':{
       const [c,n]=SAILS[+arg];
@@ -698,6 +777,10 @@ function sync(){
   const s=worlds.still.o; s.lid.rotation.x=f.box?-1.9:0; s.spy.visible=!!f.box&&!f.spy; s.spy.position.y=1.12;
   gallery.userData.knobs.forEach((k,i)=>k.material.color.set(P[CYCLE[S.code[i]]]));
   gallery.userData.door.rotation.y=f.door?-1.25:0;
+  const o=worlds.sunset.o, ph=f.phase??1;
+  for(const k of ['star','bird','moon']){ o.onSail[k].visible=!!f['s_'+k]; }
+  o.refl.star.visible=ph===0&&!f.p_star; o.refl.bird.visible=ph===1&&!f.p_bird; o.refl.moon.visible=ph===2&&!f.p_moon;
+  o.island.visible=!!f.sailed;
 }
 function hint(){
   const f=S.f; let h;
@@ -708,25 +791,37 @@ function hint(){
   else if(!f.spy) h='木盒里有一支望远镜，拿走它。';
   else if(S.seen.length<4) h='在《港口的帆》里选中望远镜，点击海面举起它，再拖动画面让十字线对准每一面帆。已看到 '+S.seen.length+'/4 个编号。';
   else if(!f.door) h='回到出口，按 1 到 4 的顺序把旋钮转成：绿、蓝、黄、红。';
-  else h='门开了，点击门离开。';
+  else if(S.world!=='sunset') h='门开了，点击门离开。';
+  else { const ph=f.phase??1;
+    if(!f.p_star||!f.p_bird||!f.p_moon){
+      const need=!f.p_star?0:!f.p_bird?1:2;
+      h=need!==ph?'船头那根红色的绳子能改变太阳的高度。试着把太阳拉到「'+PHASE[need].name+'」。':['看看左边海面上帆的倒影，和真正的帆比一比。','数一数天上的海鸟，再数一数海面倒影里的。','天上没有月亮，海面上呢？'][need]; }
+    else if(!f.sailed) h='选中剪纸，点击船帆，把三块都贴上去。';
+    else h='坐好，船正开向小岛。'; }
   say('提示：'+h);
 }
 function finish(){
-  const sec=Math.max(1,Math.round((S.tEnd||Date.now())-S.t0)/1000|0);
-  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。门的另一边不是楼梯，而是一片钴蓝色的海。你坐在小帆船上，看着红色的太阳慢慢沉下去。`;
+  const sec=Math.max(1,Math.round((Date.now()-S.t0)/1000));
+  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。贴满剪纸的帆把你带向亮灯的小岛。第二关完成，岛上还有什么，下回再说。`;
   S.done=true; ui();
 }
 function walkOut(){
-  busy=true; entering=true; S.tEnd=Date.now();
+  busy=true; entering=true;
   const d=V(); gallery.userData.door.getWorldPosition(d); d.add(V(0,0,1.6)); d.y=1.6;
   const from=camPos.clone(), look0=camLook.clone(), stop=from.clone().lerp(d,.8);
   tween(1300,k=>{ camPos.lerpVectors(from,stop,k); camLook.lerpVectors(look0,d.clone().add(V(4,0,0)),k); },null,easeIn);
   setTimeout(()=>{ PIMG.sunset=PIMG.sunset||sunsetImg(); fadeTo('sunset',true,500); },800);
-  setTimeout(()=>{ say('海风带着颜料的味道。太阳正落进海里。'); arrive('sunset'); if(pushTw){ tweens.splice(tweens.indexOf(pushTw),1); pushTw=null; } tween(6000,k=>{ const w=worlds.sunset; camPos.lerpVectors(w.start.p,w.end.p,k); camLook.lerpVectors(w.start.l,w.end.l,k); },null,easeOut); setTimeout(finish,4500); },1400);
+  setTimeout(()=>{ S.level=2; S.sel=null; if(S.f.phase==null) S.f.phase=1; applyPhase(S.f.phase,true);
+    say('第二关 · 日落之前。门后是一片钴蓝色的海，你坐在一条小帆船上。帆垂着，一点风也没有。船头有一根系着太阳的绳子。');
+    arrive('sunset'); if(pushTw){ tweens.splice(tweens.indexOf(pushTw),1); pushTw=null; }
+    tween(5000,k=>{ const w=worlds.sunset; camPos.lerpVectors(w.start.p,w.end.p,k); camLook.lerpVectors(w.start.l,w.end.l,k); },null,easeOut); },1400);
 }
 
 /* ============ UI ============ */
 const ICON={
+  star:`<svg viewBox="0 0 40 40"><polygon points="20,3 24.5,15 37,15 27,23 31,36 20,28 9,36 13,23 3,15 15.5,15" fill="${P.yellow}"/></svg>`,
+  bird:`<svg viewBox="0 0 40 40"><path d="M3 18 Q11 9 20 21 Q29 9 37 18 Q29 16 20 27 Q11 16 3 18Z" fill="#1d1f4a"/></svg>`,
+  moon:`<svg viewBox="0 0 40 40"><path d="M24 4 A16 16 0 1 0 24 36 A13 13 0 1 1 24 4Z" fill="#e9dcc0" stroke="#bba" stroke-width="1"/></svg>`,
   flower:`<svg viewBox="0 0 40 40"><path d="M20 24 L20 38" stroke="${P.green}" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${20+Math.cos(i*1.05)*7}" cy="${16+Math.sin(i*1.05)*7}" r="6" fill="${P.red}"/>`).join('')}<circle cx="20" cy="16" r="4" fill="${P.yellow}"/></svg>`,
   key:`<svg viewBox="0 0 40 40"><circle cx="12" cy="20" r="7" fill="none" stroke="#c99a1a" stroke-width="4"/><rect x="18" y="18" width="18" height="4" fill="#c99a1a"/><rect x="30" y="18" width="4" height="9" fill="#c99a1a"/></svg>`,
   spy:`<svg viewBox="0 0 40 40"><rect x="4" y="16" width="20" height="9" rx="2" fill="#c99a1a" transform="rotate(-20 20 20)"/><rect x="22" y="11" width="14" height="11" rx="2" fill="#a87a10" transform="rotate(-20 20 20)"/></svg>`
@@ -803,7 +898,7 @@ $('right').addEventListener('click',()=>turn(1));
 $('back').addEventListener('click',()=>{ if(!busy) leave(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('sheet').hidden=$('lock').hidden=true; return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
-function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; ui(); }
+function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; applyPhase(1,true); const so=worlds.sunset.o; so.sailG.scale.x=1; so.sailG.rotation.y=-2.79; so.island.position.z=-70; worlds.sunset.sail=0; ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
 $('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('四周很安静。墙上的画好像在呼吸。点击画作试试。'); ui(); });
 
@@ -833,6 +928,7 @@ function start(d){
   let saved=null; try{saved=JSON.parse(localStorage.getItem('fauve-escape'))}catch(e){}
   S=Object.assign(fresh(),(d&&d.f)?d:(saved||{}));
   if(S.world&&!worlds[S.world]) S.world=null;
+  applyPhase(S.f.phase??1,true); if(S.f.sailed){ worlds.sunset.sail=1; worlds.sunset.o.island.position.z=-32; }
   if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
   $('start').disabled=false; $('start').textContent='开始';
   resize(); ui(); requestAnimationFrame(loop);
