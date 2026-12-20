@@ -556,9 +556,9 @@ function scopeScan(dt){
   camLook.copy(camPos).add(scopeDir().multiplyScalar(20));
   worlds.harbor.o.boats.forEach((b,i)=>{
     const [c,n]=SAILS[i]; const q=b.userData.sail.localToWorld(V(-.35,-.45,0)).project(camera);
-    const on=q.z<1&&Math.hypot(q.x*camera.aspect,q.y)<.5;
+    const on=q.z<1&&Math.hypot(q.x*camera.aspect,q.y)<.55;
     dwell[i]=on?(dwell[i]||0)+dt:0;
-    if(dwell[i]>.4&&!said[i]){ said[i]=1;
+    if(dwell[i]>.3&&!said[i]){ said[i]=1;
       if(n){ if(!S.seen.includes(c)) S.seen.push(c); addNote('sail:'+c); say(CN[c]+'的帆上写着数字 '+n+'。已记进笔记本'+(S.seen.length===4?'，四个编号都找到了。':'（'+S.seen.length+'/4）。')); }
       else say(CN[c]+'的帆上什么也没写。');
       ui(); }
@@ -734,7 +734,7 @@ function loop(now){
   const L=camLook.clone(); if(!zoomBoat){ L.x+=mouse.x*.5*drift; L.y-=mouse.y*.35*drift; }
   camera.lookAt(L);
   if(S.world&&!reduce) worlds[S.world].update(t);
-  scopeScan(Math.min(.1,t-(loop.last||t))); loop.last=t;
+  scopeScan(Math.min(.3,t-(loop.last||t))); loop.last=t;
   postMat.uniforms.time.value=t; postMat.uniforms.rad.value=zoomBoat?2:(S.world?4:2);
   renderer.setRenderTarget(rt); renderer.render(scene(),camera);
   renderer.setRenderTarget(null); renderer.render(postScene,postCam);
@@ -750,7 +750,7 @@ function start(d){
 buildGallery();
 worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-window.__game={scopePan,act,S:()=>S,enter,leave,turn,worlds};
+window.__game={scopePan,act,scope:()=>[sYaw,sPitch],S:()=>S,enter,leave,turn,worlds};
 }
 </script>
 </body>
