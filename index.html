@@ -670,9 +670,9 @@ function buildSunset(){
     o:{rays,raysM,halo,haloM,glints,wakeM,bowM,skyD,dolphins,puddles,bottle,lh,coreM,doorPaint,beamPivot,stars,bw,shL,shR,wheatT,sun,sunMat,sunU,sunR,domeA,domeB,skyU,skyF,pathM,bare,bareM,glassM,flame,sailG,me,wave:wave.mesh.material},moving:0,
     update(t){ const dt=Math.min(.1,t-(this.lt??t)); this.lt=t; const sp=this.sp=(this.sp||0)+(((this.moving?1:0))-(this.sp||0))*Math.min(1,dt*.7);
       this.z=(this.z||0)+sp*dt*3.2; wave.z=this.z; wave.amp=1+sp*.8; wave(t); dolphTick(this,t);
-      me.rotation.z=Math.sin(t*.7)*(.025+.015*sp)-.03*sp-(this.turn||0)*.05; me.rotation.x=Math.sin(t*(.9+.5*sp)+1)*(.015+.03*sp); me.position.y=Math.sin(t*(.9+.5*sp))*(.06+.05*sp);
-      wave.mesh.material.map.offset.y+=sp*dt*.3; wakeM.opacity=sp*.75; bowM.opacity=sp*(.5+.3*Math.sin(t*4)); wakeT.offset.y-=sp*dt*.6;
-      sailG.scale.x=(this.sailX||1)+sp*(.05+.025*Math.sin(t*3.1)+.015*Math.sin(t*7.3));
+      this.ph=(this.ph||0)+dt*(.55+.25*sp); const ph=this.ph; me.rotation.z=Math.sin(ph)*(.012+.008*sp)-.02*sp-(this.turn||0)*.04; me.rotation.x=Math.sin(ph*1.3+1)*(.006+.01*sp); me.position.y=Math.sin(ph*1.3)*(.04+.03*sp);
+      wave.mesh.material.map.offset.y+=sp*dt*.3; wakeM.opacity=sp*.75; bowM.opacity=sp*(.55+.15*Math.sin(t*1.3)); wakeT.offset.y-=sp*dt*.6;
+      sailG.scale.x=(this.sailX||1)+sp*(.05+.02*Math.sin(t*1.1));
       { const f=S.f, glow=f.d_sky&&!f.evening?1:0; this.gl=(this.gl??glow)+(glow-(this.gl??glow))*Math.min(1,dt*.8); const gl=this.gl*Math.max(0,Math.min(1,(sun.position.y+6)/5.5));
         raysM.opacity=gl*(.28+.1*Math.sin(t*.8)+.05*Math.sin(t*2.3)); rays.rotation.z=Math.sin(t*.15)*.05; rays.scale.setScalar(1+.03*Math.sin(t*.5));
         const sl=f.d_sun&&!f.evening?Math.max(0,Math.min(1,(sun.position.y+6)/5.5)):0; haloM.opacity=sl*(.55+.15*Math.sin(t*1.7)); halo.scale.setScalar(1+.08*Math.sin(t*1.1)); halo.position.y=sun.position.y;
@@ -680,7 +680,7 @@ function buildSunset(){
         glints.forEach(g=>{ const u=g.userData; g.material.opacity=sl*Math.max(0,Math.sin(t*u.sp+u.ph))**3*.9; }); }
       if(S.f.lit) flame.intensity=2.2+Math.sin(t*9)*.3+Math.sin(t*13)*.2;
       birds.forEach(b=>{ const u=b.userData; b.position.set(u.x0+((t*1.6+u.ph*10)%60),u.y+Math.sin(t*.6+u.ph)*.6,u.z); const fl=Math.sin(t*5+u.ph)*.5; u.wL.rotation.z=fl; u.wR.rotation.z=-fl; b.lookAt(camera.position); });
-      roll=me.rotation.z*.6; }};
+      }};
 }
 function wheatField(g,W,H){
   R=rng(123); const hz=H*.58;
@@ -1279,10 +1279,10 @@ function loop(now){
   camP.lerp(camPos,a); camL.lerp(camLook,a);
   const m=1-Math.exp(-dt*3); mS.x+=(mouse.x-mS.x)*m; mS.y+=(mouse.y-mS.y)*m;
   const drift=reduce?0:1;
-  camera.position.copy(camP); if(S.world&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
+  camera.position.copy(camP); if(S.world&&S.world!=='sunset'&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
   const L=camL.clone();
   if(!zoomBoat){ const dir=camL.clone().sub(camP); const right=V(-dir.z,0,dir.x).normalize(); L.addScaledVector(right,mS.x*.45*drift); L.y-=mS.y*.3*drift; }
-  camera.lookAt(L); if(S.world==='sunset'){ camera.rotateZ(roll); camera.position.y+=worlds.sunset.o.me.position.y*.9; camera.position.x+=worlds.sunset.o.me.rotation.z*-.6; }
+  camera.lookAt(L); if(S.world==='sunset'){ const me=worlds.sunset.o.me; me.updateMatrixWorld(); camera.position.applyMatrix4(me.matrixWorld); camera.quaternion.premultiply(me.quaternion); }
   if(hoverEv){ canvas.style.cursor=(S.started&&!busy&&hit(hoverEv))?'pointer':'default'; hoverEv=null; }
   if(S.world&&!reduce) worlds[S.world].update(t);
   scopeScan(Math.min(.3,t-(loop.last||t))); loop.last=t;
