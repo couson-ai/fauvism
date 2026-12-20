@@ -306,12 +306,63 @@ const postMat=new THREE.ShaderMaterial({
   }`,
   depthTest:false,depthWrite:false
 });
+// impressionist post filter for the wheat field: layered short strokes that follow form, broken colour
+const impMat=new THREE.ShaderMaterial({
+  uniforms:{t:{value:rt.texture},res:{value:new THREE.Vector2(4,4)},time:{value:0},off:{value:new THREE.Vector2()},sc:{value:1}},
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`uniform sampler2D t;uniform vec2 res;uniform float time;uniform vec2 off;uniform float sc;varying vec2 vUv;
+  float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+  vec3 tx(vec2 uv){ return pow(max(texture2D(t,clamp(uv,0.,1.)).rgb,0.),vec3(1./2.2)); }
+  float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+  vec3 grade(vec3 c){
+    float l=lum(c);
+    c=mix(vec3(l),c,1.35);                                   // richer colour
+    c=mix(c,c*vec3(.78,.72,1.22)+vec3(.03,.02,.09),smoothstep(.45,.05,l)*.7);   // violet-blue shadows, never black
+    c=mix(c,c*vec3(1.08,1.0,.86),smoothstep(.45,.9,l)*.5);   // warm lights
+    return c;
+  }
+  vec4 layer(vec2 p,float cs,float lenK,float widK,float seed){
+    vec2 cid=floor(p/cs); float best=-1.; vec3 col=vec3(0); float m=0.;
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+      vec2 c=cid+vec2(float(i),float(j)); vec2 r=h2(c+seed); vec2 ctr=(c+r)*cs; vec2 uvC=(ctr-off)/res;
+      vec3 cc=tx(uvC); float l0=lum(cc);
+      float gx=lum(tx(uvC+vec2(2.5/res.x,0.)))-l0, gy=lum(tx(uvC+vec2(0.,2.5/res.y)))-l0;
+      float g=length(vec2(gx,gy));
+      float flow=sin(ctr.x*.011+ctr.y*.007+seed)*.9+sin(ctr.y*.019-ctr.x*.004)*.5;
+      float ang=mix(flow,atan(gy,gx)+1.5708,smoothstep(.01,.06,g))+(r.x-.5)*.5;
+      vec2 dir=vec2(cos(ang),sin(ang)); vec2 d=p-ctr;
+      float u=dot(d,dir)/(cs*lenK*(.75+r.y*.6)), v=dot(d,vec2(-dir.y,dir.x))/(cs*widK);
+      float e=u*u+v*v*(1.+.3*sin(u*6.+r.x*9.));
+      float mm=smoothstep(1.,.62,e);
+      float z=h1(c+seed*3.1);
+      if(mm>.02&&z>best){ best=z; m=mm;
+        vec3 k=cc*(.9+.2*h1(c+7.))+(vec3(h1(c+1.),h1(c+2.),h1(c+3.))-.5)*.09;          // broken colour
+        k*=.9+.12*sin(v*7.+r.y*20.);                                                    // bristles
+        col=k; }
+    }
+    return vec4(col,m);
+  }
+  void main(){
+    vec2 px=1./res; vec2 p=gl_FragCoord.xy+off;
+    vec3 base=(tx(vUv)+tx(vUv+px*vec2(3,1))+tx(vUv-px*vec2(3,1))+tx(vUv+px*vec2(-1,3))+tx(vUv+px*vec2(1,-3)))/5.;
+    vec3 col=base;
+    vec4 a=layer(p,13.*sc,1.25,.36,0.); col=mix(col,a.rgb,a.a);
+    vec4 b=layer(p,7.*sc,1.15,.34,11.); col=mix(col,b.rgb,b.a*.92);
+    vec4 c=layer(p,4.*sc,1.1,.34,23.); vec3 sh=tx(vUv); col=mix(col,c.rgb,c.a*smoothstep(.02,.12,abs(lum(sh)-lum(base)))*.85);
+    col=grade(col);
+    vec2 f=gl_FragCoord.xy; col+=(sin(f.x*1.7)*sin(f.y*1.7))*.014+(h1(floor(f/2.))-.5)*.03;
+    vec2 dd=vUv-.5; col*=1.-dot(dd,dd)*.4;
+    gl_FragColor=vec4(col,1.);
+  }`,
+  depthTest:false,depthWrite:false
+});
 const postScene=new THREE.Scene(); const postCam=new THREE.Camera();
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat));
+const postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat); postScene.add(postQuad);
 function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h) return;
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  const pr=renderer.getPixelRatio(); rt.setSize(Math.round(w*pr),Math.round(h*pr)); postMat.uniforms.res.value.set(w*pr,h*pr);
+  const pr=renderer.getPixelRatio(); rt.setSize(Math.round(w*pr),Math.round(h*pr)); postMat.uniforms.res.value.set(w*pr,h*pr); impMat.uniforms.res.value.set(w*pr,h*pr); impMat.uniforms.sc.value=Math.max(.8,h*pr/900);
 }
 const ro=new ResizeObserver(resize); ro.observe(canvas);
 
@@ -807,8 +858,8 @@ function openWindow(){
   const wp=o.bw.position.clone(), dir=V(0,1.2,2).sub(wp).normalize(), p0=camPos.clone(), p1=wp.clone().add(dir.multiplyScalar(3.2)), l0=camLook.clone();
   setTimeout(()=>tween(3200,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,wp,k); },null,easeIn),1200);
   setTimeout(()=>{ const f=$('fade'); f.style.backgroundImage='none'; f.style.backgroundColor='#0b1450'; fadeTo(null,true,600); },3700);
-  setTimeout(()=>{ arrive('wheat'); say('你跨过窗台，脚下是软软的麦田。夜风吹过，麦穗沙沙地响，头顶的星星一颗比一颗亮。'); },4350);
-  setTimeout(()=>{ if(S.world==='wheat'&&!S.done) finish(); },20000);
+  setTimeout(()=>{ WK.active=false; arrive('wheat'); say('你跨过窗台，脚下是软软的麦田。夜风吹过，麦穗沙沙地响。拖动画面看四周，用 WASD 或方向键走路，也可以直接点地面走过去。'); },4350);
+  setTimeout(()=>wheatWalkStart(),6300);
 }
 function applyL3(instant){
   const w=worlds.sunset, o=w.o, f=S.f;
@@ -836,8 +887,8 @@ function glowTex(rings){
 function buildWheat(){
   const sc=new THREE.Scene(); const click=[]; R=rng(404);
   sc.fog=new THREE.Fog('#1a2266',22,95);
-  sc.add(new THREE.HemisphereLight('#b0b8ff','#6a4a20',2.1));
-  const moonL=new THREE.DirectionalLight('#ffe7a0',1.1); moonL.position.set(-20,30,-30); sc.add(moonL);
+  sc.add(new THREE.HemisphereLight('#a8b0ff','#6a4ab0',1.6));
+  const moonL=new THREE.DirectionalLight('#ffe7a0',1.8); moonL.position.set(-20,30,-30); sc.add(moonL);
   const dir=(az,el,r)=>{ const a=az*Math.PI/180, e=el*Math.PI/180; return V(Math.sin(a)*Math.cos(e)*r,Math.sin(e)*r,-Math.cos(a)*Math.cos(e)*r); };
   // sky: deep cobalt painted in broad strokes, violet glow at the horizon
   const skyT=canvasTex(2048,1024,(g,W,H)=>{ const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#070c3a'); gr.addColorStop(.38,'#13226e'); gr.addColorStop(.5,'#3a3aa8'); gr.addColorStop(.56,'#6a3aa0'); gr.addColorStop(1,'#2a1a5a'); g.fillStyle=gr; g.fillRect(0,0,W,H);
@@ -865,8 +916,9 @@ function buildWheat(){
   [[-55,-85,40,9,16],[10,-95,46,6,14],[60,-80,34,8,14],[-90,-30,30,7,30],[90,-20,30,6,30]].forEach(([x,z,a,b,c])=>mk(new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),hillM,[x,-.5,z],[0,0,0],[a,b,c],sc));
   // the path to the farmhouse
   const pathT=canvasTex(128,512,(g,W,H)=>{ R=rng(42); fillBase(g,'#8a4a1c'); strokes(g,null,['#b4652a','#6a2a1c','#a0582a'],{n:300,len:30,w:10,ang:-1.5,jit:.3,wrap:true}); },[1,8]);
-  { const shp=new THREE.Shape(); shp.moveTo(-1.1,-2); shp.lineTo(1.1,-2); shp.lineTo(.6,40); shp.lineTo(-.6,40); shp.closePath();
-    const geo=new THREE.ShapeGeometry(shp); const uv=geo.attributes.uv, p=geo.attributes.position; for(let i=0;i<uv.count;i++) uv.setXY(i,(p.getX(i)+1.1)/2.2,(p.getY(i)+2)/42);
+  { const shp=new THREE.Shape(); const L=[],Rt=[]; for(let i=0;i<=24;i++){ const y=-2+i*(42/24), w=.95-.45*(i/24); L.push([-w+Math.sin(i*1.7)*.12,y]); Rt.push([w+Math.sin(i*2.3+1)*.12,y]); }
+    shp.moveTo(...L[0]); L.slice(1).forEach(q=>shp.lineTo(...q)); Rt.reverse().forEach(q=>shp.lineTo(...q)); shp.closePath();
+    const geo=new THREE.ShapeGeometry(shp); const uv=geo.attributes.uv, p=geo.attributes.position; for(let i=0;i<uv.count;i++) uv.setXY(i,(p.getX(i)+1.2)/2.4,(p.getY(i)+2)/42);
     mk(geo,new THREE.MeshLambertMaterial({map:pathT}),[0,.02,0],[-Math.PI/2,0,.233],[1,1,1],sc); }
   // wheat: instanced blades and heads that sway in the night wind
   const uT={value:0};
@@ -875,14 +927,14 @@ function buildWheat(){
       vec3 ip=vec3(instanceMatrix[3]); float h=max(position.y,0.); float wv=sin(uT*1.4+ip.x*.3+ip.z*.22)+.5*sin(uT*2.3+ip.z*.5);
       transformed.x+=wv*.09*h*h; transformed.z+=cos(uT*1.1+ip.x*.2)*.04*h*h;
       #endif`); }; return m; };
-  const bladeG=new THREE.PlaneGeometry(.07,1,1,4); bladeG.translate(0,.5,0);
-  const headG=new THREE.CylinderGeometry(.075,.03,.42,6); headG.translate(0,1.15,0);
-  const N=9000, blades=new THREE.InstancedMesh(bladeG,sway(new THREE.MeshLambertMaterial({side:THREE.DoubleSide,emissive:'#3a2a08'})),N), heads=new THREE.InstancedMesh(headG,sway(new THREE.MeshLambertMaterial({emissive:'#5a3a08'})),N);
+  const bladeG=new THREE.PlaneGeometry(.05,1,1,4); bladeG.translate(0,.5,0);
+  const headG=new THREE.SphereGeometry(.06,6,5); headG.scale(1,4.2,1); headG.translate(0,1.18,0);
+  const N=20000, blades=new THREE.InstancedMesh(bladeG,sway(new THREE.MeshLambertMaterial({side:THREE.DoubleSide,emissive:'#4a3008'})),N), heads=new THREE.InstancedMesh(headG,sway(new THREE.MeshLambertMaterial({emissive:'#8a5a0a'})),N);
   const dm=new THREE.Object3D(), col=new THREE.Color(); let n=0;
-  while(n<N){ const x=(R()-.5)*70, z=6-R()*62; if(Math.abs(x-(z*.233))<1.25&&z<2.5) continue; if(Math.hypot(x+7,z+30)<4.5) continue; if(Math.hypot(x-8,z+24)<2.2) continue; if(z>3.2&&Math.abs(x)<2.2) continue;
+  while(n<N){ const x=(R()-.5)*92, z=18-R()*78; if(Math.abs(x-(z*.233))<1.25&&z<2.5) continue; if(Math.hypot(x+7,z+30)<4.5) continue; if(Math.hypot(x-8,z+24)<2.2) continue; if(Math.hypot(x-10.5,z+7)<4) continue; if(Math.hypot(x-4.2,z+8)<1.5||Math.hypot(x-6.8,z+15.5)<1.5||Math.hypot(x+8.5,z+12)<1.5) continue; if(z>3.2&&Math.abs(x)<2.2) continue;
     const s=.6+R()*.35; dm.position.set(x,0,z); dm.rotation.set((R()-.5)*.2,R()*Math.PI,(R()-.5)*.2); dm.scale.set(1,s,1); dm.updateMatrix();
     blades.setMatrixAt(n,dm.matrix); heads.setMatrixAt(n,dm.matrix);
-    blades.setColorAt(n,col.set(['#e8b030','#f2c040','#d4a52a','#f0a020','#c88a20'][n%5])); heads.setColorAt(n,col.set(['#ffe066','#ffd25a','#ffb42a','#fff0a0'][n%4])); n++; }
+    blades.setColorAt(n,col.set(['#d89a2a','#e8b040','#c8862a','#b8a030'][n%4])); heads.setColorAt(n,col.set(['#ffd84a','#ffc23a','#ffb030','#ffe680','#ff9a2a'][n%5])); n++; }
   sc.add(blades,heads);
   // farmhouse with a lit window at the end of the path
   const house=new THREE.Group(); house.position.set(-7,0,-30); house.rotation.y=.5; sc.add(house);
@@ -906,11 +958,46 @@ function buildWheat(){
   // fireflies
   const flies=[]; for(let i=0;i<46;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dotT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#fff08a'})); const s=.18+R()*.18; sp.scale.set(s,s,1);
     sp.userData={x:(R()-.5)*26,z:2-R()*30,y:.8+R()*1.6,ph:R()*7,sp:.3+R()*.5}; sc.add(sp); flies.push(sp); }
-  return {sc,click,start:{p:V(0,1.75,6.4),l:V(0,2.2,-12)},end:{p:V(0,1.65,2.2),l:V(-1.2,3.2,-20)},o:{winM,big},
+  // --- impressionist extras ---
+  const obst=[{x:-7,z:-30,r:3.3},{x:8,z:-24,r:1.3}];
+  // poppies and cornflowers riding on the wheat
+  { const fg=new THREE.SphereGeometry(.07,6,4); fg.scale(1,.6,1); fg.translate(0,1,0);
+    const pop=new THREE.InstancedMesh(fg,sway(new THREE.MeshLambertMaterial({emissive:'#3a0a04'})),1800), cfl=new THREE.InstancedMesh(fg,sway(new THREE.MeshLambertMaterial({emissive:'#0a1440'})),900);
+    let a=0,b=0; while(a<1800||b<900){ const x=(R()-.5)*90, z=18-R()*78; if(Math.abs(x-(z*.233))<1.3&&z<2.5) continue; if(z>3.2&&Math.abs(x)<2.4) continue;
+      const s=.7+R()*.35; dm.position.set(x,0,z); dm.rotation.set(0,R()*6,0); dm.scale.set(1.1,s,1.1); dm.updateMatrix();
+      if(a<1800&&(R()<.7||b>=900)){ pop.setMatrixAt(a,dm.matrix); pop.setColorAt(a,col.set(['#ff3a22','#e2412b','#ff6a2a','#ff2a4a'][a%4])); a++; }
+      else { cfl.setMatrixAt(b,dm.matrix); cfl.setColorAt(b,col.set(['#3a5fd0','#5a7ae8','#6a5ac8'][b%3])); b++; } }
+    sc.add(pop,cfl); }
+  // haystacks
+  const hayM=mat(['#f2b040','#e88a20','#ffd25a','#c86a1c','#f2d235'],{len:24,w:9,ang:1.2,jit:.4});
+  [[4.2,-8,.0],[6.8,-15.5,.6],[-8.5,-12,1.1]].forEach(([x,z,r])=>{ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=r; sc.add(g);
+    mk(new THREE.CylinderGeometry(1.25,1.4,1.3,16),hayM,[0,.65,0],[0,0,0],[1,1,1],g); mk(new THREE.SphereGeometry(1.25,16,10,0,Math.PI*2,0,Math.PI/2),hayM,[0,1.3,0],[0,0,0],[1,.85,1],g);
+    tag(g,'haystack'); click.push(g); obst.push({x,z,r:1.7}); });
+  // a pond holding the stars
+  const pondT=canvasTex(512,512,(g,W,H)=>{ R=rng(77); fillBase(g,'#0b1450'); strokes(g,null,['#13226e','#1f3aa0','#2a49b8','#3a2a8a','#5a3aa0'],{n:700,len:40,w:12,ang:0,jit:.2});
+    for(let i=0;i<70;i++){ g.fillStyle=`rgba(255,240,180,${.4+R()*.6})`; g.fillRect(R()*W,R()*H,6+R()*12,2+R()*2); }
+    const gr=g.createRadialGradient(W*.35,H*.4,4,W*.35,H*.4,90); gr.addColorStop(0,'rgba(255,229,138,.9)'); gr.addColorStop(1,'rgba(255,229,138,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H); });
+  pondT.wrapS=pondT.wrapT=THREE.RepeatWrapping;
+  const pond=mk(new THREE.CircleGeometry(3.4,40),new THREE.MeshBasicMaterial({map:pondT}),[10.5,.03,-7],[-Math.PI/2,0,0],[1,.75,1],sc); tag(pond,'pond'); click.push(pond); obst.push({x:10.5,z:-7,r:3.6});
+  mk(new THREE.RingGeometry(3.3,3.8,40),mat(['#2a6a3a','#1a4a3a','#4a8a3a','#6a5ac8'],{len:14,w:8}),[10.5,.035,-7],[-Math.PI/2,0,0],[1,.75,1],sc);
+  // a row of poplars and far village lights
+  const popM=mat(['#0f4a4a','#1a6a5a','#13226e','#2a3a8a'],{len:18,w:8,ang:1.57,jit:.3});
+  for(let i=0;i<10;i++){ const x=14+i*3.6, z=-50-i*.8; mk(new THREE.CylinderGeometry(.12,.16,1.6,6),new THREE.MeshLambertMaterial({color:'#2a1a3a'}),[x,.8,z],[0,0,0],[1,1,1],sc); mk(new THREE.SphereGeometry(1,12,10),popM,[x,4.4,z],[0,0,0],[.9,3.6+R()*.8,.9],sc); }
+  const vil=[]; for(let i=0;i<14;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dotT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ffb050'})); sp.position.set(-46+R()*30,1.2+R()*2.5,-74-R()*10); const s=.9+R()*.8; sp.scale.set(s,s,1); sp.userData={ph:R()*7}; sc.add(sp); vil.push(sp); }
+  // a shooting star now and then
+  const shootT=canvasTex(256,32,(g,W,H)=>{ const gr=g.createLinearGradient(0,0,W,0); gr.addColorStop(0,'rgba(255,240,200,0)'); gr.addColorStop(1,'rgba(255,250,230,1)'); g.fillStyle=gr; g.beginPath(); g.moveTo(0,H/2); g.lineTo(W,H/2-5); g.lineTo(W,H/2+5); g.fill(); });
+  const shoot=new THREE.Sprite(new THREE.SpriteMaterial({map:shootT,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})); shoot.scale.set(16,2,1); sc.add(shoot);
+  // more fireflies close to where you walk
+  for(let i=0;i<60;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dotT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#fff08a'})); const s=.16+R()*.16; sp.scale.set(s,s,1);
+    sp.userData={x:(R()-.5)*40,z:8-R()*40,y:.7+R()*1.4,ph:R()*7,sp:.3+R()*.5}; sc.add(sp); flies.push(sp); }
+  return {sc,click,start:{p:V(0,1.75,6.4),l:V(0,2.2,-12)},end:{p:V(0,1.62,2.2),l:V(-1.4,3.0,-20)},o:{winM,big,obst,pondT},
     update(t){ uT.value=t; sky.rotation.y=t*.004;
       big.forEach(b=>{ const u=b.userData; const k=1+.12*Math.sin(t*u.sp+u.ph); b.scale.set(u.s*k,u.s*k,1); b.material.rotation=t*u.rot; });
       flies.forEach(f=>{ const u=f.userData; f.position.set(u.x+Math.sin(t*u.sp+u.ph)*1.2,u.y+Math.sin(t*u.sp*1.7+u.ph)*.35,u.z+Math.cos(t*u.sp*.8+u.ph)*1.2); f.material.opacity=.35+.65*Math.max(0,Math.sin(t*2.2+u.ph)); });
-      winM.color.setHSL(.12,1,.62+.05*Math.sin(t*3)); }};
+      winM.color.setHSL(.12,1,.62+.05*Math.sin(t*3)); pondT.offset.x=Math.sin(t*.3)*.02; pondT.offset.y=t*.004;
+      vil.forEach(v=>v.material.opacity=.6+.4*Math.sin(t*1.7+v.userData.ph));
+      { const c=t%11, k=c/1.1; if(c<1.1){ if(!this.sh||this.shC!==Math.floor(t/11)){ this.shC=Math.floor(t/11); const a=-40+((this.shC*53)%80); this.sh=[dir(a,48,70),dir(a+18,30,70)]; }
+          shoot.position.lerpVectors(this.sh[0],this.sh[1],k); shoot.material.opacity=Math.sin(k*Math.PI); shoot.material.rotation=-.5; } else shoot.material.opacity=0; } }};
 }
 const MIX={'red+yellow':'orange','blue+yellow':'green','blue+red':'violet'};
 const CNC={red:'红色',yellow:'黄色',blue:'蓝色',orange:'橙色',green:'绿色',violet:'紫色',mud:'脏兮兮的灰褐色'};
@@ -1111,7 +1198,10 @@ function act(h){
       if(sel!=='brush'){ say('灯芯是白的，从来没被画上过颜色。'); break; }
       if(S.brush!=='yellow'){ say(S.brush?'你用'+CNC[S.brush]+'涂灯芯，什么也没发生。灯芯要的是火的颜色。':'画笔是干的。'); break; }
       f.wick=1; S.brush=null; say('你把灯笼里借来的黄色涂上灯芯，一簇火苗跳了起来。'); checkLamp(); break;
-    case 'farmhouse': say('小路尽头有一座白墙红顶的农舍，窗里亮着灯。门口的花盆里，开着一朵小红花。'); break;
+    case 'farmhouse': if(Math.hypot(WK.pos.x+7,WK.pos.z+30)>9){ say('小路尽头有一座白墙红顶的农舍，窗里亮着灯。走近些看看。'); break; }
+      say('门口的花盆里开着一朵小红花，和展厅画里的一模一样。门没锁，屋里有人在等你。'); busy=true; setTimeout(()=>{ busy=false; finish(); },2200); break;
+    case 'haystack': say('一垛干草堆，向着月亮的一面是金黄的，背光的一面是紫色的。'); break;
+    case 'pond': say('小池塘把整片星空都装了进去，风一吹，星星就碎成一片金光。'); break;
     case 'wtree': say('一棵圆圆的树，叶子是深深的青绿色，像用一大笔颜料按上去的。'); break;
     case 'wwindow': say('你来时的那扇蓝窗还开着，窗里是紫色的海和灯塔的光。'); break;
     case 'rwindow': say('窗户推不开。玻璃外是一片很深的蓝，像夜里某个很远的地方。'); break;
@@ -1156,7 +1246,7 @@ function hint(){
     else if(!f.gotPal) h='桌上的调色盘也带上，调色要用。';
     else if(!f.gotMatch) h='桌上还有一盒火柴。';
     else h='点画架上那幅没画完的日落，走进去。'; }
-  else if(S.world==='wheat') h='四处看看。小路尽头的农舍亮着灯，那是下一关要去的地方。';
+  else if(S.world==='wheat') h='四处走走看看。最后沿着小路走到农舍跟前，点一下农舍。';
   else if(S.world==='tower'||(S.world==='sunset'&&f.evening)) h=l3hint();
   else if(S.world==='sunset'){
     if(!f.d_sea) h='选中画笔，点左边画好的海蘸蓝色，再点右边露着画布的海面。';
@@ -1183,7 +1273,7 @@ function l3hint(){
 }
 function finish(){
   const sec=Math.max(1,Math.round((Date.now()-S.t0)/1000));
-  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你穿过蓝色的窗户，站在一片星空下的麦田里。小路尽头的农舍亮着灯。第三关完成，农舍里的故事留到下一关。`;
+  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你穿过蓝色的窗户，站在一片星空下的麦田里。你沿着小路走到农舍门口，门口开着一朵小红花。第三关完成，农舍里的故事留到下一关。`;
   S.done=true; ui();
 }
 function walkOut(){
@@ -1328,6 +1418,26 @@ $('slots').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); i
   if(S.sel===i){ S.sel=null; say('放下了'+ITEMS[i].n+'。'); } else { S.sel=i; say(ITEMS[i].n+'：'+ITEMS[i].d+(i==='spy'&&S.world==='harbor'?' 点击海面或帆船，举起望远镜。':' 现在点击场景来使用它。')); } ui(); });
 
 const ray=new THREE.Raycaster(); const ndc=new THREE.Vector2();
+/* ============ walking in the wheat field ============ */
+const WK={yaw:0,pitch:.08,pos:V(0,0,2.2),target:null,keys:new Set(),drag:null,moved:0,bob:0,active:false};
+function wheatWalkStart(){ const w=worlds.wheat; WK.pos.set(w.end.p.x,0,w.end.p.z); const d=w.end.l.clone().sub(w.end.p); WK.yaw=Math.atan2(d.x,-d.z); WK.pitch=Math.atan2(d.y,Math.hypot(d.x,d.z)); WK.target=null; WK.active=true; }
+function wheatFree(p){ if(Math.hypot(p.x,p.z+10)>46) return false; if(p.z>4.4) return false; return worlds.wheat.o.obst.every(o=>Math.hypot(p.x-o.x,p.z-o.z)>o.r); }
+function wheatTick(dt){
+  if(S.world!=='wheat'||!WK.active||busy||pushTw||S.done) return;
+  const k=WK.keys; let fx=0,fz=0;
+  if(k.has('w')||k.has('arrowup')) fz+=1; if(k.has('s')||k.has('arrowdown')) fz-=1; if(k.has('a')) fx-=1; if(k.has('d')) fx+=1;
+  if(k.has('arrowleft')) WK.yaw-=dt*1.5; if(k.has('arrowright')) WK.yaw+=dt*1.5;
+  const fwd=V(Math.sin(WK.yaw),0,-Math.cos(WK.yaw)), rgt=V(Math.cos(WK.yaw),0,Math.sin(WK.yaw)); let mv=V();
+  if(fx||fz){ WK.target=null; mv.addScaledVector(fwd,fz).addScaledVector(rgt,fx).normalize().multiplyScalar(3.2*dt); }
+  else if(WK.target){ const d=WK.target.clone().sub(WK.pos); d.y=0; const L=d.length();
+    if(L<.2) WK.target=null; else { mv=d.clone().normalize().multiplyScalar(Math.min(L,2.8*dt)); let dy=Math.atan2(d.x,-d.z)-WK.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); WK.yaw+=dy*Math.min(1,dt*2.5); } }
+  const np=WK.pos.clone().add(mv); if(mv.lengthSq()>0){ if(wheatFree(np)) WK.pos.copy(np); else WK.target=null; }
+  const sp=mv.length()/Math.max(dt,1e-3); WK.bob+=sp*dt*2.2;
+  camPos.set(WK.pos.x,1.62+Math.sin(WK.bob)*.03*Math.min(1,sp/2),WK.pos.z);
+  camLook.set(WK.pos.x+Math.sin(WK.yaw)*Math.cos(WK.pitch)*10,1.62+Math.sin(WK.pitch)*10,WK.pos.z-Math.cos(WK.yaw)*Math.cos(WK.pitch)*10);
+}
+function wheatGround(e){ const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera);
+  const p=V(); return ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),0),p)?p:null; }
 function hit(e){
   const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);
@@ -1339,13 +1449,16 @@ canvas.addEventListener('click',e=>{
   if(!S.started||S.done||busy) return;
   if(skipPush()) return;
   if(zoomBoat) return;
+  if(S.world==='wheat'&&WK.moved>6) return;
   const h=hit(e); if(h) act(h);
+  else if(S.world==='wheat'&&WK.active){ const g=wheatGround(e); if(g&&wheatFree(g)) WK.target=g; }
 });
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{ if(zoomBoat){ drag={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); } });
-canvas.addEventListener('pointerup',()=>drag=null);
-canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('pointerdown',e=>{ if(S.world==='wheat'){ WK.drag={x:e.clientX,y:e.clientY}; WK.moved=0; canvas.setPointerCapture(e.pointerId); return; } if(zoomBoat){ drag={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointerup',()=>{ drag=null; WK.drag=null; });
+canvas.addEventListener('pointercancel',()=>{ drag=null; WK.drag=null; });
 canvas.addEventListener('pointermove',e=>{
+  if(S.world==='wheat'){ if(WK.drag&&WK.active&&!S.done){ const dx=e.clientX-WK.drag.x, dy=e.clientY-WK.drag.y; WK.moved+=Math.abs(dx)+Math.abs(dy); WK.yaw+=dx*.0045; WK.pitch=Math.max(-.45,Math.min(.75,WK.pitch-dy*.0035)); WK.drag={x:e.clientX,y:e.clientY}; } canvas.style.cursor=WK.drag?'grabbing':(hit(e)?'pointer':'grab'); return; }
   if(zoomBoat){ if(drag){ const r=canvas.getBoundingClientRect(); scopePan((e.clientX-drag.x)/r.width*1.6,(e.clientY-drag.y)/r.height*1.0); drag={x:e.clientX,y:e.clientY}; } canvas.style.cursor=drag?'grabbing':'grab'; return; }
   const r=canvas.getBoundingClientRect(); mouse.x=(e.clientX-r.left)/r.width-.5; mouse.y=(e.clientY-r.top)/r.height-.5;
   if(e.pointerType==='mouse') hoverEv={clientX:e.clientX,clientY:e.clientY};
@@ -1353,9 +1466,11 @@ canvas.addEventListener('pointermove',e=>{
 $('left').addEventListener('click',()=>turn(-1));
 $('right').addEventListener('click',()=>turn(1));
 $('back').addEventListener('click',()=>{ if(!busy) leave(); });
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('lock').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
+addEventListener('keyup',e=>WK.keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>WK.keys.clear());
+addEventListener('keydown',e=>{ if(S.world==='wheat'&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); WK.keys.add(e.key.toLowerCase()); return; } if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('lock').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
-function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
+function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
 $('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('四周很安静。墙上的画好像在呼吸。点击画作试试。'); ui(); });
 
@@ -1366,18 +1481,21 @@ function loop(now){
   for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const k=Math.min(1,(now-tw.t0)/tw.dur); tw.f(tw.e(k)); if(k>=1){ tweens.splice(i,1); tw.done&&tw.done(); } }
   const t=now/1000, dt=Math.min(.05,(t-(loop.prev||t))); loop.prev=t;
   if(!S.world&&!entering) lookFromYaw();
+  wheatTick(dt);
   const a=snap?1:1-Math.exp(-dt*14); snap=false;
   camP.lerp(camPos,a); camL.lerp(camLook,a);
   const m=1-Math.exp(-dt*3); mS.x+=(mouse.x-mS.x)*m; mS.y+=(mouse.y-mS.y)*m;
   const drift=reduce?0:1;
   camera.position.copy(camP); if(S.world&&S.world!=='sunset'&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
   const L=camL.clone();
-  if(!zoomBoat){ const dir=camL.clone().sub(camP); const right=V(-dir.z,0,dir.x).normalize(); L.addScaledVector(right,mS.x*.45*drift); L.y-=mS.y*.3*drift; }
+  if(!zoomBoat&&S.world!=='wheat'){ const dir=camL.clone().sub(camP); const right=V(-dir.z,0,dir.x).normalize(); L.addScaledVector(right,mS.x*.45*drift); L.y-=mS.y*.3*drift; }
   camera.lookAt(L); if(S.world==='sunset'){ const me=worlds.sunset.o.me; me.updateMatrixWorld(); camera.position.applyMatrix4(me.matrixWorld); camera.quaternion.premultiply(me.quaternion); }
   if(hoverEv){ canvas.style.cursor=(S.started&&!busy&&hit(hoverEv))?'pointer':'default'; hoverEv=null; }
   if(S.world&&!reduce) worlds[S.world].update(t);
   scopeScan(Math.min(.3,t-(loop.last||t))); loop.last=t;
   postMat.uniforms.time.value=t; postMat.uniforms.rad.value=zoomBoat?2:(S.world==='wheat'?3:(S.world?4:2));
+  postQuad.material=S.world==='wheat'?impMat:postMat;
+  if(S.world==='wheat'){ const d=V(); camera.getWorldDirection(d); const fpx=impMat.uniforms.res.value.y/(2*Math.tan(camera.fov*Math.PI/360)); impMat.uniforms.off.value.set(Math.atan2(d.x,-d.z)*fpx,Math.asin(Math.max(-1,Math.min(1,d.y)))*fpx); impMat.uniforms.time.value=t; }
   renderer.setRenderTarget(rt); renderer.render(scene(),camera);
   renderer.setRenderTarget(null); renderer.render(postScene,postCam);
 }
@@ -1390,7 +1508,8 @@ function start(d){
   applyPaint(true); applyL3(true); if(S.world==='tower') setFloor(S.f.floor||'room',true);
   if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
   $('start').disabled=false; $('start').textContent='开始';
-  if(S.f.windowOpen) finish();
+  if(S.world==='wheat') wheatWalkStart();
+  if(S.done) finish();
   if(S.world==='tower'&&S.f.wick&&!S.f.lightOn) setTimeout(()=>{ if(S.started) checkLamp(); },1200);
   resize(); ui(); requestAnimationFrame(loop);
 }
