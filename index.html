@@ -779,7 +779,9 @@ function setFloor(fl,instant){
   tween(2000,k=>{ const a=k*Math.PI*1.5*(up?1:-1), r=1.6+.8*Math.sin(k*Math.PI); camPos.lerpVectors(p0,F.p,k); camPos.x+=Math.sin(a)*Math.sin(k*Math.PI)*r; camPos.z+=(Math.cos(a)-1)*Math.sin(k*Math.PI)*r*.5;
     tmp.lerpVectors(l0,F.l,k); tmp.y+=(up?1.2:-1.2)*Math.sin(k*Math.PI); camLook.copy(tmp); },()=>{ busy=false; w.end=F; },ease);
 }
-function checkLamp(){ if(S.f.wick&&S.panes.every((c,i)=>c===PANE_ANS[i])&&!S.f.lightOn) setTimeout(lightOn,700); }
+// the dolphins jump in a loop, so any starting point of the loop counts
+function panesOK(){ return [0,1,2,3].some(r=>S.panes.every((c,i)=>c===PANE_ANS[(i+r)%4])); }
+function checkLamp(){ if(S.f.wick&&panesOK()&&!S.f.lightOn) setTimeout(lightOn,700); }
 function lightOn(){
   S.f.lightOn=1; busy=true; say('灯芯燃了起来，彩色透镜把光推向四面八方。'); ui();
   { const p0=camPos.clone(), l0=camLook.clone(); setTimeout(()=>tween(1600,k=>{ camPos.lerpVectors(p0,V(0,8.4,3.6),k); camLook.lerpVectors(l0,V(0,7.9,0),k); },null,easeIn),300); setTimeout(()=>nightFade(true,500),1400); }
@@ -1078,7 +1080,7 @@ function hint(){
   say('提示：'+h);
 }
 function l3hint(){
-  const f=S.f, ok=S.panes.every((c,i)=>c===PANE_ANS[i]);
+  const f=S.f, ok=panesOK();
   if(!f.splash) return '看着海面，记住海豚跳出水面的颜色顺序。';
   if(!f.bottle) return '海水冲上甲板一只漂流瓶，点它读便条。';
   if(!f.arrived) return '小船正朝灯塔开过去。';
@@ -1300,6 +1302,7 @@ function start(d){
   if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
   $('start').disabled=false; $('start').textContent='开始';
   if(S.f.windowOpen) finish();
+  if(S.world==='tower'&&S.f.wick&&!S.f.lightOn) setTimeout(()=>{ if(S.started) checkLamp(); },1200);
   resize(); ui(); requestAnimationFrame(loop);
 }
 buildGallery();
