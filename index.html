@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>闭馆之后 · 野兽派的调色盘</title>
 <meta name="claude:search" content="一个原创的 3D 点击解谜游戏：闭馆后的现代美术馆里，墙上挂着四幅野兽派风格的原创油画，点击画作镜头会推进画里，进入用油画笔触渲染的 3D 世界。在画中世界之间传递红花、钥匙和望远镜，读出帆上的编号，打开出口。第二关走进修复室里一幅没画完的日落，用画笔从画里的东西上蘸颜色、在调色盘上调色，把太阳、霞光和海补完。第三关小船开进紫色的傍晚，记下海豚跃出水面的颜色顺序，登上礁石上的灯塔，排好彩色透镜、借灯笼的火点亮灯芯，光束照亮海上一扇蓝色的窗，推开是麦田和星空。类似 Rusty Lake 一类的密室逃脱，画面受 Matisse 早期野兽派色彩启发。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","Archivo",system-ui,sans-serif;overflow-x:clip}
 header{max-width:1180px;margin:0 auto;padding:18px 16px 10px;display:flex;align-items:end;gap:16px;flex-wrap:wrap}
 h1{font:800 clamp(26px,4.4vw,44px)/1.05 "Archivo","Noto Sans SC",sans-serif;margin:0}
-h1 span{color:var(--red)}
+h1 span{color:var(--red)}h1 i{font-style:normal}#gl{touch-action:none}
 header p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .tools{margin-left:auto;display:flex;gap:8px}
 button{font:inherit;cursor:pointer}
@@ -38,11 +38,13 @@ main{max-width:1180px;margin:0 auto;padding:0 16px 24px}
 #scope::before{width:44px;height:2px;margin:-1px 0 0 -22px}#scope::after{width:2px;height:44px;margin:-22px 0 0 -1px}
 #cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,calc(100% - 120px));margin:0;padding:10px 16px;background:rgba(18,18,22,.84);color:#fff;border-left:5px solid var(--red);font-size:15px;line-height:1.5;transition:opacity .6s;pointer-events:none}
 #cap.up{bottom:66px}#cap.dim{opacity:0}#cap:empty{display:none}
+.helm{position:absolute;bottom:12px;display:flex;gap:8px}.helm[hidden]{display:none}#helmL{left:12px}#helmR{right:12px}.helm button{min-width:56px;height:52px;padding:0 12px;border:2px solid #fff;background:rgba(20,20,20,.72);color:#fff;font-weight:700;font-size:15px;touch-action:none}.helm button:hover,.helm button.on{background:var(--red)}
 #jump{position:absolute;right:10px;top:10px;display:flex;gap:6px}
 #jump button{width:52px;height:52px;border:2px solid #fff;padding:0;background:#222 center/cover no-repeat;opacity:.8}
 #jump button:hover,#jump button.on{opacity:1;border-color:var(--red)}
 #jump .home{background:#141414;color:#fff;font-size:12px;font-weight:700;opacity:1}
 .ov.dim{background:rgba(10,10,20,.55)}
+#dialSvg .ring{transition:transform .45s cubic-bezier(.3,1.4,.5,1);cursor:pointer}#dialSvg.solved{filter:drop-shadow(0 0 14px #ffd25a)}#dial .card{background:#1d1f4a;color:#fff6d0}
 .card .x{min-height:44px;padding:0 22px;border:2px solid #141414;background:#fff;color:#141414;font-weight:700}
 .card ul{text-align:left;margin:0 0 16px;padding-left:20px;font-size:15px}
 .card li{margin:4px 0}
@@ -73,7 +75,36 @@ main{max-width:1180px;margin:0 auto;padding:0 16px 24px}
 .conf{position:absolute;top:-60px;z-index:1;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(900px) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}#fade{transition:none}}
-@media(max-width:600px){#wrap{aspect-ratio:4/5}#cap{width:calc(100% - 24px);font-size:14px}#jump button{width:42px;height:42px}.nav{width:38px;height:56px;font-size:22px}.slot{width:54px;height:54px}}
+@media (max-width:760px),(max-height:520px){
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{width:100%;padding:6px 10px;gap:8px;align-items:center;flex-wrap:nowrap;flex:none}
+h1{font-size:18px;white-space:nowrap}header p,footer{display:none}
+.tools{gap:6px}.btn{min-height:36px;padding:0 10px;font-size:13px;border-width:1.5px;white-space:nowrap}
+main{width:100%;max-width:none;flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
+#wrap{flex:1;min-height:0;aspect-ratio:auto}
+#inv{flex:none;padding:6px 10px;flex-wrap:nowrap;overflow-x:auto}#inv h2{display:none}
+#slots{flex-wrap:nowrap;gap:8px}.slot{width:50px;height:50px;padding:4px;flex:none}
+#room{font-size:11px;padding:5px 7px;left:8px;top:8px}
+#cap{width:calc(100% - 16px);font-size:13px;line-height:1.45;padding:7px 11px;bottom:8px;border-left-width:4px}#cap.up{bottom:60px}
+#back{min-height:40px;padding:0 16px;bottom:8px;font-size:14px}
+#jump{right:6px;top:6px;gap:4px}#jump button{width:38px;height:38px}
+.nav{width:36px;height:56px;font-size:22px}
+.helm{bottom:8px;gap:6px}#helmL{left:8px}#helmR{right:8px}.helm button{min-width:48px;height:44px;padding:0 9px;font-size:13px}
+.ov{padding:8px}.card{max-height:100%;overflow:auto;padding:16px 16px 14px;max-width:min(560px,100%)}
+.card h2{font-size:20px}.card p,.card ul{font-size:14px;margin-bottom:10px}
+.kn{width:50px;height:50px;font-size:16px}.sw button{width:40px;height:40px}.knobs,.sw{gap:8px;margin:4px 0 10px}
+#dialSvg{width:min(300px,72vw,48dvh)!important}
+}
+@media (max-width:420px){h1 .sub,h1 span{display:none}}
+@media (max-height:520px) and (orientation:landscape){
+header{padding:4px 10px}h1{font-size:15px}.btn{min-height:32px}
+main{flex-direction:row}
+#inv{flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:6px;width:64px}
+#slots{flex-direction:column}
+#cap.up{bottom:58px}
+#inv .empty,#dial h2{display:none}#dialSvg{width:min(240px,60dvh)!important}
+}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
@@ -81,7 +112,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 <body>
 <header>
   <div>
-    <h1>闭馆之后 <span>·</span> 野兽派的调色盘</h1>
+    <h1>闭馆之后 <span>·</span> <i class="sub">野兽派的调色盘</i></h1>
     <p>四幅画，四个能走进去的世界。找到出口的颜色密码。</p>
   </div>
   <div class="tools">
@@ -100,8 +131,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
     <button class="nav" id="right" aria-label="向右转">›</button>
     <button id="back" hidden>离开画作</button>
     <div id="jump" hidden></div>
+    <div class="helm" id="helmL" hidden><button id="hl" aria-label="向左转舵">◀ 左舵</button><button id="hr" aria-label="向右转舵">右舵 ▶</button></div>
+    <div class="helm" id="helmR" hidden><button id="hd" aria-label="收帆减速">▼ 收帆</button><button id="hu" aria-label="扬帆加速">▲ 扬帆</button></div>
     <div id="cap"></div>
     <div class="ov dim" id="sheet" hidden><div class="card"><h2 id="sheetT"></h2><div id="sheetB"></div><button class="x" id="sheetX">知道了</button></div></div>
+    <div class="ov dim" id="dial" hidden><div class="card"><h2>门上的星盘</h2><p id="dialMsg"></p><svg id="dialSvg" viewBox="0 0 340 340" width="320" height="320" style="max-width:70vw;height:auto;touch-action:none"></svg><button class="x" id="dialX">离开</button></div></div>
     <div class="ov dim" id="lock" hidden><div class="card"><h2>出口密码</h2><p>先点一个旋钮，再选颜色。</p><div class="knobs" id="knobs"></div><div class="sw" id="sw"></div><button class="x" id="lockX">关闭</button></div></div>
     <div class="ov" id="intro">
       <div class="card">
@@ -139,11 +173,12 @@ const VIEWS = [
   {yaw:Math.PI, name:'展厅 · 南墙'},
   {yaw:Math.PI/2, name:'展厅 · 西墙'}
 ];
-const WNAME = {wheat:'窗外 · 麦田与星空',tower:'灯塔',restore:'修复室',sunset:'画中 · 没画完的日落',hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
+const WNAME = {cottage:'农舍',wheat:'窗外 · 麦田与星空',tower:'灯塔',restore:'修复室',sunset:'画中 · 没画完的日落',hat:'画中 · 戴大帽的女人',window:'画中 · 敞开的窗',still:'画中 · 静物与木盒',harbor:'画中 · 港口的帆'};
 const ITEMS = {
   brush:{n:'画笔',d:'笔尖还是湿的。在画里，它能从任何东西上蘸起颜色。'},
   palette:{n:'调色盘',d:'木头调色盘。两种颜色放上去就能调出新颜色。'},
   matches:{n:'火柴',d:'一盒火柴，还剩几根。'},
+  candle:{n:'蜡烛',d:'一支点着的白蜡烛，火苗是你画上去的。'},
   flower:{n:'红色天竺葵',d:'从窗外阳台摘下的花，颜色红得发烫。'},
   key:{n:'小钥匙',d:'黄铜小钥匙，上面刻着一只木盒。'},
   spy:{n:'望远镜',d:'黄铜单筒望远镜，适合看远处。'}
@@ -271,7 +306,7 @@ const canvas=$('gl');
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:false}); }
 catch(e){ $('start').textContent='你的浏览器不支持 WebGL'; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.25:1.5));
 const camera=new THREE.PerspectiveCamera(55,16/10,.05,200);
 const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType});
 const postMat=new THREE.ShaderMaterial({
@@ -359,6 +394,7 @@ const impMat=new THREE.ShaderMaterial({
 });
 const postScene=new THREE.Scene(); const postCam=new THREE.Camera();
 const postQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat); postScene.add(postQuad);
+function fitFov(f){ const a=camera.aspect, ref=1.25; if(a>=ref) return f; const v=2*Math.atan(Math.tan(f*Math.PI/360)*ref/a)*180/Math.PI; return Math.min(v,Math.max(f,86)); }
 function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h) return;
   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
@@ -675,6 +711,13 @@ function buildSunset(){
   mk(new THREE.CylinderGeometry(.09,.09,.32,12),glass,[0,0,0],[0,0,0],[1,1,1],bottle); mk(new THREE.CylinderGeometry(.035,.06,.14,10),glass,[0,.22,0],[0,0,0],[1,1,1],bottle);
   mk(new THREE.CylinderGeometry(.04,.04,.2,8),new THREE.MeshLambertMaterial({color:'#fffbe8'}),[0,0,0],[0,0,0],[1,1,1],bottle);
   bottle.visible=false; tag(bottle,'bottle'); click.push(bottle);
+  const dropT=canvasTex(64,64,(g,W,H)=>{ const gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(220,235,255,1)'); gr.addColorStop(.35,'rgba(74,112,224,.9)'); gr.addColorStop(1,'rgba(47,84,200,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); });
+  const spray=[]; for(let i=0;i<36;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dropT,transparent:true,depthWrite:false})); sp.visible=false; me.add(sp); spray.push(sp); }
+  const buoy=new THREE.Group(); sc.add(buoy); buoy.visible=false;
+  mk(new THREE.ConeGeometry(.45,1.1,12),new THREE.MeshLambertMaterial({color:'#e2412b'}),[0,.25,0],[0,0,0],[1,1,1],buoy);
+  mk(new THREE.CylinderGeometry(.5,.5,.22,12),new THREE.MeshLambertMaterial({color:'#f7efe0'}),[0,-.1,0],[0,0,0],[1,1,1],buoy);
+  const bGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:STAR_T||(STAR_T=glowTex(true)),color:'#ffd25a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); bGlow.position.y=1.05; bGlow.scale.set(2.4,2.4,1); buoy.add(bGlow);
+  tag(buoy,'buoy'); click.push(buoy);
   // lighthouse on a reef
   const lh=new THREE.Group(); lhPlace(lh,0); sc.add(lh);
   const rockM=mat(['#3a2a6a','#2a1a4a','#5a3aa0'],{len:30,w:12});
@@ -717,9 +760,11 @@ function buildSunset(){
   const shL=new THREE.Group(); shL.position.set(-2,0,.05); bw.add(shL); mk(new THREE.BoxGeometry(2,5,.08),shM,[1,0,0],[0,0,0],[1,1,1],shL);
   const shR=new THREE.Group(); shR.position.set(2,0,.05); bw.add(shR); mk(new THREE.BoxGeometry(2,5,.08),shM,[-1,0,0],[0,0,0],[1,1,1],shR);
   tag(bw,'blueWindow'); click.push(bw);
+  const farG=new THREE.Group(); const keep=new Set([me,lh,buoy,wave.mesh,...dolphins]);
+  sc.children.slice().forEach(c=>{ if(!keep.has(c)) farG.add(c); }); sc.add(farG);
   return {sc,click,start:{p:V(0,2.2,5),l:V(0,6,-80)},end:{p:V(0,1.25,1.9),l:V(0,9,-80)},
-    o:{rays,raysM,halo,haloM,glints,wakeM,bowM,skyD,dolphins,puddles,bottle,lh,coreM,doorPaint,beamPivot,stars,bw,shL,shR,wheatT,sun,sunMat,sunU,sunR,domeA,domeB,skyU,skyF,pathM,bare,bareM,glassM,flame,sailG,me,wave:wave.mesh.material},moving:0,
-    update(t){ const dt=Math.min(.1,t-(this.lt??t)); this.lt=t; const sp=this.sp=(this.sp||0)+(((this.moving?1:0))-(this.sp||0))*Math.min(1,dt*.7);
+    o:{farG,spray,buoy,bGlow,rays,raysM,halo,haloM,glints,wakeM,bowM,skyD,dolphins,puddles,bottle,lh,coreM,doorPaint,beamPivot,stars,bw,shL,shR,wheatT,sun,sunMat,sunU,sunR,domeA,domeB,skyU,skyF,pathM,bare,bareM,glassM,flame,sailG,me,wave:wave.mesh.material},moving:0,
+    update(t){ const dt=Math.min(.1,t-(this.lt??t)); this.lt=t; const sp=this.sp=(this.sp||0)+((+this.moving||0)-(this.sp||0))*Math.min(1,dt*.7);
       this.z=(this.z||0)+sp*dt*3.2; wave.z=this.z; wave.amp=1+sp*.8; wave(t); dolphTick(this,t);
       this.ph=(this.ph||0)+dt*(.55+.25*sp); const ph=this.ph; me.rotation.z=Math.sin(ph)*(.012+.008*sp)-.02*sp-(this.turn||0)*.04; me.rotation.x=Math.sin(ph*1.3+1)*(.006+.01*sp); me.position.y=Math.sin(ph*1.3)*(.04+.03*sp);
       wave.mesh.material.map.offset.y+=sp*dt*.3; wakeM.opacity=sp*.75; bowM.opacity=sp*(.55+.15*Math.sin(t*1.3)); wakeT.offset.y-=sp*dt*.6;
@@ -729,6 +774,7 @@ function buildSunset(){
         const sl=f.d_sun&&!f.evening?Math.max(0,Math.min(1,(sun.position.y+6)/5.5)):0; haloM.opacity=sl*(.55+.15*Math.sin(t*1.7)); halo.scale.setScalar(1+.08*Math.sin(t*1.1)); halo.position.y=sun.position.y;
         rays.position.y=sun.position.y; if(f.d_sun) sun.scale.set(1+.02*Math.sin(t*2),1-.03*Math.max(0,-sun.position.y-2)/4+.02*Math.sin(t*2.6),1);
         glints.forEach(g=>{ const u=g.userData; g.material.opacity=sl*Math.max(0,Math.sin(t*u.sp+u.ph))**3*.9; }); }
+      if(buoy.visible){ buoy.position.y=-.45+Math.sin(t*1.4)*.12; buoy.rotation.z=Math.sin(t*1.1)*.12; bGlow.material.opacity=.7+.3*Math.sin(t*3); }
       if(S.f.lit) flame.intensity=2.2+Math.sin(t*9)*.3+Math.sin(t*13)*.2;
       birds.forEach(b=>{ const u=b.userData; b.position.set(u.x0+((t*1.6+u.ph*10)%60),u.y+Math.sin(t*.6+u.ph)*.6,u.z); const fl=Math.sin(t*5+u.ph)*.5; u.wL.rotation.z=fl; u.wR.rotation.z=-fl; b.lookAt(camera.position); });
       }};
@@ -752,17 +798,57 @@ function dolphTick(w,t){
   o.dolphins.forEach((d,i)=>{ const u=d.userData; let k=-1; if(slot<SEQ.length&&SEQ[slot]===i) k=(tt-slot*slotT)/jump;
     if(k>=0&&k<=1){ d.visible=true; d.position.set(u.x+(k-.5)*3.4,-.7+Math.sin(k*Math.PI)*2.3,u.z); d.rotation.z=.9-1.8*k; }
     else { d.visible=false; } });
-  if(!S.f.splash&&(cycleN>0||tt>slotT+jump*.9)){ S.f.splash=1; addNote('dolph'); say('一只粉色海豚落回水里，溅起一大片海水。蓝色的颜料哗地泼上甲板，还冲上来一只漂流瓶。'); ui(); }
+  if(!S.f.splash&&(cycleN>0||tt>slotT+jump*.9)){ S.f.splash=1; addNote('dolph'); say('一只粉色海豚落回水里，溅起一大片海水。蓝色的颜料哗地泼上甲板，还冲上来一只漂流瓶。'); bottleFly(w); ui(); }
 }
 const LH_FAR={a:Math.atan2(-10,46),d:Math.hypot(10,46)}, LH_NEAR={a:Math.atan2(7,15),d:Math.hypot(7,15)};
 function lhPlace(lh,k){ const a=LH_FAR.a+(LH_NEAR.a-LH_FAR.a)*k, d=LH_FAR.d+(LH_NEAR.d-LH_FAR.d)*k;
   lh.position.set(Math.sin(a)*d,-.6,-Math.cos(a)*d); lh.rotation.y=-a; lh.scale.setScalar(.72+.28*k); }
-function approachReef(){
-  const w=worlds.sunset, o=w.o; busy=true; w.moving=1;
-  const l0=camLook.clone(), l1=V(5.6,3.6,-15), tmp=V();
-  say('小船转向左边小岛上那座黑着灯的灯塔，绕过礁石慢慢靠过去。天色越来越紫……');
-  tween(9000,k=>{ lhPlace(o.lh,k); tmp.copy(o.lh.position).add(V(-1.4*k,4.2-1.6*(1-k),0)); camLook.lerpVectors(l0,tmp,ease(Math.min(1,k*2.2))); w.turn=Math.sin(k*Math.PI); },()=>{ w.turn=0; tween(1800,k=>{ o.sailG.scale.y=1-.85*k; },null,ease); w.moving=0; S.f.arrived=1; w.end={p:V(0,1.25,1.9),l:l1}; busy=false;
-    say('船身轻轻一震，靠上了礁石。红帆慢慢落了下来。礁石上立着一座红白条纹的灯塔，灯是黑的。'); ui(); },easeOut);
+function bottleFly(w){
+  const o=w.o, b=o.bottle, p0=V(5.4,-.1,-7), p1=V(-.35,.66,-.35), l0=camLook.clone(); w.bfly=true; b.visible=true; b.position.copy(p0);
+  o.spray.forEach(sp=>{ const u=sp.userData, wet=Math.random()<.6; u.a=p0.clone().add(V((Math.random()-.5)*.8,0,(Math.random()-.5)*.8));
+    u.b=wet?V(-.6+Math.random()*1.8,.62,-2+Math.random()*2.6):V(1+Math.random()*4,-.6,-6+Math.random()*5); u.h=1.6+Math.random()*2.4; u.d=.15*Math.random(); u.T=.45+Math.random()*.4; u.s=.25+Math.random()*.35; sp.visible=true; sp.position.copy(u.a); });
+  o.puddles.forEach(m=>{ m.visible=true; m.scale.set(.01,.013,1); });
+  tween(1700,k=>{ camLook.lerpVectors(l0,V(1,.6,-6),ease(Math.min(1,k*1.6)));
+    o.spray.forEach(sp=>{ const u=sp.userData, q=Math.max(0,Math.min(1,(k-u.d)/u.T)); sp.position.lerpVectors(u.a,u.b,q); sp.position.y+=u.h*4*q*(1-q); const z=u.s*(q<1?1:0); sp.scale.set(z,z,1); sp.material.opacity=1-q*q; sp.visible=q<1; });
+    o.puddles.forEach((m,i)=>{ const q=Math.max(0,Math.min(1,(k-.45-i*.06)/.3)); m.scale.set(.01+q*.99,.013+q*1.287,1); });
+    const q=Math.min(1,k/.85); b.position.lerpVectors(p0,p1,q); b.position.y+=3.4*4*q*(1-q); b.rotation.set((1-q)*9,.6+(1-q)*3,Math.PI/2+(1-q)*6);
+  },()=>{ o.spray.forEach(sp=>sp.visible=false);
+    tween(700,k=>{ b.position.set(-.35+.3*k,.66+Math.abs(Math.sin(k*Math.PI*2))*.16*(1-k),-.35+.12*k); b.rotation.set(0,.6+1.1*k,Math.PI/2+Math.sin(k*Math.PI*2)*.25*(1-k)); },()=>{ w.bfly=false; if(!S.f.bottle) say('漂流瓶在甲板上弹了两下，滚到你脚边。瓶子里卷着一张纸条。'); ui(); },easeOut); },k=>k);
+}
+const SAIL={on:false,dock:false,x:0,z:0,h:0,thr:1,v:1,st:0,keys:new Set(),hold:{l:0,r:0}};
+const LH_SEA={x:-10,z:-46}, LH_ROT=-LH_NEAR.a, DOCK={x:-17,z:-31}, BUOY={x:-15.2,z:-35.5};
+function sailReset(){ Object.assign(SAIL,{on:false,dock:false,x:0,z:0,h:0,thr:1,v:1,st:0}); SAIL.keys.clear(); SAIL.hold.l=SAIL.hold.r=0; }
+function sailApply(){ const o=worlds.sunset.o, c=Math.cos(SAIL.h), s=Math.sin(SAIL.h);
+  o.farG.rotation.y=-SAIL.h;
+  const rel=(px,pz)=>{ const dx=px-SAIL.x, dz=pz-SAIL.z; return [dx*c-dz*s, dx*s+dz*c, Math.hypot(dx,dz)]; };
+  const [lx,lz,d]=rel(LH_SEA.x,LH_SEA.z); o.lh.position.set(lx,-.6,lz); o.lh.rotation.y=LH_ROT-SAIL.h; o.lh.scale.setScalar(.72+.28*Math.max(0,Math.min(1,(47.07-d)/(47.07-16.55))));
+  const [bx,bz]=rel(BUOY.x,BUOY.z); o.buoy.position.x=bx; o.buoy.position.z=bz; }
+function startSail(instant){
+  const w=worlds.sunset, o=w.o; SAIL.on=true; SAIL.dock=false; w.moving=SAIL.thr; o.buoy.visible=true; sailApply();
+  const l0=camLook.clone(), l1=V(0,2.6,-30); if(instant){ camLook.copy(l1); w.end={p:V(0,1.25,1.9),l:l1}; } else tween(1400,k=>camLook.lerpVectors(l0,l1,k));
+  say('便条指向左前方小岛上那座黑着灯的灯塔。现在由你掌舵：←/→ 或 A/D（也可以按左下角的舵）转向，↑/↓ 调帆，把船开到灯塔门前那盏小浮标旁边。'); ui(); }
+function sailTick(dt){
+  if(!SAIL.on||SAIL.dock||S.world!=='sunset') return;
+  const w=worlds.sunset, k=SAIL.keys, paused=!$('sheet').hidden||!S.started||S.done;
+  const steer=paused?0:((k.has('arrowleft')||k.has('a')||SAIL.hold.l)?1:0)-((k.has('arrowright')||k.has('d')||SAIL.hold.r)?1:0);
+  SAIL.st+=(steer-SAIL.st)*Math.min(1,dt*2.5); SAIL.v+=(SAIL.thr-SAIL.v)*Math.min(1,dt*.6);
+  SAIL.h+=SAIL.st*dt*.42*(.35+SAIL.v); SAIL.h=Math.atan2(Math.sin(SAIL.h),Math.cos(SAIL.h));
+  SAIL.x-=Math.sin(SAIL.h)*SAIL.v*dt*4.2; SAIL.z-=Math.cos(SAIL.h)*SAIL.v*dt*4.2;
+  { const dx=SAIL.x-LH_SEA.x, dz=SAIL.z-LH_SEA.z, d=Math.hypot(dx,dz); if(d<8){ SAIL.x=LH_SEA.x+dx/d*8; SAIL.z=LH_SEA.z+dz/d*8; if(!SAIL.warn){ SAIL.warn=1; say('小心礁石！灯塔的门在朝向浮标的那一边。'); setTimeout(()=>SAIL.warn=0,4000); } }
+    if(d>85){ SAIL.x=LH_SEA.x+dx/d*85; SAIL.z=LH_SEA.z+dz/d*85; if(!SAIL.warn){ SAIL.warn=1; say('再往外就出画框了。掉头朝灯塔开吧。'); setTimeout(()=>SAIL.warn=0,4000); } } }
+  w.moving=SAIL.thr; w.turn=SAIL.st*.8; w.sailX=1+.06*(SAIL.v-.5);
+  camLook.set(-SAIL.st*5,2.6,-30); sailApply();
+  if(Math.hypot(SAIL.x-DOCK.x,SAIL.z-DOCK.z)<7.5) dockBoat();
+}
+function setThr(d){ if(!SAIL.on||SAIL.dock) return; const v=Math.max(0,Math.min(1,Math.round((SAIL.thr+d*.5)*2)/2)); if(v===SAIL.thr) return; SAIL.thr=v; say(v===0?'你把帆收了起来，小船慢慢停住。':v===.5?'帆收起一半，船慢了下来。':'红帆鼓满了风，小船加速向前。'); ui(); }
+function dockBoat(){
+  const w=worlds.sunset, o=w.o; SAIL.dock=true; busy=true; ui();
+  const x0=SAIL.x, z0=SAIL.z, h0=SAIL.h, v0=SAIL.v, l0=camLook.clone(), l1=V(5.6,3.6,-15);
+  say('浮标的灯一闪一闪。你把舵慢慢回正，小船贴着礁石滑了过去……');
+  tween(4200,k=>{ SAIL.x=x0+(DOCK.x-x0)*k; SAIL.z=z0+(DOCK.z-z0)*k; SAIL.h=h0*(1-k); SAIL.v=v0*(1-k); w.moving=SAIL.v; w.turn=Math.sin(k*Math.PI)*.5*Math.sign(-h0||1); sailApply(); camLook.lerpVectors(l0,l1,k); },()=>{
+    w.turn=0; SAIL.on=false; o.farG.rotation.y=0; lhPlace(o.lh,1); o.buoy.visible=false;
+    tween(1800,k=>{ o.sailG.scale.y=1-.85*k; },null,ease); w.moving=0; S.f.arrived=1; w.end={p:V(0,1.25,1.9),l:l1}; busy=false;
+    say('船身轻轻一震，靠上了礁石。红帆慢慢落了下来。礁石上立着一座红白条纹的灯塔，灯是黑的。'); ui(); },ease);
 }
 function buildTower(){
   const sc=new THREE.Scene(); const click=[];
@@ -790,8 +876,12 @@ function buildTower(){
   tag(log,'logbook'); click.push(log);
   const rack=new THREE.Group(); rack.position.set(-.1,1.5,-.32); desk.add(rack);
   mk(new THREE.BoxGeometry(1.2,.04,.18),wood,[0,0,0],[0,0,0],[1,1,1],rack); mk(new THREE.BoxGeometry(1.2,.04,.18),wood,[0,.4,0],[0,0,0],[1,1,1],rack);
-  for(let i=0;i<5;i++) mk(new THREE.CylinderGeometry(.05,.05,.14,10),new THREE.MeshLambertMaterial({color:'#cfc6b4',transparent:true,opacity:.6}),[-.45+i*.22,.09,0],[0,0,0],[1,1,1],rack);
-  tag(rack,'rack'); click.push(rack);
+  const cands=[0,1,2,3,4].map(i=>{ const c=new THREE.Group(); c.position.set(-.44+i*.22,.02,0); rack.add(c);
+    mk(new THREE.CylinderGeometry(.05,.055,.26,12),new THREE.MeshLambertMaterial({color:'#f4ecd8'}),[0,.13,0],[0,0,0],[1,1,1],c);
+    mk(new THREE.CylinderGeometry(.006,.006,.05,4),new THREE.MeshLambertMaterial({color:'#2a1a1a'}),[0,.285,0],[0,0,0],[1,1,1],c);
+    const fl=mk(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:'#ffd25a'}),[0,.33,0],[0,0,0],[1,1.8,1],c); fl.visible=false;
+    tag(c,'candle:'+i); click.push(c); c.userData.fl=fl; return c; });
+  const candL=new THREE.PointLight('#ffb050',0,4,1.6); candL.position.set(-.1,1.9,0); desk.add(candL);
   // spiral stairs
   const stairs=new THREE.Group(); sc.add(stairs);
   for(let i=0;i<14;i++){ const a=.5+i*.32; mk(new THREE.BoxGeometry(1.1,.08,.42),wood,[Math.sin(a)*2.6,.3+i*.42,-Math.cos(a)*2.6],[0,-a,0],[1,1,1],stairs); }
@@ -818,7 +908,7 @@ function buildTower(){
   mk(new THREE.BoxGeometry(.06,.9,.06),new THREE.MeshLambertMaterial({color:'#1d1f4a'}),[-2.0,6.5,1.1],[0,0,0],[1,1,1],down);
   tag(down,'stairsDown'); click.push(down);
   const FLOORS={room:{p:V(.4,1.6,1.6),l:V(-.3,1.6,-3)},lamp:{p:V(0,7.75,2.3),l:V(0,7.2,0)}};
-  return {sc,click,start:{p:V(0,1.7,3),l:V(-.3,1.6,-3)},end:FLOORS.room,FLOORS,o:{panes,wickM,flame,flameL},update(t){ if(S.f.wick){ flame.scale.y=1+Math.sin(t*12)*.12; flameL.intensity=3+Math.sin(t*9)*.4; } }};
+  return {sc,click,start:{p:V(0,1.7,3),l:V(-.3,1.6,-3)},end:FLOORS.room,FLOORS,o:{panes,wickM,flame,flameL,cands,candL},update(t){ if(S.f.wick){ flame.scale.y=1+Math.sin(t*12)*.12; flameL.intensity=3+Math.sin(t*9)*.4; } }};
 }
 const PANE=['white','teal','pink','yellow'], PANEC={white:'#ffffff',teal:'#3bb3a8',pink:'#f08fb0',yellow:'#f2d235'}, PANE_ANS=[1,2,3,2];
 const PANECN={white:'透明',teal:'青绿',pink:'粉色',yellow:'黄色'};
@@ -865,12 +955,13 @@ function applyL3(instant){
   const w=worlds.sunset, o=w.o, f=S.f;
   w.dolph=!!f.evening&&!f.arrived;
   o.puddles.forEach(m=>m.visible=!!f.splash); o.bottle.visible=!!f.splash&&!f.bottle;
-  if(instant){ lhPlace(o.lh,f.arrived?1:0); o.sailG.scale.y=f.arrived?.15:1; w.moving=f.evening&&!f.arrived?1:0; w.turn=0; w.sailX=1; o.sailG.rotation.y=f.finished?-2.49:-2.79; if(!f.evening){ o.domeB.material.map=o.skyF; o.domeB.material.needsUpdate=true; } } if(instant&&f.arrived){ w.end={p:V(0,1.25,1.9),l:f.beam?o.bw.position.clone():V(5.6,3.6,-15)}; }
+  if(instant){ o.farG.rotation.y=0; o.buoy.visible=false; o.spray.forEach(sp=>sp.visible=false); w.bfly=false; o.bottle.position.set(-.35,.66,-.35); o.bottle.rotation.set(0,.6,Math.PI/2); o.puddles.forEach(m=>m.scale.set(1,1.3,1)); lhPlace(o.lh,f.arrived?1:0); o.sailG.scale.y=f.arrived?.15:1; w.moving=f.evening&&!f.arrived?1:0; w.turn=0; w.sailX=1; o.sailG.rotation.y=f.finished?-2.49:-2.79; if(!f.evening){ o.domeB.material.map=o.skyF; o.domeB.material.needsUpdate=true; } } if(instant&&f.arrived){ w.end={p:V(0,1.25,1.9),l:f.beam?o.bw.position.clone():V(5.6,3.6,-15)}; }
   o.doorPaint.visible=!f.doorClean;
   o.coreM.color.set(f.lightOn?'#fff2a0':'#8a8478');
   if(instant||!busy){ o.beamPivot.visible=!!f.beam; o.bw.visible=!!f.beam; if(f.beam){ o.bw.scale.setScalar(1); o.stars.forEach(g=>{ g.userData.sm.opacity=1; g.userData.lmM.opacity=.85; }); const tmp=o.beamPivot.clone(false); o.lh.add(tmp); tmp.lookAt(o.bw.position); o.beamPivot.quaternion.copy(tmp.quaternion); o.lh.remove(tmp); } }
   if(instant&&!f.lightOn) o.stars.forEach(g=>{ g.userData.sm.opacity=0; g.userData.lmM.opacity=0; });
   if(instant){ o.shL.rotation.y=f.windowOpen?-1.9:0; o.shR.rotation.y=f.windowOpen?1.9:0; }
+  { const t=worlds.tower.o, n=[0,1,2,3,4].filter(i=>(f.cand||0)>>i&1).length; t.cands.forEach((c,i)=>{ c.userData.fl.visible=!!((f.cand||0)>>i&1); c.visible=!(f.gotCandle&&i===2); }); t.candL.intensity=n*.8; }
   const t=worlds.tower.o; t.panes.forEach((g,i)=>g.userData.m.color.set(PANEC[PANE[S.panes[i]]])); t.wickM.color.set(f.wick?'#ffcc55':'#efe6d2'); t.flame.visible=!!f.wick; if(!f.wick) t.flameL.intensity=0;
 }
 function enterTower(){ busy=true; const o=worlds.sunset.o, d=V(0,1.75,1.6).applyMatrix4(o.lh.matrixWorld), p0=camPos.clone(), l0=camLook.clone(), p1=d.clone().add(V(0,0,1.2).applyAxisAngle(V(0,1,0),o.lh.rotation.y));
@@ -940,7 +1031,9 @@ function buildWheat(){
   const house=new THREE.Group(); house.position.set(-7,0,-30); house.rotation.y=.5; sc.add(house);
   mk(new THREE.BoxGeometry(4,2.6,3),mat(['#efe6d2','#f4ead2','#d8cfb8'],{len:20,w:8}),[0,1.3,0],[0,0,0],[1,1,1],house);
   mk(new THREE.ConeGeometry(3.3,1.8,4),mat(['#e2412b','#c8321e','#ff5a3a'],{len:20,w:8}),[0,3.5,0],[0,Math.PI/4,0],[1.05,1,.8],house);
-  const winM=new THREE.MeshBasicMaterial({color:'#ffd25a'}); mk(new THREE.PlaneGeometry(.8,.8),winM,[-.9,1.5,1.51],[0,0,0],[1,1,1],house); mk(new THREE.PlaneGeometry(.7,1.4),new THREE.MeshBasicMaterial({color:'#2a49b8'}),[.8,.7,1.51],[0,0,0],[1,1,1],house);
+  const winM=new THREE.MeshBasicMaterial({color:'#ffd25a'}); mk(new THREE.PlaneGeometry(.8,.8),winM,[-.9,1.5,1.51],[0,0,0],[1,1,1],house); const door=new THREE.Group(); door.position.set(.45,0,1.52); house.add(door); mk(new THREE.PlaneGeometry(.7,1.4),new THREE.MeshBasicMaterial({color:'#2a49b8',side:THREE.DoubleSide}),[.35,.7,0],[0,0,0],[1,1,1],door);
+  mk(new THREE.CircleGeometry(.16,20),new THREE.MeshBasicMaterial({color:'#d4a52a'}),[.35,.95,.01],[0,0,0],[1,1,1],door);
+  house.updateMatrixWorld(); const doorPt=V(.8,1.2,1.52).applyMatrix4(house.matrixWorld);
   mk(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:'#e2412b'}),[1.4,.45,1.7],[0,0,0],[1,1,1],house); mk(new THREE.CylinderGeometry(.14,.1,.25,8),new THREE.MeshLambertMaterial({color:'#b4652a'}),[1.4,.18,1.7],[0,0,0],[1,1,1],house);
   const hl=new THREE.PointLight('#ffb050',6,14,1.6); hl.position.set(-.9,1.5,2.6); house.add(hl);
   tag(house,'farmhouse'); click.push(house);
@@ -990,7 +1083,7 @@ function buildWheat(){
   // more fireflies close to where you walk
   for(let i=0;i<60;i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dotT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#fff08a'})); const s=.16+R()*.16; sp.scale.set(s,s,1);
     sp.userData={x:(R()-.5)*40,z:8-R()*40,y:.7+R()*1.4,ph:R()*7,sp:.3+R()*.5}; sc.add(sp); flies.push(sp); }
-  return {sc,click,start:{p:V(0,1.75,6.4),l:V(0,2.2,-12)},end:{p:V(0,1.62,2.2),l:V(-1.4,3.0,-20)},o:{winM,big,obst,pondT},
+  return {sc,click,start:{p:V(0,1.75,6.4),l:V(0,2.2,-12)},end:{p:V(0,1.62,2.2),l:V(-1.4,3.0,-20)},o:{winM,big,obst,pondT,door,doorPt},
     update(t){ uT.value=t; sky.rotation.y=t*.004;
       big.forEach(b=>{ const u=b.userData; const k=1+.12*Math.sin(t*u.sp+u.ph); b.scale.set(u.s*k,u.s*k,1); b.material.rotation=t*u.rot; });
       flies.forEach(f=>{ const u=f.userData; f.position.set(u.x+Math.sin(t*u.sp+u.ph)*1.2,u.y+Math.sin(t*u.sp*1.7+u.ph)*.35,u.z+Math.cos(t*u.sp*.8+u.ph)*1.2); f.material.opacity=.35+.65*Math.max(0,Math.sin(t*2.2+u.ph)); });
@@ -999,12 +1092,101 @@ function buildWheat(){
       { const c=t%11, k=c/1.1; if(c<1.1){ if(!this.sh||this.shC!==Math.floor(t/11)){ this.shC=Math.floor(t/11); const a=-40+((this.shC*53)%80); this.sh=[dir(a,48,70),dir(a+18,30,70)]; }
           shoot.position.lerpVectors(this.sh[0],this.sh[1],k); shoot.material.opacity=Math.sin(k*Math.PI); shoot.material.rotation=-.5; } else shoot.material.opacity=0; } }};
 }
+/* ============ star-dial lock on the farmhouse door ============ */
+const DIAL={rings:[[0,55],[55,93],[93,128],[128,162]],start:[0,3,6,2],rot:[0,3,6,2]};
+function buildDial(){
+  const cx=170, cy=170; R=rng(808); const dec=[]; for(let i=0;i<22;i++){ const a=R()*6.283, r=20+R()*140; dec.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r,1+R()*1.6]); }
+  const star=(x,y,r)=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.42:r; d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1); } return d+'Z'; };
+  const ears=[...Array(7)].map((_,i)=>{ const t=.55+i*.07, x=cx-125+165*t, y=cy+115-175*t; return `<ellipse cx="${(x-9).toFixed(1)}" cy="${(y-3).toFixed(1)}" rx="9" ry="4" transform="rotate(-20 ${(x-9).toFixed(1)} ${(y-3).toFixed(1)})" fill="#f2b040"/><ellipse cx="${(x+6).toFixed(1)}" cy="${(y+8).toFixed(1)}" rx="9" ry="4" transform="rotate(40 ${(x+6).toFixed(1)} ${(y+8).toFixed(1)})" fill="#ffd25a"/>`; }).join('');
+  const art=()=>`<g>${[150,112,74,40].map((r,i)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,214,120,.16)" stroke-width="${6-i}" stroke-dasharray="${8+i*3} ${5+i*2}"/>`).join('')}
+    ${dec.map(([x,y,s])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}" fill="#fff6d0" opacity=".75"/>`).join('')}
+    <path d="M ${cx-95} ${cy-120} A 60 60 0 1 0 ${cx-20} ${cy-40} A 70 70 0 0 1 ${cx-95} ${cy-120} Z" fill="#ffe58a"/>
+    <path d="${star(cx+82,cy+38,44)}" fill="#fff2b0" stroke="#ffd25a" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="${cx-125}" y1="${cy+115}" x2="${cx+40}" y2="${cy-60}" stroke="#e8a030" stroke-width="5" stroke-linecap="round"/>${ears}
+    <path d="M ${cx-150} ${cy+40} Q ${cx-40} ${cy+10} ${cx+20} ${cy+120} T ${cx+150} ${cy+60}" fill="none" stroke="#7ab0ff" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>`;
+  const defs=DIAL.rings.map(([a,b],i)=>`<mask id="rm${i}"><circle cx="${cx}" cy="${cy}" r="${b}" fill="#fff"/>${a?`<circle cx="${cx}" cy="${cy}" r="${a}" fill="#000"/>`:''}</mask>`).join('');
+  const rings=DIAL.rings.map((r,i)=>`<g class="ring" data-r="${i}" data-deg="${DIAL.rot[i]*45}" style="transform-origin:${cx}px ${cy}px;transform:rotate(${DIAL.rot[i]*45}deg)"><g mask="url(#rm${i})"><circle cx="${cx}" cy="${cy}" r="${r[1]}" fill="${['#13226e','#1a2a80','#1f3aa0','#2a2a8a'][i]}"/>${art()}</g></g>`).join('');
+  const seams=DIAL.rings.slice(1).map(([a])=>`<circle cx="${cx}" cy="${cy}" r="${a}" fill="none" stroke="#b07a2a" stroke-width="3"/>`).join('');
+  $('dialSvg').innerHTML=`<defs>${defs}</defs><circle cx="${cx}" cy="${cy}" r="168" fill="#8a5a1c"/>${rings}${seams}<circle cx="${cx}" cy="${cy}" r="162" fill="none" stroke="#d4a52a" stroke-width="5"/>`;
+}
+function openDial(){ buildDial(); $('dial').hidden=false; $('dialMsg').textContent='点一圈铜环，它会转动一格。'; }
+function dialClick(e){
+  if(S.f.dialOpen) return; const r=$('dialSvg').getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*340-170, y=(e.clientY-r.top)/r.height*340-170, d=Math.hypot(x,y);
+  const i=DIAL.rings.findIndex(([a,b])=>d>=a&&d<b); if(i<=0) return;
+  DIAL.rot[i]=(DIAL.rot[i]+1)%8; const g=$('dialSvg').querySelector(`.ring[data-r="${i}"]`); const cur=parseFloat(g.dataset.deg)+45; g.dataset.deg=cur; g.style.transform=`rotate(${cur}deg)`;
+  if(DIAL.rot.every(v=>v===0)){ S.f.dialOpen=1; $('dialMsg').textContent='咔哒。月亮、星星和麦穗拼回了一整幅画，门锁开了。'; $('dialSvg').classList.add('solved'); ui(); setTimeout(()=>{ $('dial').hidden=true; enterCottage(); },1600); }
+}
+function enterCottage(){
+  busy=true; const w=worlds.wheat, o=w.o; say('你推开农舍的门。');
+  const p0=camPos.clone(), l0=camLook.clone(), door=o.doorPt.clone(), p1=door.clone().add(V(Math.sin(.5)*1.2,0,Math.cos(.5)*1.2)); p1.y=1.62;
+  tween(1400,k=>{ o.door.rotation.y=-1.6*k; },null,ease);
+  setTimeout(()=>tween(1500,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,door,k); },null,easeIn),300);
+  setTimeout(()=>{ const f=$('fade'); f.style.backgroundImage='none'; f.style.backgroundColor='#3a2410'; fadeTo(null,true,450); },1400);
+  setTimeout(()=>{ WK.active=false; arrive('cottage'); say('屋里点着一盏油灯，暖烘烘的，像有人刚刚离开。'); },1950);
+}
+function buildCottage(){
+  const sc=new THREE.Scene(); const click=[]; R=rng(515);
+  sc.add(new THREE.HemisphereLight('#ffd8a8','#4a2a6a',1.1));
+  const lamp=new THREE.PointLight('#ffb050',14,12,1.4); lamp.position.set(-.8,2,-.6); sc.add(lamp);
+  const wallM=mat(['#e8c48a','#f2d29a','#d8a86a','#e8b89a','#c8a0b0'],{len:40,w:14,rep:[2,1]});
+  const floorM=mat(['#8a4a1c','#a0582a','#6a3a1c','#b4652a'],{len:50,w:10,ang:0,jit:.1,rep:[3,3]});
+  mk(new THREE.PlaneGeometry(8,7),floorM,[0,0,-1.5],[-Math.PI/2,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(8,7),mat(['#6a4a2a','#5a3a1c','#7a5a3a'],{len:40,w:12}),[0,3.2,-1.5],[Math.PI/2,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(8,3.2),wallM,[0,1.6,-5],[0,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(7,3.2),wallM,[-4,1.6,-1.5],[0,Math.PI/2,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(7,3.2),wallM,[4,1.6,-1.5],[0,-Math.PI/2,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(8,3.2),wallM,[0,1.6,2],[0,Math.PI,0],[1,1,1],sc);
+  for(let i=-3;i<=3;i++) mk(new THREE.BoxGeometry(.18,.16,7),new THREE.MeshLambertMaterial({color:'#4a2a1c'}),[i*1.2,3.1,-1.5],[0,0,0],[1,1,1],sc);
+  // the blue window, the same one as in the restoration room, with the night outside
+  const win=new THREE.Group(); win.position.set(1.6,1.75,-4.97); sc.add(win);
+  const nightT=canvasTex(256,320,(g,W,H)=>{ R=rng(9); fillBase(g,'#0b1450'); strokes(g,null,['#13226e','#1f3aa0','#2a49b8'],{n:200,len:30,w:10,ang:0,jit:.3}); for(let i=0;i<26;i++){ g.fillStyle='#fff2b0'; g.beginPath(); g.arc(R()*W,R()*H*.7,1.5+R()*2.5,0,7); g.fill(); } strokes(g,rect(0,H*.75,W,H*.25),['#f2d235','#e8b030','#c88a20'],{n:160,len:16,w:6,ang:-1.5,jit:.3}); });
+  mk(new THREE.PlaneGeometry(1.2,1.5),new THREE.MeshBasicMaterial({map:nightT}),[0,0,.01],[0,0,0],[1,1,1],win);
+  const blue=new THREE.MeshLambertMaterial({color:'#2a49b8'}); [[-.65,0,.12,1.66],[.65,0,.12,1.66],[0,.78,1.42,.12],[0,-.78,1.42,.12],[0,0,1.3,.06],[0,0,.06,1.5]].forEach(([x,y,w,h])=>mk(new THREE.BoxGeometry(w,h,.08),blue,[x,y,.04],[0,0,0],[1,1,1],win));
+  tag(win,'cwindow'); click.push(win);
+  // table, lamp, letter, red flower
+  const wood=new THREE.MeshLambertMaterial({color:'#6a3a1c'});
+  const table=new THREE.Group(); table.position.set(-1.2,0,-2.6); sc.add(table);
+  mk(new THREE.BoxGeometry(1.8,.08,1),mat(['#8a4a1c','#a0582a','#6a3a1c'],{len:30,w:8,ang:0,jit:.1}),[0,.8,0],[0,0,0],[1,1,1],table);
+  [[-.8,-.42],[.8,-.42],[-.8,.42],[.8,.42]].forEach(([x,z])=>mk(new THREE.BoxGeometry(.07,.8,.07),wood,[x,.4,z],[0,0,0],[1,1,1],table));
+  mk(new THREE.CylinderGeometry(.09,.12,.12,12),new THREE.MeshLambertMaterial({color:'#b4652a'}),[.5,.9,-.1],[0,0,0],[1,1,1],table);
+  mk(new THREE.SphereGeometry(.13,12,10),new THREE.MeshBasicMaterial({color:'#ffd25a'}),[.5,1.08,-.1],[0,0,0],[1,1.3,1],table);
+  const letter=mk(new THREE.PlaneGeometry(.38,.28),new THREE.MeshLambertMaterial({color:'#fffbe8',emissive:'#3a3020'}),[-.2,.845,.1],[-Math.PI/2,0,.2],[1,1,1],table); tag(letter,'letter'); click.push(letter);
+  mk(new THREE.PlaneGeometry(.1,.1),new THREE.MeshBasicMaterial({color:'#e2412b'}),[-.12,.846,.15],[-Math.PI/2,0,.2],[1,1,1],table);
+  const vase=new THREE.Group(); vase.position.set(-.65,.84,-.2); table.add(vase);
+  mk(new THREE.CylinderGeometry(.06,.09,.26,10),new THREE.MeshLambertMaterial({color:'#2a49b8'}),[0,.13,0],[0,0,0],[1,1,1],vase);
+  mk(new THREE.CylinderGeometry(.006,.006,.3,4),new THREE.MeshLambertMaterial({color:'#2a6a3a'}),[0,.4,0],[0,0,0],[1,1,1],vase);
+  mk(new THREE.SphereGeometry(.07,10,8),new THREE.MeshLambertMaterial({color:'#ff3a22',emissive:'#5a0a04'}),[0,.56,0],[0,0,0],[1,.7,1],vase); tag(vase,'cflower'); click.push(vase);
+  // her straw hat on a hook
+  const hat=new THREE.Group(); hat.position.set(-3.9,2.05,-1.2); hat.rotation.set(0,Math.PI/2,0); sc.add(hat);
+  mk(new THREE.CylinderGeometry(.55,.55,.03,24),mat(['#f2d235','#e8b030','#ffd25a'],{len:10,w:5}),[0,0,0],[Math.PI/2.3,0,0],[1,1,1],hat);
+  mk(new THREE.SphereGeometry(.26,16,10,0,Math.PI*2,0,Math.PI/2),mat(['#f2d235','#e8b030'],{len:10,w:5}),[0,.05,.02],[Math.PI/2.3,0,0],[1,1,1],hat);
+  mk(new THREE.TorusGeometry(.27,.03,6,20),new THREE.MeshLambertMaterial({color:'#e2412b'}),[0,.05,.02],[Math.PI/2.3+Math.PI/2,0,0],[1,1,1],hat);
+  tag(hat,'chat'); click.push(hat);
+  // canvases leaning with their backs to the room
+  const stack=new THREE.Group(); stack.position.set(3.2,0,-3.4); stack.rotation.y=-.7; sc.add(stack);
+  for(let i=0;i<5;i++){ const c=new THREE.Group(); c.position.set(0,.6+i*.02,i*.12); c.rotation.x=-.12; stack.add(c);
+    mk(new THREE.PlaneGeometry(1+R()*.3,1.2+R()*.3),new THREE.MeshLambertMaterial({color:'#d8cfb8',side:THREE.DoubleSide}),[0,0,0],[0,0,0],[1,1,1],c);
+    mk(new THREE.BoxGeometry(1.05,.05,.04),wood,[0,-.6,0],[0,0,0],[1,1,1],c); mk(new THREE.BoxGeometry(.05,1.25,.04),wood,[0,0,.02],[0,0,0],[1,1,1],c); }
+  tag(stack,'canvases'); click.push(stack);
+  // easel with her unfinished starry painting
+  const easel=new THREE.Group(); easel.position.set(.2,0,-3.3); easel.rotation.y=.12; sc.add(easel);
+  [[-.45,0,.12],[.45,0,-.12]].forEach(([x,,r])=>mk(new THREE.BoxGeometry(.06,2.1,.06),wood,[x,1.05,0],[0,0,r],[1,1,1],easel)); mk(new THREE.BoxGeometry(.06,2,.06),wood,[0,1,-.35],[.18,0,0],[1,1,1],easel);
+  mk(new THREE.BoxGeometry(1.1,.06,.12),wood,[0,.92,.05],[0,0,0],[1,1,1],easel);
+  const paintT=canvasTex(512,400,(g,W,H)=>{ R=rng(61); fillBase(g,'#efe6d2'); strokes(g,rect(0,0,W,H*.62),['#13226e','#1f3aa0','#2a49b8','#3a2a8a'],{n:500,len:40,w:14,ang:0,jit:.4});
+    strokes(g,rect(0,H*.62,W,H*.38),['#f2d235','#e8b030','#f08a24','#c88a20'],{n:500,len:26,w:9,ang:-1.4,jit:.4});
+    g.strokeStyle='rgba(60,50,40,.6)'; g.lineWidth=2; for(let i=0;i<7;i++){ const x=40+R()*(W-80), y=30+R()*H*.45; g.beginPath(); g.arc(x,y,14+R()*10,0,7); g.stroke(); } });
+  mk(new THREE.PlaneGeometry(1.2,.94),new THREE.MeshLambertMaterial({map:paintT,emissive:'#2a2010'}),[0,1.42,.08],[0,0,0],[1,1,1],easel);
+  tag(easel,'ceasel'); click.push(easel);
+  return {sc,click,start:{p:V(0,1.6,1.6),l:V(-.4,1.4,-3)},end:{p:V(.1,1.6,.6),l:V(-.3,1.3,-3.2)},o:{lamp},
+    update(t){ lamp.intensity=13+Math.sin(t*7)*.6+Math.sin(t*11.3)*.4; }};
+}
 const MIX={'red+yellow':'orange','blue+yellow':'green','blue+red':'violet'};
 const CNC={red:'红色',yellow:'黄色',blue:'蓝色',orange:'橙色',green:'绿色',violet:'紫色',mud:'脏兮兮的灰褐色'};
 const PCOL={red:'#e2412b',yellow:'#f2d235',blue:'#2f54c8',orange:'#f08a24',green:'#1f8a5b',violet:'#7b4bb0',mud:'#7a6a5a'};
 const NEED={sea:'blue',sun:'red',sky:'orange'};
 function paintDone(){ return S.f.d_sea&&S.f.d_sun&&S.f.d_sky; }
 function applyPaint(instant){
+  worlds.restore.o.jarBr[1].visible=!S.f.gotBrush;
   const o=worlds.sunset.o, f=S.f;
   o.bare.visible=!f.d_sea; if(!f.d_sea) o.bareM.opacity=1;
   o.sunMat.map=f.d_sun?o.sunR:o.sunU; o.sunMat.needsUpdate=true;
@@ -1081,7 +1263,7 @@ function jumpTo(key,msg){
 }
 const intro={hat:'你走进了画里。颜料的味道很重，她的绿脸转向你。',window:'海风从窗外吹进来，百叶窗吱呀作响。',still:'红色的房间，桌上摆着水果、水罐和一只木盒。',harbor:'你站在港口的石岸上，帆船在粉色的海面上摇晃。'};
 function leave(){
-  if(S.world==='restore'||S.world==='wheat') return;
+  if(S.world==='restore'||S.world==='wheat'||S.world==='cottage') return;
   if(S.world==='tower'){ backToBoat('你走出灯塔，回到船上。'); return; }
   if(S.world==='sunset'){ if(S.f.finished) return; skipPush(); busy=true; fadeTo('sunsetU',true,300); setTimeout(()=>{ const r=worlds.restore; S.world='restore'; camPos.copy(r.end.p); camLook.copy(r.end.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true; fadeTo(null,false,450); say('你从画里退了出来，回到修复室。'); ui(); busy=false; },320); return; }
   if(zoomBoat){ unzoom(); return; }
@@ -1151,7 +1333,7 @@ function act(h){
       if(sel==='key'){ f.box=1; drop('key'); say('钥匙一拧，木盒盖子弹开了。里面是一支黄铜望远镜。'); animBox(); }
       else say('一只上锁的木盒，锁孔很小。'); break;
     case 'harborSea': if(sel==='spy'){ zoomTo(ray.ray.at(30,V(0,0,0))); return; } say('粉色的海面，远处的帆船摇摇晃晃。'); break;
-    case 'brushes': if(!f.gotBrush){ f.gotBrush=1; add('brush'); say('你从笔罐里抽出一支画笔，笔尖还是湿的。'); } else say('一罐画笔。你已经拿了一支。'); break;
+    case 'brushes': if(!f.gotBrush){ f.gotBrush=1; add('brush'); worlds.restore.o.jarBr[1].visible=false; say('你从笔罐里抽出一支画笔，笔尖还是湿的。'); } else say('一罐画笔。你已经拿了一支。'); break;
     case 'palette': if(!f.gotPal){ f.gotPal=1; add('palette'); say('你拿起调色盘。上面只剩几块干掉的蓝色和紫色，暖色一点都没有。'); } break;
     case 'matchbox': if(!f.gotMatch){ f.gotMatch=1; add('matches'); say('桌上有一盒火柴，你收了起来。'); } break;
     case 'sea':
@@ -1175,9 +1357,10 @@ function act(h){
     case 'sky': if(f.d_sky){ say('霞光铺满了天空。'); break; } act('blank:sky'); return;
     case 'dolphin': worlds.sunset.d0=null; addNote('dolph'); say('你盯着海豚。它们又按同样的顺序跳了一遍：先是青绿，然后粉色、黄色，最后又是粉色。（已记进笔记本）'); break;
     case 'bottle':
-      if(f.bottle||!f.splash) break; f.bottle=1;
-      showSheet('漂流瓶里的便条','<p>「致下一个走进画里的人：礁石上那座灯塔，灯从来没有被画上颜色，所以一直是黑的。火要从船上的灯借。透镜该排成什么颜色，海豚们记得。」</p>');
-      ui(); onSheetClose=()=>setTimeout(approachReef,250); return;
+      if(f.bottle||!f.splash||worlds.sunset.bfly) break; f.bottle=1;
+      showSheet('漂流瓶里的便条','<p>「致下一个走进画里的人：礁石上那座灯塔，灯从来没有被画上颜色，所以一直是黑的。火要从船上的灯借，先借给守塔人的蜡烛。透镜该排成什么颜色，海豚们记得。」</p>');
+      ui(); onSheetClose=()=>setTimeout(()=>startSail(),250); return;
+    case 'buoy': say(SAIL.on?'一盏小浮标，标着灯塔门前能靠岸的水面。把船开过去。':'浮标的灯一闪一闪。'); break;
     case 'doorPaint': if(!f.arrived){ say('左边小岛上立着一座灯塔，太远了，看不清。'); break; }
       if(sel==='brush'){ f.doorClean=1; S.brush='blue'; say('海水颜料还没干。你用画笔一点点把蓝色蘸走，底下露出一扇木门。笔尖现在是蓝色的。'); }
       else say('灯塔的门被溅上来的海水颜料糊住了，蓝汪汪的一大片，还是湿的。'); break;
@@ -1187,19 +1370,32 @@ function act(h){
     case 'lighthouse': say(f.lightOn?'灯塔亮着，光束停在海平线上。':f.arrived?'红白条纹的灯塔，顶上的灯黑着。':'左边小岛上有一座小小的灯塔，灯黑着。'); break;
     case 'blueWindow': if(f.beam&&!f.windowOpen){ openWindow(); return; } break;
     case 'sketch': say({hat:'一张小草稿：戴大帽子的女人。',window:'一张小草稿：敞开的窗。',still:'一张小草稿：静物和木盒。',harbor:'一张小草稿：港口的帆。'}[arg]+' 这些草稿和展厅里那四幅画一模一样。'); break;
-    case 'logbook': if(f.floor==='lamp') break; addNote('log'); showSheet('守塔人日志','<p>「画家每年夏天都来岛上写生。他说这座灯塔是他所有画的起点：帽子、窗、木盒和帆，第一笔都是在这里画的。他走后，灯再也没有亮过。」</p><p>「灯芯要用借来的火点：从船上那盏灯里取一点黄色。透镜按海的记忆排列。」</p>'); break;
-    case 'rack': say('一排空颜料罐，颜料早就用光了。'); break;
+    case 'logbook': if(f.floor==='lamp') break; addNote('log'); showSheet('守塔人日志','<p>「画家每年夏天都来岛上写生。他说这座灯塔是他所有画的起点：帽子、窗、木盒和帆，第一笔都是在这里画的。他走后，灯再也没有亮过。」</p><p>「灯芯要用借来的火点：架上的白蜡烛都涂上黄色，就能取下一支带火的上楼。透镜按海的记忆排列。」</p>'); break;
+    case 'candle':{ if(f.floor==='lamp') break; const i=+arg, lit=(f.cand||0)>>i&1;
+      if(f.gotCandle){ say('架子上的蜡烛静静烧着。'); break; }
+      if(lit){ say('这支已经点着了。'); break; }
+      if(sel!=='brush'||S.brush!=='yellow'){ say(sel==='brush'&&S.brush?'用'+CNC[S.brush]+'点不着蜡烛。火是黄色的。':'一支白蜡烛，烛芯从来没被画上过火。'); break; }
+      f.cand=(f.cand||0)|(1<<i); const n=[0,1,2,3,4].filter(k=>f.cand>>k&1).length;
+      if(n<5) say('你用黄色在烛芯上点了一笔，一小簇火苗跳了起来。还有 '+(5-n)+' 支没点。');
+      else { f.gotCandle=1; S.brush=null; add('candle'); say('五支蜡烛全亮了，屋里暖了起来。你取下中间那支，带在身上。'); }
+      applyL3(); break; }
     case 'stairsUp': if(f.floor!=='lamp'){ say('你沿着旋转楼梯爬上灯室。'); setFloor('lamp'); } break;
     case 'stairsDown': if(f.floor==='lamp'){ say('你回到守塔人的房间。'); setFloor('room'); } break;
     case 'pane':{
       if(f.lightOn||f.floor!=='lamp') break; const i=+arg; S.panes[i]=(S.panes[i]+1)%PANE.length; say('第 '+(i+1)+' 片透镜换成了'+PANECN[PANE[S.panes[i]]]+'。'); checkLamp(); break; }
     case 'wick':
       if(f.wick||f.floor!=='lamp') break;
-      if(sel!=='brush'){ say('灯芯是白的，从来没被画上过颜色。'); break; }
-      if(S.brush!=='yellow'){ say(S.brush?'你用'+CNC[S.brush]+'涂灯芯，什么也没发生。灯芯要的是火的颜色。':'画笔是干的。'); break; }
-      f.wick=1; S.brush=null; say('你把灯笼里借来的黄色涂上灯芯，一簇火苗跳了起来。'); checkLamp(); break;
+      if(sel!=='candle'){ say(sel==='brush'?'颜料涂在灯芯上就干了，点不着。灯芯要一团真的火。':'灯芯是白的，要用火把它点燃。'); break; }
+      f.wick=1; drop('candle'); say('你把蜡烛凑近灯芯，火苗一跳，灯芯燃了起来。'); checkLamp(); break;
     case 'farmhouse': if(Math.hypot(WK.pos.x+7,WK.pos.z+30)>9){ say('小路尽头有一座白墙红顶的农舍，窗里亮着灯。走近些看看。'); break; }
-      say('门口的花盆里开着一朵小红花，和展厅画里的一模一样。门没锁，屋里有人在等你。'); busy=true; setTimeout(()=>{ busy=false; finish(); },2200); break;
+      if(S.f.dialOpen){ enterCottage(); return; }
+      say('农舍的门上嵌着一块铜边的星盘，几圈环错开了，门锁着。'); openDial(); break;
+    case 'letter': showSheet('桌上的信','<p>「推开这扇门的人：</p><p>谢谢你一路走到这里。这间屋子里的画，我画了很多年，却从没在上面签过名字。</p><p>画架上那幅星空还差几颗星。明晚，你愿意来帮我画完吗？」</p><p style="text-align:right">——M.</p>'); onSheetClose=()=>{ if(!S.done) finish(); }; return;
+    case 'cflower': say('蓝色小花瓶里插着一朵小红花，花瓣还是湿的，像刚画上去。'); break;
+    case 'chat': say('门边的挂钩上挂着一顶宽檐草帽，帽檐上系着红缎带。'); break;
+    case 'canvases': say('墙角靠着一摞画布，全都背面朝外。每一张的木框上，都用红颜料点了一朵小花。'); break;
+    case 'ceasel': say('画架上是一幅没画完的星空：下面是金色的麦田，天上用铅笔圈了几个空圈，星星还没画上去。'); break;
+    case 'cwindow': say('一扇蓝色的窗户，窗外是你刚走过的那片麦田和星空。'); break;
     case 'haystack': say('一垛干草堆，向着月亮的一面是金黄的，背光的一面是紫色的。'); break;
     case 'pond': say('小池塘把整片星空都装了进去，风一吹，星星就碎成一片金光。'); break;
     case 'wtree': say('一棵圆圆的树，叶子是深深的青绿色，像用一大笔颜料按上去的。'); break;
@@ -1246,7 +1442,8 @@ function hint(){
     else if(!f.gotPal) h='桌上的调色盘也带上，调色要用。';
     else if(!f.gotMatch) h='桌上还有一盒火柴。';
     else h='点画架上那幅没画完的日落，走进去。'; }
-  else if(S.world==='wheat') h='四处走走看看。最后沿着小路走到农舍跟前，点一下农舍。';
+  else if(S.world==='cottage') h='桌上有一封信，读一读。';
+  else if(S.world==='wheat') h=S.f.dialOpen?'门已经开了，点农舍进去。':'沿着小路走到农舍门口，点门上的星盘。把错开的铜环一圈圈转回去，让月亮、星星和麦穗连成完整的一幅画。';
   else if(S.world==='tower'||(S.world==='sunset'&&f.evening)) h=l3hint();
   else if(S.world==='sunset'){
     if(!f.d_sea) h='选中画笔，点左边画好的海蘸蓝色，再点右边露着画布的海面。';
@@ -1262,18 +1459,20 @@ function l3hint(){
   const f=S.f, ok=panesOK();
   if(!f.splash) return '看着海面，记住海豚跳出水面的颜色顺序。';
   if(!f.bottle) return '海水冲上甲板一只漂流瓶，点它读便条。';
-  if(!f.arrived) return '小船正朝灯塔开过去。';
+  if(!f.arrived) return SAIL.dock?'小船正在靠岸。':'你在掌舵：←/→ 或 A/D（或左下角的舵）转向，绕到灯塔门前，把船开到那盏亮着的小浮标旁边。';
   if(!f.doorClean) return '灯塔的门被湿颜料糊住了。选中画笔点门上那片蓝色，把颜料蘸走。';
   if(f.lightOn&&!f.beam) return '看光束扫过夜空。';
   if(f.beam) return S.world==='tower'?'离开灯塔回到船上，点海平线上那扇蓝色的窗户。':'点海平线上那扇蓝色的窗户。';
-  if(!f.wick){ if(S.brush==='yellow') return S.world==='tower'?(f.floor==='lamp'?'选中画笔，把黄色涂到透镜中间的灯芯上。':'沿楼梯上灯室，把黄色涂到灯芯上。'):'笔尖是黄色了。进灯塔上灯室，把灯芯涂上。';
-    return S.world==='tower'?'灯芯要用火的颜色。离开灯塔，选中画笔点船头亮着的灯笼，蘸点黄色回来。':'选中画笔点船头亮着的灯笼，蘸点黄色，再进灯塔上灯室涂灯芯。'; }
+  if(!f.wick){
+    if(f.gotCandle) return S.world==='tower'?(f.floor==='lamp'?'选中蜡烛，点透镜中间的灯芯。':'带着蜡烛沿楼梯上灯室，用它点灯芯。'):'带着蜡烛进灯塔，上灯室点灯芯。';
+    if(S.brush==='yellow') return S.world==='tower'?(f.floor==='lamp'?'楼下守塔人房间的架子上有五支白蜡烛，用黄色把它们点亮。':'选中画笔，把架子上的五支白蜡烛一支支点上黄色。'):'笔尖是黄色了。进灯塔，用它点亮守塔人房间架子上的白蜡烛。';
+    return S.world==='tower'?'屋里的白蜡烛需要火的颜色。离开灯塔，选中画笔点船头亮着的灯笼，蘸点黄色回来。':'选中画笔点船头亮着的灯笼蘸点黄色，再进灯塔点亮架子上的白蜡烛。'; }
   if(!ok) return S.world==='tower'&&f.floor==='lamp'?'点透镜可以换颜色。按海豚跳出来的顺序排：青绿、粉、黄、粉（笔记本里也记着）。':'进灯塔上灯室，把四片透镜按海豚跳出来的颜色顺序排好。';
   return '灯快亮了。';
 }
 function finish(){
   const sec=Math.max(1,Math.round((Date.now()-S.t0)/1000));
-  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你穿过蓝色的窗户，站在一片星空下的麦田里。你沿着小路走到农舍门口，门口开着一朵小红花。第三关完成，农舍里的故事留到下一关。`;
+  $('endtxt').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒。你穿过蓝色的窗户，站在一片星空下的麦田里。你打开农舍的星盘锁，读到了 M. 留下的信。第三关完成。下一关：替她把星空画完。`;
   S.done=true; ui();
 }
 function walkOut(){
@@ -1353,17 +1552,18 @@ function buildRestore(){
   const mbox=new THREE.Group(); mbox.position.set(-.45,.95,.25); table.add(mbox); mk(new THREE.BoxGeometry(.14,.04,.09),new THREE.MeshLambertMaterial({color:'#e2412b'}),[0,0,0],[0,0,0],[1,1,1],mbox); mk(new THREE.BoxGeometry(.14,.01,.09),new THREE.MeshLambertMaterial({color:'#f2d235'}),[0,.025,0],[0,0,0],[1,1,1],mbox); tag(mbox,'matchbox'); click.push(mbox);
   const jar=new THREE.Group(); jar.position.set(.45,.93,-.15); table.add(jar);
   mk(new THREE.CylinderGeometry(.09,.08,.22,16),new THREE.MeshLambertMaterial({color:'#9ab8c8',transparent:true,opacity:.7}),[0,.11,0],[0,0,0],[1,1,1],jar);
-  [-.03,0,.03].forEach((x,i)=>mk(new THREE.CylinderGeometry(.01,.012,.45,6),new THREE.MeshLambertMaterial({color:['#e2412b','#222','#f2d235'][i]}),[x,.3,0],[0,0,(i-1)*.2],[1,1,1],jar));
+  const jarBr=[-.03,0,.03].map((x,i)=>mk(new THREE.CylinderGeometry(.01,.012,.45,6),new THREE.MeshLambertMaterial({color:['#e2412b','#222','#f2d235'][i]}),[x,.3,0],[0,0,(i-1)*.2],[1,1,1],jar));
   tag(jar,'brushes'); click.push(jar);
   const note=mk(new THREE.PlaneGeometry(.3,.22),new THREE.MeshLambertMaterial({map:canvasTex(150,110,g=>{g.fillStyle='#fffbe8';g.fillRect(0,0,150,110);g.fillStyle='#555';for(let i=0;i<5;i++)g.fillRect(12,18+i*16,110-i*12,4);})}),[.2,.935,.25],[-Math.PI/2,0,-.2],[1,1,1],table);
   tag(note,'note'); click.push(note);
   mk(new THREE.ConeGeometry(.2,.25,16,1,true),new THREE.MeshLambertMaterial({color:'#2a5a3a',side:THREE.DoubleSide}),[-.55,1.55,-.25],[0,0,.4],[1,1,1],table);
   mk(new THREE.CylinderGeometry(.015,.015,.6,6),fr,[-.62,1.22,-.25],[0,0,0],[1,1,1],table);
-  return {sc,click,start:{p:V(0,1.7,3.6),l:V(0,1.4,-1.4)},end:{p:V(.3,1.6,1.6),l:V(.15,1.35,-1.3)},o:{paintTex,pal,mbox,easelPt:V(0,1.48,-1.18),finishCanvas(){ const g=paintTex.image.getContext('2d'); const img=new Image(); img.onload=()=>{ g.drawImage(img,0,0,1200,760); paintTex.needsUpdate=true; }; img.src=PIMG.sunsetF; }},update(){}};
+  return {sc,click,start:{p:V(0,1.7,3.6),l:V(0,1.4,-1.4)},end:{p:V(.3,1.6,1.6),l:V(.15,1.35,-1.3)},o:{jarBr,paintTex,pal,mbox,easelPt:V(0,1.48,-1.18),finishCanvas(){ const g=paintTex.image.getContext('2d'); const img=new Image(); img.onload=()=>{ g.drawImage(img,0,0,1200,760); paintTex.needsUpdate=true; }; img.src=PIMG.sunsetF; }},update(){}};
 }
 
 /* ============ UI ============ */
 const ICON={
+  candle:`<svg viewBox="0 0 40 40"><rect x="15" y="14" width="10" height="20" rx="2" fill="#f4ecd8" stroke="#c8b89a"/><rect x="19.2" y="10" width="1.6" height="5" fill="#2a1a1a"/><ellipse cx="20" cy="8" rx="3.4" ry="5.5" fill="#ffc23a"/><ellipse cx="20" cy="9" rx="1.6" ry="3" fill="#fff2b0"/></svg>`,
   brush:()=>`<svg viewBox="0 0 40 40"><g transform="rotate(30 20 20)"><rect x="17" y="3" width="6" height="22" rx="2" fill="#8a4a1c"/><rect x="16.5" y="24" width="7" height="5" fill="#bbb"/><path d="M16.5 29 Q20 40 23.5 29Z" fill="${S.brush?PCOL[S.brush]:'#3a2a20'}"/></g></svg>`,
   palette:()=>`<svg viewBox="0 0 40 40"><path d="M20 5 C33 5 38 14 36 22 C34 28 28 26 26 30 C24 35 18 37 12 34 C4 30 2 20 6 13 C9 8 14 5 20 5Z" fill="#c99a68"/><circle cx="27" cy="22" r="3" fill="#fff"/>${S.pal.map((c,i)=>`<circle cx="${12+i*7}" cy="${13+(i%2)*6}" r="${i===2?5:3.5}" fill="${PCOL[c]}"/>`).join('')}</svg>`,
   matches:`<svg viewBox="0 0 40 40"><rect x="6" y="14" width="28" height="16" rx="2" fill="#e2412b"/><rect x="6" y="14" width="28" height="5" fill="#f2d235"/><rect x="18" y="6" width="3" height="12" fill="#e9dcc0"/><circle cx="19.5" cy="6" r="2.5" fill="#8a2a1c"/></svg>`,
@@ -1391,6 +1591,7 @@ $('sw').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!
   else { say('旋钮 '+(lockSel+1)+' 转到了'+CN[b.dataset.c]+'。'); lockSel=(lockSel+1)%4; drawLock(); }
   ui(); });
 $('lockX').addEventListener('click',()=>$('lock').hidden=true);
+$('dialSvg').addEventListener('click',dialClick); $('dialX').addEventListener('click',()=>$('dial').hidden=true);
 let onSheetClose=null; function closeSheet(){ $('sheet').hidden=true; const f=onSheetClose; onSheetClose=null; f&&f(); }
 $('sheetX').addEventListener('click',closeSheet);
 $('notesBtn').addEventListener('click',()=>{ if(S.started) showNotes(); });
@@ -1403,10 +1604,11 @@ let capMsg='',capT=0;
 function ui(){
   $('room').textContent=S.world?WNAME[S.world]:VIEWS[S.view].name;
   $('left').hidden=$('right').hidden=!!S.world;
-  $('back').hidden=!S.world||S.world==='restore'||S.world==='wheat'||(S.world==='sunset'&&!!S.f.finished); $('back').textContent=zoomBoat?'放下望远镜':S.world==='tower'?'离开灯塔':'离开画作';
+  $('back').hidden=!S.world||S.world==='restore'||S.world==='wheat'||S.world==='cottage'||(S.world==='sunset'&&!!S.f.finished); $('back').textContent=zoomBoat?'放下望远镜':S.world==='tower'?'离开灯塔':'离开画作';
   const cap=$('cap'); if(S.msg!==capMsg){ capMsg=S.msg; cap.textContent=S.msg||''; cap.classList.remove('dim'); clearTimeout(capT); capT=setTimeout(()=>cap.classList.add('dim'),8000); }
   cap.classList.toggle('up',!!S.world);
-  $('jump').hidden=!S.world||!S.started||['sunset','restore','tower','wheat'].includes(S.world); if(S.world) drawJump();
+  $('helmL').hidden=$('helmR').hidden=!(S.world==='sunset'&&SAIL.on&&!SAIL.dock);
+  $('jump').hidden=!S.world||!S.started||['sunset','restore','tower','wheat','cottage'].includes(S.world); if(S.world) drawJump();
   $('ncount').textContent=S.notes.length?'('+S.notes.length+')':'';
 
   $('intro').hidden=S.started; $('end').hidden=!S.done;
@@ -1466,11 +1668,14 @@ canvas.addEventListener('pointermove',e=>{
 $('left').addEventListener('click',()=>turn(-1));
 $('right').addEventListener('click',()=>turn(1));
 $('back').addEventListener('click',()=>{ if(!busy) leave(); });
-addEventListener('keyup',e=>WK.keys.delete(e.key.toLowerCase()));
-addEventListener('blur',()=>WK.keys.clear());
-addEventListener('keydown',e=>{ if(S.world==='wheat'&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); WK.keys.add(e.key.toLowerCase()); return; } if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden)){ $('lock').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
+[['hl','l'],['hr','r']].forEach(([id,k])=>{ const b=$(id); const on=v=>{ SAIL.hold[k]=v; b.classList.toggle('on',!!v); };
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture?.(e.pointerId); on(1); }); ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>on(0))); });
+$('hu').addEventListener('click',()=>setThr(1)); $('hd').addEventListener('click',()=>setThr(-1));
+addEventListener('keyup',e=>{ WK.keys.delete(e.key.toLowerCase()); SAIL.keys.delete(e.key.toLowerCase()); });
+addEventListener('blur',()=>{ WK.keys.clear(); SAIL.keys.clear(); SAIL.hold.l=SAIL.hold.r=0; });
+addEventListener('keydown',e=>{ if(S.world==='sunset'&&SAIL.on&&!SAIL.dock&&$('sheet').hidden){ const kk=e.key.toLowerCase(); if(/^(a|d|arrowleft|arrowright)$/.test(kk)){ e.preventDefault(); SAIL.keys.add(kk); return; } if(/^(w|arrowup)$/.test(kk)){ e.preventDefault(); if(!e.repeat) setThr(1); return; } if(/^(s|arrowdown)$/.test(kk)){ e.preventDefault(); if(!e.repeat) setThr(-1); return; } } if(S.world==='wheat'&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); WK.keys.add(e.key.toLowerCase()); return; } if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden||!$('dial').hidden)){ $('lock').hidden=true; $('dial').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
-function restart(){ S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
+function restart(){ sailReset(); S=fresh(); S.started=true; S.t0=Date.now(); say('重新开始。点击画作走进去，用左右箭头转身。'); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); DIAL.rot=DIAL.start.slice(); $('dial').hidden=true; worlds.wheat.o.door.rotation.y=0; $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
 $('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say('四周很安静。墙上的画好像在呼吸。点击画作试试。'); ui(); });
 
@@ -1481,7 +1686,7 @@ function loop(now){
   for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const k=Math.min(1,(now-tw.t0)/tw.dur); tw.f(tw.e(k)); if(k>=1){ tweens.splice(i,1); tw.done&&tw.done(); } }
   const t=now/1000, dt=Math.min(.05,(t-(loop.prev||t))); loop.prev=t;
   if(!S.world&&!entering) lookFromYaw();
-  wheatTick(dt);
+  wheatTick(dt); sailTick(dt);
   const a=snap?1:1-Math.exp(-dt*14); snap=false;
   camP.lerp(camPos,a); camL.lerp(camLook,a);
   const m=1-Math.exp(-dt*3); mS.x+=(mouse.x-mS.x)*m; mS.y+=(mouse.y-mS.y)*m;
@@ -1489,13 +1694,14 @@ function loop(now){
   camera.position.copy(camP); if(S.world&&S.world!=='sunset'&&!zoomBoat){ camera.position.x+=Math.sin(t*.4)*.04*drift; camera.position.y+=Math.sin(t*.55)*.03*drift; }
   const L=camL.clone();
   if(!zoomBoat&&S.world!=='wheat'){ const dir=camL.clone().sub(camP); const right=V(-dir.z,0,dir.x).normalize(); L.addScaledVector(right,mS.x*.45*drift); L.y-=mS.y*.3*drift; }
-  camera.lookAt(L); if(S.world==='sunset'){ const me=worlds.sunset.o.me; me.updateMatrixWorld(); camera.position.applyMatrix4(me.matrixWorld); camera.quaternion.premultiply(me.quaternion); }
+  camera.lookAt(L); { const f0=camera.fov; camera.fov=fitFov(f0); camera.updateProjectionMatrix(); loop.ef=camera.fov; camera.fov=f0; }
+  if(S.world==='sunset'){ const me=worlds.sunset.o.me; me.updateMatrixWorld(); camera.position.applyMatrix4(me.matrixWorld); camera.quaternion.premultiply(me.quaternion); }
   if(hoverEv){ canvas.style.cursor=(S.started&&!busy&&hit(hoverEv))?'pointer':'default'; hoverEv=null; }
   if(S.world&&!reduce) worlds[S.world].update(t);
   scopeScan(Math.min(.3,t-(loop.last||t))); loop.last=t;
   postMat.uniforms.time.value=t; postMat.uniforms.rad.value=zoomBoat?2:(S.world==='wheat'?3:(S.world?4:2));
-  postQuad.material=S.world==='wheat'?impMat:postMat;
-  if(S.world==='wheat'){ const d=V(); camera.getWorldDirection(d); const fpx=impMat.uniforms.res.value.y/(2*Math.tan(camera.fov*Math.PI/360)); impMat.uniforms.off.value.set(Math.atan2(d.x,-d.z)*fpx,Math.asin(Math.max(-1,Math.min(1,d.y)))*fpx); impMat.uniforms.time.value=t; }
+  const imp=S.world==='wheat'||S.world==='cottage'; postQuad.material=imp?impMat:postMat;
+  if(imp){ const d=V(); camera.getWorldDirection(d); const fpx=impMat.uniforms.res.value.y/(2*Math.tan((loop.ef||camera.fov)*Math.PI/360)); impMat.uniforms.off.value.set(Math.atan2(d.x,-d.z)*fpx,Math.asin(Math.max(-1,Math.min(1,d.y)))*fpx); impMat.uniforms.time.value=t; }
   renderer.setRenderTarget(rt); renderer.render(scene(),camera);
   renderer.setRenderTarget(null); renderer.render(postScene,postCam);
 }
@@ -1504,8 +1710,9 @@ function start(d){
   S=Object.assign(fresh(),(d&&d.f)?d:(saved||{}));
   if(S.world&&!worlds[S.world]) S.world=null;
   if(!S.panes) S.panes=[0,0,0,0];
-  { const f=S.f; if(f.finished&&!f.evening){ f.evening=1; S.level=3; } if(f.bottle&&!f.arrived) f.arrived=1; if(f.lightOn&&!f.beam) f.beam=1; if(f.windowOpen) S.world='wheat'; }
-  applyPaint(true); applyL3(true); if(S.world==='tower') setFloor(S.f.floor||'room',true);
+  { const f=S.f; if(f.finished&&!f.evening){ f.evening=1; S.level=3; } if(f.lightOn&&!f.beam) f.beam=1; if(f.windowOpen&&S.world!=='cottage') S.world='wheat'; }
+  sailReset(); applyPaint(true); applyL3(true); if(S.world==='tower') setFloor(S.f.floor||'room',true);
+  if(S.f.bottle&&!S.f.arrived) startSail(true);
   if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
   $('start').disabled=false; $('start').textContent='开始';
   if(S.world==='wheat') wheatWalkStart();
@@ -1514,9 +1721,9 @@ function start(d){
   resize(); ui(); requestAnimationFrame(loop);
 }
 buildGallery();
-worlds.restore=buildRestore(); worlds.sunset=buildSunset(); worlds.tower=buildTower(); worlds.wheat=buildWheat(); worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
+worlds.restore=buildRestore(); worlds.sunset=buildSunset(); worlds.tower=buildTower(); worlds.wheat=buildWheat(); worlds.cottage=buildCottage(); worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-window.__game={scopePan,act,scope:()=>[sYaw,sPitch],S:()=>S,enter,leave,turn,worlds};
+window.__game={scopePan,act,scope:()=>[sYaw,sPitch],S:()=>S,enter,leave,turn,worlds,WK,DIAL,SAIL};
 }
 </script>
 </body>
