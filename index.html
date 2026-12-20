@@ -216,7 +216,7 @@ const NOTES = {
   'dolph':T('海豚跳出水面的顺序：青绿、粉、黄、粉。'),
   'log':T('守塔人日志：灯芯用船上灯笼的黄色点；透镜按海豚记得的顺序排。')
 };
-const fresh = () => ({panes:[0,0,0,0],brush:null,pal:[],notes:[],started:false,view:0,world:null,inv:[],sel:null,f:{},seen:[],code:[0,0,0,0],t0:0,done:false,msg:T('点击画作走进去，用左右箭头转身。')});
+const fresh = () => ({panes:[0,0,0,0],brush:null,pal:[],notes:[],started:false,view:0,world:null,inv:[],sel:null,f:{},seen:[],code:[0,0,0,0],t0:0,done:false,lobby:true,msg:T('点击画作走进去，用左右箭头转身。')});
 let S = fresh();
 const save = () => { try{localStorage.setItem('fauve-escape',JSON.stringify(S))}catch(e){} };
 window.claude?.hot?.snapshot?.(() => S);
@@ -1558,10 +1558,10 @@ function tween(dur,f,done,e=ease){ const tw={t0:performance.now(),dur,f,done,e};
 let roll=0; let yaw=0; const camPos=V(0,1.7,0), camLook=V(0,1.7,-5); const mouse={x:0,y:0}, mS={x:0,y:0}; const camP=V(0,1.7,0), camL=V(0,1.95,-5); let hoverEv=null;
 let zoomBoat=null;
 function lookFromYaw(){ camLook.set(camPos.x-Math.sin(yaw)*5,1.95,camPos.z-Math.cos(yaw)*5); }
-function scene(){ return S.world?worlds[S.world].sc:gallery; }
+function scene(){ return S.world?worlds[S.world].sc:S.lobby?lobby:gallery; }
 
 function turn(d){
-  if(busy||S.world||!S.started||S.done) return;
+  if(busy||S.world||S.lobby||!S.started||S.done) return;
   const from=yaw; S.view=(S.view+d+4)%4; const to=from-d*Math.PI/2;
   busy=true; tween(700,k=>{yaw=from+(to-from)*k;},()=>{ yaw=VIEWS[S.view].yaw; busy=false; });
   say(VIEWS[S.view].name); ui();
@@ -1570,7 +1570,7 @@ let pushTw=null, entering=false, snap=true;
 function nightFade(on,ms){ const f=$('fade'); f.style.backgroundImage='none'; f.style.backgroundColor='#140e2e'; fadeTo(null,on,ms); }
 function fadeTo(key,on,ms){ const f=$('fade'); if(key){ f.style.backgroundImage=`url(${PIMG[key]})`; f.style.backgroundColor=''; } f.style.transitionDuration=ms+'ms'; f.classList.toggle('on',on); }
 function arrive(key){
-  const w=worlds[key];
+  const w=worlds[key]; S.lobby=false;
   S.world=key; camPos.copy(w.start.p); camLook.copy(w.start.l); camera.fov=55; camera.updateProjectionMatrix(); snap=true;
   $('scope').hidden=true; zoomBoat=null; entering=false;
   fadeTo(null,false,650); ui();
@@ -1642,6 +1642,8 @@ function act(h){
     case 'label': addNote(h); showSheet(T('说明牌'),`<p>${LABELS[arg]}</p>`); say(T('线索已记进笔记本。')); break;
     case 'go': say(''); jumpTo(arg,T('你翻过阳台的栏杆，海风一吹，脚下变成了港口的石岸。')); return;
     case 'bench': say(T('一张黑色长椅。你就是在这儿睡着的。')); break;
+    case 'toGallery': goRoom(false,L('你走进野兽派特展。四幅画挂在墙上，颜色亮得像刚画上去。右边还有一个空画框。点击画作走进去，用左右箭头转身。','You step into the Fauve show. Four paintings hang on the walls, their colours bright as if just painted, and beside them an empty frame. Click a painting to step inside; use the arrows to turn.')); return;
+    case 'toLobby': goRoom(true,f.painted&&!f.rippled?L('你回到前厅。那池灰色的水还在等你。','You return to the anteroom. The grey pool is still waiting for you.'):L('你回到前厅。灰色的水一动不动。','You return to the anteroom. The grey water lies perfectly still.')); return;
     case 'pool': if(f.painted&&!f.rippled){ throwStone(); return; } if(!f.stones&&!f.painted){ showSheet(L('说明牌','Label'),L('<p>《死水》，装置（虚构展品）。一池灰色的水。观众可以从碗里取一颗石头，投进去。</p>','<p><i>Still Water</i>, installation (fictional work). A pool of grey water. Visitors may take a stone from the bowl and throw it in.</p>')); onSheetClose=()=>setTimeout(throwStone,200); return; } throwStone(); return;
     case 'frame5': if(f.finale&&!f.painted){ openPaint(); return; } if(f.painted){ say(L('第五幅画挂在墙上，右下角是你的名字。','The fifth painting hangs on the wall, your name in the lower right corner.')); break; } say(L('四幅画旁边还有一个空画框，里面只有白墙。说明牌上写着：第五幅，作者一栏空着，「尚未完成」。','Beside the four paintings hangs an empty frame with only white wall inside. The label reads: No. 5. Artist: blank. "Not yet begun."')); break;
     case 'sketchbook': showSheet(L('你的速写本','Your sketchbook'),L('<p>第一页画着一个空画框，下面写着：「明天再画。」</p><p>往后翻，每一页都写着同一句话，日期一天比一天晚。</p>','<p>The first page shows an empty frame, and beneath it: "I\'ll paint it tomorrow."</p><p>You turn the pages. Every one says the same thing, each date a little later than the last.</p>')); return;
@@ -1782,7 +1784,8 @@ function sync(){
 function hint(){
   const f=S.f; let h;
   if(f.finale&&!f.painted) h=L('点墙上那个亮着的空画框，用一路蘸过的颜色画你自己的画。','Click the glowing empty frame on the wall and paint your own picture with the colours you gathered.');
-  else if(f.finale&&!f.rippled) h=L('点角落里那池灰色的水，再投一颗石头。','Click the grey pool in the corner and throw one more stone.');
+  else if(f.finale&&!f.rippled) h=S.lobby?L('点那池灰色的水，再投一颗石头。','Click the grey pool and throw one more stone.'):L('从南墙的门回到前厅，往那池灰色的水里再投一颗石头。','Go back to the anteroom through the door in the south wall and throw one more stone into the grey pool.');
+  else if(S.lobby&&!S.world) h=L('北边那扇透着暖光的门通向野兽派特展。也可以先往池子里投一颗石头。','The warmly lit doorway to the north leads to the Fauve show. You could throw a stone into the pool first.');
   else if(!f.flower) h=T('走进南墙的《敞开的窗》，阳台上有一盆特别红的花。');
   else if(!f.hatDone) h=T('把红花插到《戴大帽的女人》帽檐上的空位。');
   else if(!f.key) h=T('她身边的小圆桌上掉了东西。');
@@ -1956,8 +1959,8 @@ function drawJump(){
 $('jump').addEventListener('click',e=>{ const b=e.target.closest('[data-w]'); if(b) jumpTo(b.dataset.w); });
 let capMsg='',capT=0;
 function ui(){
-  $('room').textContent=S.world?WNAME[S.world]:VIEWS[S.view].name;
-  $('left').hidden=$('right').hidden=!!S.world;
+  $('room').textContent=S.world?WNAME[S.world]:S.lobby?L('前厅 · 死水','Anteroom · Still Water'):VIEWS[S.view].name;
+  $('left').hidden=$('right').hidden=!!S.world||!!S.lobby;
   $('back').hidden=!S.world||S.world==='restore'||S.world==='wheat'||S.world==='cottage'||(S.world==='sunset'&&!!S.f.finished); $('back').textContent=zoomBoat?T('放下望远镜'):S.world==='tower'?T('离开灯塔'):T('离开画作');
   const cap=$('cap'); if(S.msg!==capMsg){ capMsg=S.msg; cap.textContent=S.msg||''; cap.classList.remove('dim'); clearTimeout(capT); capT=setTimeout(()=>cap.classList.add('dim'),8000); }
   cap.classList.toggle('up',!!S.world);
@@ -2015,7 +2018,7 @@ function wheatGround(e){ const r=canvas.getBoundingClientRect(); ndc.set((e.clie
 function hit(e){
   const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);
-  const list=S.world?worlds[S.world].click:gClick;
+  const list=S.world?worlds[S.world].click:S.lobby?lClick:gClick;
   const hs=ray.intersectObjects(list.filter(o=>o.visible),true).filter(x=>{ let o=x.object; while(o){ if(!o.visible) return false; o=o.parent; } return true; });
   return hs[0]?.object.userData.h;
 }
@@ -2050,12 +2053,33 @@ addEventListener('keyup',e=>{ WK.keys.delete(e.key.toLowerCase()); TK.keys.delet
 addEventListener('blur',()=>{ WK.keys.clear(); TK.keys.clear(); SAIL.keys.clear(); SAIL.hold.l=SAIL.hold.r=0; });
 addEventListener('keydown',e=>{ if(XW()&&$('sheet').hidden&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); TK.keys.add(e.key.toLowerCase()); return; } if(S.world==='sunset'&&SAIL.on&&!SAIL.dock&&$('sheet').hidden){ const kk=e.key.toLowerCase(); if(/^(a|d|arrowleft|arrowright)$/.test(kk)){ e.preventDefault(); SAIL.keys.add(kk); return; } if(/^(w|arrowup)$/.test(kk)){ e.preventDefault(); if(!e.repeat) setThr(1); return; } if(/^(s|arrowdown)$/.test(kk)){ e.preventDefault(); if(!e.repeat) setThr(-1); return; } } if(S.world==='wheat'&&/^(w|a|s|d|arrowup|arrowdown|arrowleft|arrowright)$/.test(e.key.toLowerCase())){ e.preventDefault(); WK.keys.add(e.key.toLowerCase()); return; } if(e.key==='Escape'&&(!$('sheet').hidden||!$('lock').hidden||!$('dial').hidden)){ $('lock').hidden=true; $('dial').hidden=true; if(!$('sheet').hidden) closeSheet(); return; } if(zoomBoat){ const m={ArrowLeft:[.06,0],ArrowRight:[-.06,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(m){ e.preventDefault(); scopePan(...m.map(v=>v*3)); return; } } if(e.key==='ArrowLeft') turn(-1); else if(e.key==='ArrowRight') turn(1); else if(e.key==='Escape'&&S.world&&!busy) leave(); });
 $('hint').addEventListener('click',()=>{ if(S.started&&!S.done){ hint(); ui(); } });
-function restart(){ try{ localStorage.removeItem('fauve-paint5'); }catch(e){} $('paint').hidden=true; sailReset(); TK.on=false; TK.keys.clear(); S=fresh(); S.started=true; S.t0=Date.now(); say(T('重新开始。点击画作走进去，用左右箭头转身。')); camPos.set(0,1.7,0); yaw=0; lookFromYaw(); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); DIAL.rot=DIAL.start.slice(); $('dial').hidden=true; worlds.wheat.o.door.rotation.y=0; S.f.doorDrawn=0; $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } loadFifth(); ui(); }
+function restart(){ try{ localStorage.removeItem('fauve-paint5'); }catch(e){} $('paint').hidden=true; sailReset(); TK.on=false; TK.keys.clear(); S=fresh(); S.started=true; S.t0=Date.now(); say(T('重新开始。点击画作走进去，用左右箭头转身。')); yaw=0; camPos.copy(LOBBY_CAM.p); camLook.copy(LOBBY_CAM.l); snap=true; entering=false; camera.fov=55; camera.updateProjectionMatrix(); $('scope').hidden=true; zoomBoat=null; $('sheet').hidden=$('lock').hidden=true; onSheetClose=null; WK.active=false; WK.keys.clear(); DIAL.rot=DIAL.start.slice(); $('dial').hidden=true; worlds.wheat.o.door.rotation.y=0; S.f.doorDrawn=0; $('fade').style.backgroundColor=''; fadeTo(null,false,300); { const w=worlds.sunset; w.dolph=false; w.d0=null; w.sp=0; w.gl=0; w.z=0; } applyPaint(true); applyL3(true); worlds.sunset.o.sailG.rotation.y=-2.79; worlds.sunset.o.sailG.scale.x=1; worlds.sunset.o.sun.scale.setScalar(1); worlds.sunset.moving=0; { const r=worlds.restore.o, g=r.paintTex.image.getContext('2d'); unfinishedSunset(g,1200,760); r.paintTex.needsUpdate=true; } loadFifth(); ui(); }
 $('reset').addEventListener('click',restart); $('again').addEventListener('click',restart);
-$('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say(T('四周很安静。墙上的画好像在呼吸。点击画作试试。')); ui(); });
+$('start').addEventListener('click',()=>{ S.started=true; S.t0=Date.now(); say(S.lobby?L('前厅里很安静，只有一池灰色的水。北边的门里透出暖光，那是野兽派特展。','The anteroom is quiet, with only a pool of grey water. Warm light spills from the doorway to the north: the Fauve show.'):T('四周很安静。墙上的画好像在呼吸。点击画作试试。')); ui(); });
 
 /* ============ prologue & finale: the still pond and the empty fifth frame ============ */
 const PAINT5=['#2a49b8','#e2412b','#f2d235','#ff8a2a','#16b8a6','#ff5f9e','#fffbe8','#1d1f4a'];
+const lobby=new THREE.Scene(); lobby.background=new THREE.Color('#b9bab8'); const lClick=[];
+const LOBBY_CAM={p:V(0,1.7,3.4),l:V(.4,1.0,-3.6)};
+function buildLobby(){
+  const sc=lobby;
+  sc.add(new THREE.HemisphereLight('#eef0f2','#8a8a88',2.2)); const d=new THREE.DirectionalLight('#f4f6ff',.55); d.position.set(-2,7,4); sc.add(d);
+  const wallM=mat(['#c8c8c4','#d0d0cc','#bfbfba'],{n:120,len:60,w:20,rep:[4,2]});
+  const W2=4.5,Hh=4.2;
+  mk(new THREE.PlaneGeometry(9,9),mat(['#9a9893','#8f8d88','#a5a39e'],{n:300,len:80,w:14,ang:0,jit:.3,rep:[3,3]}),[0,0,0],[-Math.PI/2,0,0],[1,1,1],sc);
+  mk(new THREE.PlaneGeometry(9,9),new THREE.MeshLambertMaterial({color:'#dcdcd8'}),[0,Hh,0],[Math.PI/2,0,0],[1,1,1],sc);
+  [[0,-W2,0],[0,W2,Math.PI],[-W2,0,Math.PI/2],[W2,0,-Math.PI/2]].forEach(([x,z,r])=>mk(new THREE.PlaneGeometry(9,Hh),wallM,[x,Hh/2,z],[0,r,0],[1,1,1],sc));
+  // doorway to the Fauve show, warm light spilling out
+  const dg=new THREE.Group(); dg.position.set(2.3,0,-W2+.02); sc.add(dg);
+  mk(new THREE.BoxGeometry(1.9,3.0,.1),new THREE.MeshLambertMaterial({color:'#6b6964'}),[0,1.5,0],[0,0,0],[1,1,1],dg);
+  mk(new THREE.PlaneGeometry(1.6,2.8),new THREE.MeshBasicMaterial({map:canvasTex(160,280,(g,W,H)=>{ const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#fff6e2'); gr.addColorStop(.7,'#f3e2c0'); gr.addColorStop(1,'#c99a68'); g.fillStyle=gr; g.fillRect(0,0,W,H); R=rng(3); strokes(g,rect(20,60,50,70),['#e2412b','#16b8a6','#f2d235','#7a3aa0'],{n:60,len:12,w:5,jit:2}); g.fillStyle='#2b2420'; g.lineWidth=4; g.strokeRect(20,60,50,70); })}),[0,1.4,.06],[0,0,0],[1,1,1],dg);
+  mk(new THREE.PlaneGeometry(1.7,.34),new THREE.MeshBasicMaterial({map:canvasTex(340,68,g=>{ g.fillStyle='#1d1f4a'; g.fillRect(0,0,340,68); g.fillStyle='#fff'; g.font='700 30px "Archivo","Noto Sans SC",sans-serif'; g.textAlign='center'; g.fillText(L('野兽派的调色盘 →','The Fauves\' Palette →'),170,45); })}),[0,3.3,.06],[0,0,0],[1,1,1],dg);
+  const glow=mk(new THREE.PlaneGeometry(2.6,1.6),new THREE.MeshBasicMaterial({color:'#ffe9b8',transparent:true,opacity:.35,depthWrite:false}),[0,.01,.8],[-Math.PI/2,0,0],[1,1,1],dg);
+  tag(dg,'toGallery'); lClick.push(dg);
+  // a bench along the west wall
+  const bm=new THREE.MeshLambertMaterial({color:'#3a3a3a'}); const bench=new THREE.Group(); bench.position.set(-3.6,0,.6); bench.rotation.y=Math.PI/2; sc.add(bench);
+  mk(new THREE.BoxGeometry(2.2,.1,.5),bm,[0,.46,0],[0,0,0],[1,1,1],bench); for(const x of[-.9,.9]) mk(new THREE.BoxGeometry(.08,.44,.42),bm,[x,.22,0],[0,0,0],[1,1,1],bench);
+}
 function buildFifth(){
   const sc=gallery, F={};
   // the empty fifth frame on the north wall, right of the hat
@@ -2068,27 +2092,41 @@ function buildFifth(){
   F.lcv=document.createElement('canvas'); F.lcv.width=210; F.lcv.height=140; F.ltex=new THREE.CanvasTexture(F.lcv); F.ltex.colorSpace=THREE.SRGBColorSpace;
   const lab=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({map:F.ltex})); place(lab,VIEWS[0].yaw,3.75-1.3,1.45,.01); lab.position.y=1.45; sc.add(lab); tag(lab,'frame5'); gClick.push(lab);
   // the still pond: a low grey basin with a bowl of pebbles
-  const pool=new THREE.Group(); place(pool,VIEWS[0].yaw,-2.9,0,1.5); sc.add(pool);
+  const pool=new THREE.Group(); pool.position.set(-.5,0,-1.2); lobby.add(pool);
   const stoneM=new THREE.MeshLambertMaterial({color:'#b9b4aa'});
-  mk(new THREE.BoxGeometry(2.6,.5,1.5),stoneM,[0,.25,0],[0,0,0],[1,1,1],pool);
+  mk(new THREE.BoxGeometry(3.2,.5,1.9),stoneM,[0,.25,0],[0,0,0],[1,1,1],pool);
   F.waterM=new THREE.MeshLambertMaterial({color:'#7d7f7c'});
-  F.water=mk(new THREE.PlaneGeometry(2.36,1.26),F.waterM,[0,.505,0],[-Math.PI/2,0,0],[1,1,1],pool);
+  F.water=mk(new THREE.PlaneGeometry(2.96,1.66),F.waterM,[0,.505,0],[-Math.PI/2,0,0],[1,1,1],pool);
   F.colTex=canvasTex(512,256,g=>{ R=rng(55); fillBase(g,'#2a49b8'); strokes(g,null,['#2a49b8','#16b8a6','#3a5fd0','#ff5f9e','#f2d235'],{n:500,len:40,w:12,ang:0,jit:.4,alpha:.7}); });
-  const bowl=new THREE.Group(); bowl.position.set(1.05,.5,.48); pool.add(bowl);
+  const bowl=new THREE.Group(); bowl.position.set(1.35,.5,.65); pool.add(bowl);
   mk(new THREE.CylinderGeometry(.17,.12,.08,20),new THREE.MeshLambertMaterial({color:'#5a5650'}),[0,.04,0],[0,0,0],[1,1,1],bowl);
   for(let i=0;i<7;i++){ const a=i*2.2; mk(new THREE.SphereGeometry(.045,10,8),new THREE.MeshLambertMaterial({color:['#8f8b84','#6e6a64','#a8a39a'][i%3]}),[Math.cos(a)*.07*(i%2+.4),.09+(i>4?.03:0),Math.sin(a)*.07*(i%2+.4)],[0,0,0],[1.3,.7,1],bowl); }
-  tag(pool,'pool'); gClick.push(pool); F.pool=pool;
-  const plab=new THREE.Mesh(new THREE.PlaneGeometry(.42,.28),new THREE.MeshBasicMaterial({map:canvasTex(210,140,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,210,140);g.fillStyle='#222';g.fillRect(16,20,90,12);g.fillStyle='#888';for(let i=0;i<3;i++)g.fillRect(16,48+i*18,150-i*30,7);})}));
-  place(plab,VIEWS[0].yaw,-4.75,1.45,.01); sc.add(plab); tag(plab,'pool'); gClick.push(plab);
+  tag(pool,'pool'); lClick.push(pool); F.pool=pool;
+  const plab=new THREE.Mesh(new THREE.PlaneGeometry(.6,.4),new THREE.MeshBasicMaterial({map:canvasTex(300,200,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,300,200);g.fillStyle='#222';g.font='700 26px "Noto Sans SC",sans-serif';g.fillText(L('《死水》','Still Water'),20,46);g.fillStyle='#666';g.font='18px "Noto Sans SC",sans-serif';g.fillText(L('装置（虚构展品）','Installation (fictional)'),20,84);g.fillText(L('请从碗里取石，投入水中。','Take a stone, throw it in.'),20,118);})}));
+  plab.position.set(-1.6,1.5,-4.48); lobby.add(plab); tag(plab,'pool'); lClick.push(plab);
   F.rings=[]; for(let i=0;i<7;i++){ const r=mk(new THREE.RingGeometry(.9,1,48),new THREE.MeshBasicMaterial({color:PAINT5[i%6],transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),[0,.51,0],[-Math.PI/2,0,0],[.01,.01,.01],pool); r.userData.ph=i/7; F.rings.push(r); }
   F.ripple=0;
+  // far away on the coloured water: a little boat, someone in a wide hat
+  { const b=new THREE.Group(); b.position.set(-.8,.52,-.5); b.rotation.y=.5; pool.add(b); const ink=new THREE.MeshLambertMaterial({color:'#1d1f4a'});
+    mk(new THREE.BoxGeometry(.3,.05,.1),ink,[0,.025,0],[0,0,0],[1,1,1],b); mk(new THREE.ConeGeometry(.05,.1,4),ink,[.17,.025,0],[0,0,-Math.PI/2],[1,.5,1],b);
+    mk(new THREE.CylinderGeometry(.022,.03,.09,10),new THREE.MeshLambertMaterial({color:'#2a49b8'}),[0,.095,0],[0,0,0],[1,1,1],b);
+    mk(new THREE.SphereGeometry(.02,10,8),new THREE.MeshLambertMaterial({color:'#8ac08a'}),[0,.155,0],[0,0,0],[1,1,1],b);
+    mk(new THREE.CylinderGeometry(.06,.06,.006,20),new THREE.MeshLambertMaterial({color:'#2a49b8'}),[0,.172,0],[0,0,.15],[1,1,1],b);
+    mk(new THREE.SphereGeometry(.01,8,6),new THREE.MeshLambertMaterial({color:'#e2412b'}),[.03,.18,.03],[0,0,0],[1,1,1],b);
+    const arm=new THREE.Group(); arm.position.set(.015,.13,.02); b.add(arm); mk(new THREE.BoxGeometry(.008,.06,.008),new THREE.MeshLambertMaterial({color:'#2a49b8'}),[0,.03,0],[0,0,0],[1,1,1],arm);
+    b.visible=false; F.boat=b; F.arm=arm; F.wave=0; }
   // your sketchbook on the bench
   const sk=new THREE.Group(); place(sk,VIEWS[2].yaw,.75,.545,3.2); sk.rotation.y+=.35; sc.add(sk);
   mk(new THREE.BoxGeometry(.32,.025,.24),new THREE.MeshLambertMaterial({color:'#2a49b8'}),[0,0,0],[0,0,0],[1,1,1],sk);
   mk(new THREE.BoxGeometry(.3,.006,.22),new THREE.MeshLambertMaterial({color:'#f3eee2'}),[0,.015,0],[0,0,0],[1,1,1],sk);
   mk(new THREE.CylinderGeometry(.006,.006,.2,6),new THREE.MeshLambertMaterial({color:'#e2412b'}),[.05,.025,.02],[0,0,Math.PI/2-.3],[1,1,1],sk);
   tag(sk,'sketchbook'); gClick.push(sk);
-  F.stone=mk(new THREE.SphereGeometry(.05,10,8),new THREE.MeshLambertMaterial({color:'#8f8b84'}),[0,0,0],[0,0,0],[1.3,.8,1],sc); F.stone.visible=false;
+  F.stone=mk(new THREE.SphereGeometry(.05,10,8),new THREE.MeshLambertMaterial({color:'#8f8b84'}),[0,0,0],[0,0,0],[1.3,.8,1],lobby); F.stone.visible=false;
+  { const dg=new THREE.Group(); place(dg,VIEWS[2].yaw,4.6,0,.02); sc.add(dg);
+    mk(new THREE.BoxGeometry(1.6,2.8,.1),new THREE.MeshLambertMaterial({color:'#2b2420'}),[0,1.4,0],[0,0,0],[1,1,1],dg);
+    mk(new THREE.PlaneGeometry(1.36,2.62),new THREE.MeshBasicMaterial({color:'#9fa1a3'}),[0,1.31,.06],[0,0,0],[1,1,1],dg);
+    mk(new THREE.PlaneGeometry(1.36,.3),new THREE.MeshBasicMaterial({map:canvasTex(272,60,g=>{ g.fillStyle='#2b2420'; g.fillRect(0,0,272,60); g.fillStyle='#fff'; g.font='700 26px "Archivo","Noto Sans SC",sans-serif'; g.textAlign='center'; g.fillText(L('← 前厅','← Anteroom'),136,40); })}),[0,3.0,.06],[0,0,0],[1,1,1],dg);
+    tag(dg,'toLobby'); gClick.push(dg); }
   gallery.userData.fifth=F; drawFifth();
 }
 function drawFifth(){
@@ -2102,6 +2140,7 @@ function drawFifth(){
   F.ltex.needsUpdate=true;
   F.glow.material.opacity=f.finale&&!f.painted?.35:0;
   if(f.rippled){ F.waterM.map=F.colTex; F.waterM.color.set('#ffffff'); F.ripple=1; } else { F.waterM.map=null; F.waterM.color.set('#7d7f7c'); F.ripple=0; }
+  F.boat.visible=!!f.rippled&&!!S.done; F.boat.scale.setScalar(1);
   F.waterM.needsUpdate=true;
 }
 function loadFifth(){
@@ -2112,7 +2151,8 @@ function loadFifth(){
 function fifthTick(t,dt){
   const F=gallery.userData.fifth; if(!F) return;
   if(S.f.finale&&!S.f.painted) F.glow.material.opacity=.25+.15*Math.sin(t*2);
-  F.rings.forEach(r=>{ if(!F.ripple){ r.material.opacity=0; return; } const k=((t*.18+r.userData.ph)%1); const s=.08+k*.6; r.scale.set(s*1.75,s,1); r.material.opacity=(1-k)*.85*Math.min(1,F.ripple); });
+  if(F.boat.visible){ F.boat.position.y=.52+Math.sin(t*1.6)*.006; F.boat.rotation.z=Math.sin(t*1.2)*.05; F.arm.rotation.z=F.wave>0?.6+Math.sin(t*9)*.5:.15; }
+  F.rings.forEach(r=>{ if(!F.ripple){ r.material.opacity=0; return; } const k=((t*.18+r.userData.ph)%1); const s=.08+k*.8; r.scale.set(s*1.75,s,1); r.material.opacity=(1-k)*.85*Math.min(1,F.ripple); });
 }
 function throwStone(){
   const F=gallery.userData.fifth, f=S.f; if(busy) return; busy=true;
@@ -2124,16 +2164,28 @@ function throwStone(){
       say(f.stones===1?L('石头落进灰色的水里。没有水花，没有声音，水面连一圈波纹都没有。','The stone drops into the grey water. No splash, no sound. Not a single ripple.'):f.stones===2?L('又一颗。还是什么都没有，像从来没有扔过。','Another one. Still nothing, as if you never threw it.'):L('水面一动不动。你投进去的石头，它好像根本感觉不到。','The surface stays perfectly still. It doesn\'t seem to feel your stones at all.')); ui();
       return; }
     st.visible=false; f.rippled=1; F.ripple=0.01; drawFifth(); F.ripple=.01;
-    { const spl=[]; for(let i=0;i<14;i++){ const d=mk(new THREE.SphereGeometry(.03,6,5),new THREE.MeshBasicMaterial({color:PAINT5[i%6]}),[0,0,0],[0,0,0],[1,1,1],gallery); d.position.copy(tgt); d.userData.v=V((Math.random()-.5)*1.4,1.6+Math.random()*1.2,(Math.random()-.5)*1.4); spl.push(d); }
-      tween(1100,k=>{ spl.forEach(d=>{ const v=d.userData.v; d.position.set(tgt.x+v.x*k,tgt.y+v.y*k-4.9*k*k*.9,tgt.z+v.z*k); }); },()=>spl.forEach(d=>gallery.remove(d))); }
+    { const spl=[]; for(let i=0;i<14;i++){ const d=mk(new THREE.SphereGeometry(.03,6,5),new THREE.MeshBasicMaterial({color:PAINT5[i%6]}),[0,0,0],[0,0,0],[1,1,1],lobby); d.position.copy(tgt); d.userData.v=V((Math.random()-.5)*1.4,1.6+Math.random()*1.2,(Math.random()-.5)*1.4); spl.push(d); }
+      tween(1100,k=>{ spl.forEach(d=>{ const v=d.userData.v; d.position.set(tgt.x+v.x*k,tgt.y+v.y*k-4.9*k*k*.9,tgt.z+v.z*k); }); },()=>spl.forEach(d=>lobby.remove(d))); }
     tween(2500,k=>{ F.ripple=k; });
     say(L('「咚」。这一次，水花溅了起来。一圈圈彩色的涟漪荡开，一直荡到池边，又荡回来。','Plop. This time the water splashes up. Rings of colour spread out to the edge of the pool, and back again.'));
-    ui(); setTimeout(()=>{ busy=false; if(!S.done) finish(); },5200);
+    ui(); busy=true;
+    setTimeout(()=>{ const pc=V(); F.pool.getWorldPosition(pc); pc.y=.55; const p0=camPos.clone(), l0=camLook.clone(), p1=V(pc.x+1.1,1.55,pc.z+2.2); entering=true;
+      tween(1800,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,pc,k); },null,ease);
+      setTimeout(()=>{ const B=F.boat; B.visible=true; B.scale.setScalar(.01); tween(1600,k=>B.scale.setScalar(.01+.99*k),null,easeOut);
+        say(L('池水里映出一片小小的海。远处漂来一条小船，船上那个戴大帽子的人，朝你挥了挥手。','The pool holds a tiny sea now. A small boat drifts in from far away, and the person in the wide hat raises a hand and waves to you.')); ui();
+        setTimeout(()=>{ F.wave=1; },1400); setTimeout(()=>{ F.wave=0; },4600); },1900);
+      setTimeout(()=>{ busy=false; if(!S.done) finish(); },7600); },3600);
   },t=>t);
+}
+function goRoom(toLobby,msg){
+  busy=true; $('fade').style.backgroundImage='none'; $('fade').style.backgroundColor=toLobby?'#b9bab8':'#ece7dc'; fadeTo(null,true,350);
+  setTimeout(()=>{ S.lobby=toLobby; entering=false; camera.fov=55; camera.updateProjectionMatrix();
+    if(toLobby){ camPos.copy(LOBBY_CAM.p); camLook.copy(LOBBY_CAM.l); } else { S.view=0; yaw=0; camPos.set(0,1.7,0); lookFromYaw(); }
+    snap=true; fadeTo(null,false,500); busy=false; say(msg); ui(); },380);
 }
 function goFinale(){
   busy=true; fadeTo(null,true,900); $('fade').style.backgroundImage='none'; $('fade').style.backgroundColor='#f3eee2';
-  setTimeout(()=>{ S.f.finale=1; S.world=null; S.view=0; yaw=0; camPos.set(0,1.7,0); lookFromYaw(); camera.fov=55; camera.updateProjectionMatrix(); snap=true; TK.on=false; WK.active=false; entering=false; drawFifth();
+  setTimeout(()=>{ S.f.finale=1; S.world=null; S.lobby=false; S.view=0; yaw=0; camPos.set(0,1.7,0); lookFromYaw(); camera.fov=55; camera.updateProjectionMatrix(); snap=true; TK.on=false; WK.active=false; entering=false; drawFifth();
     fadeTo(null,false,1200); busy=false; ui();
     say(L('你合上信，眼前又是展厅。窗外的天快亮了。墙上那个空画框，好像一直在等你。','You fold the letter, and you are back in the gallery. Outside, the sky is getting light. The empty frame on the wall seems to have been waiting for you all along.')); ui(); },950);
 }
@@ -2166,7 +2218,7 @@ function hangPainting(){
   entering=true; tween(1600,k=>{ camPos.lerpVectors(p0,p1,k); camLook.lerpVectors(l0,fp,k); },null,ease);
   say(L('你在右下角签上「'+name+'」。这是第一幅签着你名字的画，它被挂在了墙上。','You sign "'+name+'" in the lower right corner. It is the first painting that carries your name, and now it hangs on the wall.')); ui();
   setTimeout(()=>{ tween(1400,k=>{ camPos.lerpVectors(p1,V(0,1.7,0),k); camLook.lerpVectors(fp,V(-Math.sin(0)*5,1.95,-5),k); },()=>{ entering=false; busy=false; yaw=0; },ease);
-    say(L('角落里那池灰色的水还在。再投一颗石头试试。','The pool of grey water is still there in the corner. Try throwing one more stone.')); ui(); },4200);
+    say(L('前厅那池灰色的水还在。从南墙的门回去，再投一颗石头试试。','The pool of grey water is still there in the anteroom. Go back through the door in the south wall and throw one more stone.')); ui(); },4200);
 }
 
 /* ============ boot ============ */
@@ -2175,7 +2227,7 @@ function loop(now){
   requestAnimationFrame(loop);
   for(let i=tweens.length-1;i>=0;i--){ const tw=tweens[i]; const k=Math.min(1,(now-tw.t0)/tw.dur); tw.f(tw.e(k)); if(k>=1){ tweens.splice(i,1); tw.done&&tw.done(); } }
   const t=now/1000, dt=Math.min(.05,(t-(loop.prev||t))); loop.prev=t;
-  if(!S.world&&!entering) lookFromYaw();
+  if(!S.world&&!entering&&!S.lobby) lookFromYaw();
   wheatTick(dt); sailTick(dt); towerTick(dt);
   const a=snap?1:1-Math.exp(-dt*14); snap=false;
   camP.lerp(camPos,a); camL.lerp(camLook,a);
@@ -2197,13 +2249,13 @@ function loop(now){
 }
 function start(d){
   let saved=null; try{saved=JSON.parse(localStorage.getItem('fauve-escape'))}catch(e){}
-  S=Object.assign(fresh(),(d&&d.f)?d:(saved||{}));
+  S=Object.assign(fresh(),(d&&d.f)?d:(saved||{})); if(saved&&!(d&&d.f)&&saved.started&&!('lobby' in saved)) S.lobby=false;
   if(S.world&&!worlds[S.world]) S.world=null;
   if(!S.panes) S.panes=[0,0,0,0];
   { const f=S.f; if(f.finished&&!f.evening){ f.evening=1; S.level=3; } if(f.lightOn&&!f.beam) f.beam=1; if(f.windowOpen&&S.world!=='cottage') S.world='wheat'; }
   sailReset(); applyPaint(true); applyL3(true); if(S.world==='tower') setFloor(S.f.floor||'room',true);
   if(S.f.bottle&&!S.f.arrived) startSail(true); else if(S.f.beam&&!S.f.windowOpen&&S.world==='sunset') startWinSail(true);
-  if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
+  if(S.world){ const w=worlds[S.world]; camPos.copy(w.end.p); camLook.copy(w.end.l); } else if(S.lobby){ camPos.copy(LOBBY_CAM.p); camLook.copy(LOBBY_CAM.l); snap=true; } else { yaw=VIEWS[S.view].yaw; lookFromYaw(); }
   $('start').disabled=false; $('start').textContent=T('开始');
   if(S.world==='wheat') wheatWalkStart();
   loadFifth();
@@ -2211,7 +2263,7 @@ function start(d){
   if(S.world==='tower'&&S.f.wick&&!S.f.lightOn) setTimeout(()=>{ if(S.started) checkLamp(); },1200);
   resize(); ui(); requestAnimationFrame(loop);
 }
-buildGallery(); buildFifth();
+buildGallery(); buildLobby(); buildFifth();
 worlds.restore=buildRestore(); worlds.sunset=buildSunset(); worlds.tower=buildTower(); worlds.wheat=buildWheat(); worlds.cottage=buildCottage(); worlds.hat=buildHat(); worlds.window=buildWindow(); worlds.still=buildStill(); worlds.harbor=buildHarbor();
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 window.__game={scopePan,act,scope:()=>[sYaw,sPitch],S:()=>S,enter,leave,turn,worlds,WK,DIAL,SAIL,TK};
